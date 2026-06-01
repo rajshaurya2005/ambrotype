@@ -61,7 +61,7 @@
     <!-- TOP BRAND BANNER -->
     <div
         class="w-full bg-brand-blue text-white py-2 px-4 text-center text-xs font-display font-medium tracking-wide flex items-center justify-center gap-2 relative z-50">
-        <span>✨ Screenshot Pro Engine v3.0 Powered by sandboxed Headless Chrome Workers.</span>
+        <span><i class="fa-solid fa-wand-magic-sparkles text-brand-accent animate-pulse mr-1.5"></i> Screenshot Pro Engine v3.0 Powered by sandboxed Headless Chrome Workers.</span>
         <span
             class="hidden md:inline-block bg-white/20 px-2 py-0.5 rounded text-[10px] uppercase font-bold">ACTIVE</span>
     </div>
@@ -274,7 +274,7 @@
                                         class="p-2.5 rounded bg-brand-cream/40 flex items-center justify-between border border-brand-border/50">
                                         <div class="flex items-center gap-3">
                                             <span
-                                                class="w-5 h-5 rounded bg-brand-blue text-white flex items-center justify-center text-[10px] font-bold">✓</span>
+                                                class="w-5 h-5 rounded bg-brand-blue text-white flex items-center justify-center text-[8px] font-bold"><i class="fas fa-check"></i></span>
                                             <span class="text-xs font-mono text-brand-charcoal">https://auxia.io/</span>
                                         </div>
                                         <span
@@ -284,7 +284,7 @@
                                         class="p-2.5 rounded bg-brand-cream/40 flex items-center justify-between border border-brand-border/50">
                                         <div class="flex items-center gap-3">
                                             <span
-                                                class="w-5 h-5 rounded bg-brand-blue text-white flex items-center justify-center text-[10px] font-bold">✓</span>
+                                                class="w-5 h-5 rounded bg-brand-blue text-white flex items-center justify-center text-[8px] font-bold"><i class="fas fa-check"></i></span>
                                             <span
                                                 class="text-xs font-mono text-brand-charcoal">https://auxia.io/about-us</span>
                                         </div>
@@ -295,7 +295,7 @@
                                         class="p-2.5 rounded bg-brand-cream/40 flex items-center justify-between border border-brand-border/50">
                                         <div class="flex items-center gap-3">
                                             <span
-                                                class="w-5 h-5 rounded bg-brand-blue text-white flex items-center justify-center text-[10px] font-bold">✓</span>
+                                                class="w-5 h-5 rounded bg-brand-blue text-white flex items-center justify-center text-[8px] font-bold"><i class="fas fa-check"></i></span>
                                             <span
                                                 class="text-xs font-mono text-brand-charcoal">https://auxia.io/pricing</span>
                                         </div>
@@ -404,15 +404,13 @@
                                         class="text-[10px] font-mono text-stone-500 ml-2">screenshot-pro — zsh</span>
                                 </div>
                                 <div class="font-mono text-xs space-y-2 text-stone-300 relative z-10">
-                                    <div><span class="text-emerald-400">$</span> screenshotpro crawl https://example.com
-                                    </div>
-                                    <div class="text-stone-500">→ Launching headless Chrome worker...</div>
-                                    <div class="text-stone-500">→ BFS recursive crawl initialized</div>
-                                    <div class="text-emerald-400">✓ Discovered 47 internal pages</div>
-                                    <div class="text-stone-500">→ Rendering screenshots in parallel...</div>
-                                    <div class="text-emerald-400">✓ 47/47 pages captured (00:42s)</div>
-                                    <div class="text-white font-bold mt-3">📦 screenshots_example_com.zip — 47 files
-                                        ready</div>
+                                    <div><span class="text-emerald-400">$</span> screenshotpro crawl https://example.com</div>
+                                    <div class="text-stone-500">>> Launching headless Chrome worker...</div>
+                                    <div class="text-stone-500">>> BFS recursive sitemap crawl active</div>
+                                    <div class="text-emerald-400 flex items-center gap-1.5"><i class="fas fa-circle-check"></i> Discovered 47 internal pages</div>
+                                    <div class="text-stone-500">>> Rendering screens in parallel Chrome instances...</div>
+                                    <div class="text-emerald-400 flex items-center gap-1.5"><i class="fas fa-circle-check"></i> 47/47 viewports rendered (00:42s)</div>
+                                    <div class="text-white font-bold mt-3 flex items-center gap-1.5"><i class="fas fa-box-archive text-brand-blue"></i> screenshots_example_com.zip — 47 files packaged</div>
                                     <div class="mt-2 flex items-center gap-2"><span
                                             class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span
                                             class="text-emerald-400 text-[10px]">Pipeline complete</span></div>
@@ -511,7 +509,7 @@
                                     class="overflow-hidden max-h-0 group-hover:max-h-40 transition-all duration-500 ease-in-out">
                                     <div
                                         class="mt-4 pt-3 border-t border-brand-blue/20 flex items-center gap-2 text-[10px] font-mono text-brand-blue">
-                                        <span>✓</span>
+                                        <i class="fa-solid fa-list-check text-brand-blue text-xs"></i>
                                         <span>Checklist Selectors</span>
                                     </div>
                                     <p class="text-[10px] text-brand-stone/70 mt-2">Select all · Top 50 · Single URL ·
@@ -559,7 +557,7 @@
                                     class="overflow-hidden max-h-0 group-hover:max-h-40 transition-all duration-500 ease-in-out">
                                     <div
                                         class="mt-4 pt-3 border-t border-brand-blue/20 flex items-center gap-2 text-[10px] font-mono text-brand-blue">
-                                        <span>⚡</span>
+                                        <i class="fa-solid fa-bolt-lightning text-brand-blue text-xs"></i>
                                         <span>Parallel Screen Rendering</span>
                                     </div>
                                     <p class="text-[10px] text-brand-stone/70 mt-2">Chrome headless · Lazy-load scroll ·
@@ -607,7 +605,7 @@
                                     class="overflow-hidden max-h-0 group-hover:max-h-40 transition-all duration-500 ease-in-out">
                                     <div
                                         class="mt-4 pt-3 border-t border-brand-blue/20 flex items-center gap-2 text-[10px] font-mono text-brand-blue">
-                                        <span>📁</span>
+                                        <i class="fa-solid fa-folder-closed text-brand-blue text-xs"></i>
                                         <span>Zip Package Delivery</span>
                                     </div>
                                     <p class="text-[10px] text-brand-stone/70 mt-2">PNG · WebP · JPEG · Zero-padded
@@ -697,7 +695,7 @@
                                 <div class="flex gap-4 group">
                                     <div
                                         class="flex-shrink-0 w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-sm font-bold mt-0.5 group-hover:bg-rose-200 transition-colors">
-                                        ✕</div>
+                                        <i class="fa-solid fa-circle-xmark text-rose-500 text-base"></i></div>
                                     <div>
                                         <h4 class="font-semibold text-brand-charcoal text-base">Incomplete Lazy Loading
                                             Triggering</h4>
@@ -709,7 +707,7 @@
                                 <div class="flex gap-4 group">
                                     <div
                                         class="flex-shrink-0 w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-sm font-bold mt-0.5 group-hover:bg-rose-200 transition-colors">
-                                        ✕</div>
+                                        <i class="fa-solid fa-circle-xmark text-rose-500 text-base"></i></div>
                                     <div>
                                         <h4 class="font-semibold text-brand-charcoal text-base">Chaos Filename Formats
                                         </h4>
@@ -721,7 +719,7 @@
                                 <div class="flex gap-4 group">
                                     <div
                                         class="flex-shrink-0 w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-sm font-bold mt-0.5 group-hover:bg-rose-200 transition-colors">
-                                        ✕</div>
+                                        <i class="fa-solid fa-circle-xmark text-rose-500 text-base"></i></div>
                                     <div>
                                         <h4 class="font-semibold text-brand-charcoal text-base">No Structured Scope
                                             Filtering</h4>
@@ -733,7 +731,7 @@
                                 <div class="flex gap-4 group">
                                     <div
                                         class="flex-shrink-0 w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-sm font-bold mt-0.5 group-hover:bg-rose-200 transition-colors">
-                                        ✕</div>
+                                        <i class="fa-solid fa-circle-xmark text-rose-500 text-base"></i></div>
                                     <div>
                                         <h4 class="font-semibold text-brand-charcoal text-base">Manual One-By-One
                                             Workflows</h4>
@@ -755,21 +753,17 @@
                             <h3 class="font-display font-bold text-2xl mt-4 mb-6 relative z-10">The High-Fidelity
                                 Auditing Alternative</h3>
                             <ul class="space-y-4 text-xs font-light text-stone-300 relative z-10">
-                                <li class="flex items-start gap-3"><span
-                                        class="text-emerald-400 font-bold text-sm">✓</span><span><strong>Headless
+                                <li class="flex items-start gap-3"><i class="fa-solid fa-circle-check text-emerald-400 text-sm mt-0.5 flex-shrink-0"></i><span><strong>Headless
                                             Simulated Scrolling:</strong> Our browser automation scrolls every
                                         coordinate to wake lazy loaders before capture.</span></li>
-                                <li class="flex items-start gap-3"><span
-                                        class="text-emerald-400 font-bold text-sm">✓</span><span><strong>Strict
+                                <li class="flex items-start gap-3"><i class="fa-solid fa-circle-check text-emerald-400 text-sm mt-0.5 flex-shrink-0"></i><span><strong>Strict
                                             Zero-Padded Sequencing:</strong> Order tags like <code
                                             class="font-mono bg-white/10 px-1.5 py-0.5 rounded text-white text-[11px]">01_index.png</code>
                                         guarantee alignment.</span></li>
-                                <li class="flex items-start gap-3"><span
-                                        class="text-emerald-400 font-bold text-sm">✓</span><span><strong>On-The-Fly
+                                <li class="flex items-start gap-3"><i class="fa-solid fa-circle-check text-emerald-400 text-sm mt-0.5 flex-shrink-0"></i><span><strong>On-The-Fly
                                             Pillow Conversions:</strong> Stream assets in PNG, WebP, or JPEG depending
                                         on compression requirements.</span></li>
-                                <li class="flex items-start gap-3"><span
-                                        class="text-emerald-400 font-bold text-sm">✓</span><span><strong>Interactive
+                                <li class="flex items-start gap-3"><i class="fa-solid fa-circle-check text-emerald-400 text-sm mt-0.5 flex-shrink-0"></i><span><strong>Interactive
                                             Scroll Viewer:</strong> Built-in viewport inspector lets you scroll through
                                         full-page screenshots at pixel-perfect detail.</span></li>
                             </ul>
@@ -807,7 +801,7 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         <div
                             class="testimonial-card reveal reveal-up delay-100 bg-brand-cream/30 p-6 rounded-2xl border border-brand-border">
-                            <div class="flex items-center gap-1 mb-4"><span class="text-amber-400 text-sm">★★★★★</span>
+                            <div class="flex items-center gap-1 mb-4"><div class="flex items-center gap-0.5 text-amber-400 text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
                             </div>
                             <p class="text-sm text-brand-stone leading-relaxed mb-6">"This tool is absolutely <strong
                                     class="text-brand-charcoal">revolutionary</strong>. We used to spend an entire
@@ -825,7 +819,7 @@
                         </div>
                         <div
                             class="testimonial-card reveal reveal-up delay-200 bg-brand-cream/30 p-6 rounded-2xl border border-brand-border">
-                            <div class="flex items-center gap-1 mb-4"><span class="text-amber-400 text-sm">★★★★★</span>
+                            <div class="flex items-center gap-1 mb-4"><div class="flex items-center gap-0.5 text-amber-400 text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
                             </div>
                             <p class="text-sm text-brand-stone leading-relaxed mb-6">"The recursive BFS crawler is
                                 incredibly smart. It found pages on our site that even we forgot existed. The <strong
@@ -843,7 +837,7 @@
                         </div>
                         <div
                             class="testimonial-card reveal reveal-up delay-300 bg-brand-cream/30 p-6 rounded-2xl border border-brand-border">
-                            <div class="flex items-center gap-1 mb-4"><span class="text-amber-400 text-sm">★★★★★</span>
+                            <div class="flex items-center gap-1 mb-4"><div class="flex items-center gap-0.5 text-amber-400 text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
                             </div>
                             <p class="text-sm text-brand-stone leading-relaxed mb-6">"I've tried at least 10 screenshot
                                 tools. None of them handle <strong class="text-brand-charcoal">lazy-loaded
@@ -861,7 +855,7 @@
                         </div>
                         <div
                             class="testimonial-card reveal reveal-up delay-100 bg-brand-cream/30 p-6 rounded-2xl border border-brand-border">
-                            <div class="flex items-center gap-1 mb-4"><span class="text-amber-400 text-sm">★★★★★</span>
+                            <div class="flex items-center gap-1 mb-4"><div class="flex items-center gap-0.5 text-amber-400 text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
                             </div>
                             <p class="text-sm text-brand-stone leading-relaxed mb-6">"We use this for every client
                                 handoff now. Sending a ZIP of perfectly named screenshots is the most <strong
@@ -879,7 +873,7 @@
                         </div>
                         <div
                             class="testimonial-card reveal reveal-up delay-200 bg-brand-cream/30 p-6 rounded-2xl border border-brand-border">
-                            <div class="flex items-center gap-1 mb-4"><span class="text-amber-400 text-sm">★★★★★</span>
+                            <div class="flex items-center gap-1 mb-4"><div class="flex items-center gap-0.5 text-amber-400 text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
                             </div>
                             <p class="text-sm text-brand-stone leading-relaxed mb-6">"The scroll viewer is mind-blowing.
                                 Being able to scroll through a full-page screenshot at <strong
@@ -897,7 +891,7 @@
                         </div>
                         <div
                             class="testimonial-card reveal reveal-up delay-300 bg-brand-cream/30 p-6 rounded-2xl border border-brand-border">
-                            <div class="flex items-center gap-1 mb-4"><span class="text-amber-400 text-sm">★★★★★</span>
+                            <div class="flex items-center gap-1 mb-4"><div class="flex items-center gap-0.5 text-amber-400 text-xs"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
                             </div>
                             <p class="text-sm text-brand-stone leading-relaxed mb-6">"We were quoted $2,000/month for
                                 enterprise screenshot tools. Screenshot Pro does <strong
@@ -1634,7 +1628,7 @@
                         <!-- SSL Secured Mock URL Bar -->
                         <div
                             class="flex-grow flex items-center gap-2 bg-stone-50 border border-brand-border rounded-lg px-3 py-1.5 text-xs font-mono text-brand-stone shadow-inner overflow-hidden select-all">
-                            <span class="text-emerald-500 font-bold select-none">🔒</span>
+                            <i class="fa-solid fa-lock text-emerald-500 text-[10px] mr-1.5 select-none"></i>
                             <span class="text-emerald-600 font-semibold select-none">https://</span>
                             <span id="zoom-modal-address-bar" class="truncate text-brand-charcoal">example.com</span>
                         </div>
@@ -1654,7 +1648,7 @@
                             </button>
                         </div>
                         <button onclick="closeZoomModal()"
-                            class="w-7 h-7 rounded-full hover:bg-stone-100 flex items-center justify-center font-bold text-brand-charcoal transition-colors" title="Close (Esc)">✕</button>
+                            class="w-7 h-7 rounded-full hover:bg-stone-100 flex items-center justify-center font-bold text-brand-charcoal transition-colors" title="Close (Esc)"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                 </div>
 

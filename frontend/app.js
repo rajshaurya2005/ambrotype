@@ -262,7 +262,7 @@
           <p class="font-bold uppercase tracking-wider">${type.toUpperCase()}</p>
           <p class="mt-0.5 text-brand-stone">${message}</p>
         </div>
-        <button onclick="this.parentElement.remove()" class="text-stone-300 hover:text-brand-charcoal font-bold">✕</button>
+        <button onclick="this.parentElement.remove()" class="text-stone-300 hover:text-brand-charcoal transition-colors"><i class="fa-solid fa-xmark text-sm"></i></button>
       `;
 
             container.appendChild(toast);
@@ -423,7 +423,7 @@
                     } else {
                         clearInterval(crawlInterval);
                         logFeed.innerHTML += `
-                <div class="text-blue-400 font-bold mt-3">✓ sitemap discovery complete. Moving to target checklist filter...</div>
+                <div class="text-blue-400 font-bold mt-3"><i class="fa-solid fa-circle-check text-blue-400 mr-1.5 animate-pulse"></i> sitemap discovery complete. Moving to target checklist filter...</div>
               `;
                         logFeed.scrollTop = logFeed.scrollHeight;
 
@@ -488,7 +488,7 @@
                             if (job.status === "done") {
                                 clearInterval(pollInterval);
                                 logFeed.innerHTML += `
-                    <div class="text-emerald-400 font-bold mt-3">✓ Crawling completed successfully! Discovered ${activeSession.discoveredUrls.length} pages.</div>
+                    <div class="text-emerald-400 font-bold mt-3"><i class="fa-solid fa-circle-check text-emerald-400 mr-1.5"></i> Crawling completed successfully! Discovered ${activeSession.discoveredUrls.length} pages.</div>
                   `;
                                 logFeed.scrollTop = logFeed.scrollHeight;
                                 setTimeout(() => {
@@ -498,7 +498,7 @@
                             } else if (job.status === "error") {
                                 clearInterval(pollInterval);
                                 logFeed.innerHTML += `
-                    <div class="text-rose-500 font-bold mt-3">❌ Crawling terminated with error: ${job.message}</div>
+                    <div class="text-rose-500 font-bold mt-3"><i class="fa-solid fa-circle-xmark text-rose-500 mr-1.5 animate-bounce"></i> Crawling terminated with error: ${job.message}</div>
                   `;
                                 logFeed.scrollTop = logFeed.scrollHeight;
                                 showToast("Crawl job failed: " + job.message, "error");
@@ -506,7 +506,7 @@
                         } catch (err) {
                             clearInterval(pollInterval);
                             logFeed.innerHTML += `
-                  <div class="text-rose-500 font-bold mt-3">❌ Connection lost: ${err.message}</div>
+                  <div class="text-rose-500 font-bold mt-3"><i class="fa-solid fa-circle-xmark text-rose-500 mr-1.5 animate-pulse"></i> Connection lost: ${err.message}</div>
                 `;
                             logFeed.scrollTop = logFeed.scrollHeight;
                             showToast("Error communicating with crawler API.", "error");
@@ -515,7 +515,7 @@
 
                 } catch (err) {
                     logFeed.innerHTML += `
-              <div class="text-rose-500 font-bold mt-3">❌ Handshake failed: ${err.message}</div>
+              <div class="text-rose-500 font-bold mt-3"><i class="fa-solid fa-triangle-exclamation text-rose-500 mr-1.5 animate-pulse"></i> Handshake failed: ${err.message}</div>
               <div class="text-stone-400 mt-1">Please ensure Python API server is running on localhost:8000.</div>
             `;
                     logFeed.scrollTop = logFeed.scrollHeight;
@@ -706,7 +706,7 @@
                             } else if (job.status === "error") {
                                 clearInterval(pollInterval);
                                 logFeed.innerHTML += `
-                    <div class="text-rose-500 font-bold mt-3">❌ Capture error: ${job.message}</div>
+                    <div class="text-rose-500 font-bold mt-3"><i class="fa-solid fa-circle-xmark text-rose-500 mr-1.5 animate-bounce"></i> Capture error: ${job.message}</div>
                   `;
                                 logFeed.scrollTop = logFeed.scrollHeight;
                                 showToast("Capture pipeline failed: " + job.message, "error");
@@ -714,7 +714,7 @@
                         } catch (err) {
                             clearInterval(pollInterval);
                             logFeed.innerHTML += `
-                  <div class="text-rose-500 font-bold mt-3">❌ Capture server connection error: ${err.message}</div>
+                  <div class="text-rose-500 font-bold mt-3"><i class="fa-solid fa-circle-xmark text-rose-500 mr-1.5 animate-pulse"></i> Capture server connection error: ${err.message}</div>
                 `;
                             logFeed.scrollTop = logFeed.scrollHeight;
                             showToast("Failed to poll capture status.", "error");
@@ -723,7 +723,7 @@
 
                 } catch (err) {
                     logFeed.innerHTML += `
-              <div class="text-rose-500 font-bold mt-3">❌ Handshake failed: ${err.message}</div>
+              <div class="text-rose-500 font-bold mt-3"><i class="fa-solid fa-triangle-exclamation text-rose-500 mr-1.5 animate-pulse"></i> Handshake failed: ${err.message}</div>
               <div class="text-stone-400 mt-1">Please verify backend server status on localhost:8000.</div>
             `;
                     logFeed.scrollTop = logFeed.scrollHeight;
@@ -772,7 +772,7 @@
                         // Simulate delayed rendering times
                         setTimeout(() => {
                             logFeed.innerHTML += `
-                <div class="text-emerald-400">↳ ✓ Render complete. File written to sandbox storage folder: ${target.filename}</div>
+                <div class="text-emerald-400">↳ <i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> Render complete. File written to sandbox storage folder: ${target.filename}</div>
               `;
                             logFeed.scrollTop = logFeed.scrollHeight;
 
@@ -842,9 +842,20 @@
             ctx.roundRect(140, 20, 1000, 40, 8);
             ctx.fill();
 
+            // Draw a high-fidelity vector padlock on the mock address bar
+            const px = 160;
+            const py = 33;
+            ctx.strokeStyle = "#10b981"; // emerald-500
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(px + 4, py + 4, 3.5, Math.PI, 0);
+            ctx.stroke();
+            ctx.fillStyle = "#10b981";
+            ctx.fillRect(px, py + 4, 8, 7);
+
             ctx.font = "14px monospace";
             ctx.fillStyle = "#5E5A54";
-            ctx.fillText(`🔒 ${url}`, 160, 45);
+            ctx.fillText(url, 176, 45);
 
             // 4. Draw layout grids simulating structured visual assets
             // Draw Hero Section Title block
@@ -901,8 +912,8 @@
 
             ctx.font = "14px monospace";
             ctx.fillStyle = "#00FF66";
-            ctx.fillText("✓ SSL connection verified", 680, 590);
-            ctx.fillText("✓ All visual nodes active", 680, 620);
+            ctx.fillText("[OK] SSL connection verified", 680, 590);
+            ctx.fillText("[OK] All visual nodes active", 680, 620);
             ctx.fillStyle = "#FFFFFF";
             ctx.fillText(`Filename Slug: ${filename}`, 680, 720);
 
