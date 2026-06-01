@@ -1,37 +1,37 @@
 // System database containing pre-mapped routes and page templates for realistic screenshots.
         const SITE_MOCK_DATABASE = {
-            "auxia.io": {
-                root: "https://www.auxia.io",
+            "example.com": {
+                root: "https://example.com",
                 pages: [
-                    { path: "/", order: "01_index.png", title: "Journeys that drive results — AI-native Optimization Platform" },
-                    { path: "/about", order: "02_about.png", title: "Behind the platform — Our Mission & Executive Team" },
-                    { path: "/documentation", order: "03_documentation.png", title: "API Integrations & Integration Reference Logs" },
-                    { path: "/blog", order: "04_blog.png", title: "Next-gen design patterns & AI decisions blog" },
-                    { path: "/request-a-demo", order: "05_request_a_demo.png", title: "Reserve your spot - Enterprise Onboarding Queue" },
-                    { path: "/jp", order: "06_jp.png", title: "Auxia AI 日本語翻訳版プラットフォーム" }
+                    { path: "/", order: "01_index.png", title: "Example Domain — Public Domain Showcase" },
+                    { path: "/about", order: "02_about.png", title: "About us — Organization & Historical Records" },
+                    { path: "/documentation", order: "03_documentation.png", title: "Standard Specifications & Protocol Documents" },
+                    { path: "/blog", order: "04_blog.png", title: "Technical updates and standards blog" },
+                    { path: "/request-a-demo", order: "05_request_a_demo.png", title: "Contact the administration queue" },
+                    { path: "/jp", order: "06_jp.png", title: "Example Domain 日本語翻訳仕様書" }
                 ],
                 themeColor: "#0F52FF",
                 secondaryColor: "#FFA500"
             },
-            "stripe.com": {
-                root: "https://stripe.com",
+            "wikipedia.org": {
+                root: "https://wikipedia.org",
                 pages: [
-                    { path: "/", order: "01_index.png", title: "Financial infrastructure for the internet" },
-                    { path: "/payments", order: "02_payments.png", title: "Accept payments & trace conversions globally" },
-                    { path: "/billing", order: "03_billing.png", title: "Subscription management & automated invoicing cycles" },
-                    { path: "/connect", order: "04_connect.png", title: "Platform payments & multiparty onboarding protocols" },
-                    { path: "/pricing", order: "05_pricing.png", title: "No hidden charges — Integrated Pricing plans" }
+                    { path: "/", order: "01_index.png", title: "Wikipedia, the free encyclopedia" },
+                    { path: "/payments", order: "02_payments.png", title: "Support Wikimedia — Donate to open information" },
+                    { path: "/billing", order: "03_billing.png", title: "Recurring donation manager & payment receipts" },
+                    { path: "/connect", order: "04_connect.png", title: "Developer APIs & open content partnerships" },
+                    { path: "/pricing", order: "05_pricing.png", title: "Free standard access plans for everyone" }
                 ],
                 themeColor: "#635BFF",
                 secondaryColor: "#00D4B2"
             },
-            "airbnb.com": {
-                root: "https://www.airbnb.com",
+            "python.org": {
+                root: "https://www.python.org",
                 pages: [
-                    { path: "/", order: "01_index.png", title: "Find homes, experiences & unique destinations globally" },
-                    { path: "/host/homes", order: "02_host_homes.png", title: "Open your doors to the world — Airbnb Hosting Specs" },
-                    { path: "/experiences", order: "03_experiences.png", title: "Unforgettable activities hosted by local experts" },
-                    { path: "/help", order: "04_help.png", title: "Help center, custom guides & safety rules dashboard" }
+                    { path: "/", order: "01_index.png", title: "Welcome to Python.org — Core Software Language" },
+                    { path: "/host/homes", order: "02_host_homes.png", title: "Python Software Foundation — Executive Board Specs" },
+                    { path: "/experiences", order: "03_experiences.png", title: "Interactive developer tutorials and community coding workshops" },
+                    { path: "/help", order: "04_help.png", title: "Python Help Center, package indexing & core standard libraries" }
                 ],
                 themeColor: "#FF385C",
                 secondaryColor: "#000000"
