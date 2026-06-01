@@ -1,0 +1,19 @@
+# Python environment and cache
+.venv/
+venv/
+ENV/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+
+# Temporary assets and screenshots
+screenshots/
+*.zip
+temp/
+tmp/
+
+# OS-specific files
+.DS_Store
+Thumbs.db

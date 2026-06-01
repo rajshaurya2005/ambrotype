@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Screenshot Pro — High-Fidelity Web Crawling & Visual Auditing Engine</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter & Space Grotesk (for modern look) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- JSZip for actual client-side ZIP packaging -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+    <!-- Font Awesome for premium icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            cream: '#F7F6F0',      /* Warm premium background */
+                            card: '#FCFCFB',       /* Soft card background */
+                            blue: '#0F52FF',       /* Royal electric blue */
+                            darkBlue: '#0B3BC2',
+                            charcoal: '#111111',   /* Soft dark contrast */
+                            stone: '#5E5A54',      /* Accent text gray */
+                            border: '#E8E5DC',     /* Warm natural borders */
+                            accent: '#FFA500',     /* Contrast gold orange */
+                        }
+                    },
+                    boxShadow: {
+                        'premium': '0 10px 40px -15px rgba(27, 24, 17, 0.08)',
+                        'glow': '0 0 30px rgba(15, 82, 255, 0.15)',
+                        'inner-soft': 'inset 0 2px 4px 0 rgba(0, 0, 0, 0.02)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body
+    class="min-h-screen flex flex-col font-sans antialiased overflow-x-hidden selection:bg-brand-blue selection:text-white">
+
+    <!-- TOP BRAND BANNER -->
+    <div
+        class="w-full bg-brand-blue text-white py-2 px-4 text-center text-xs font-display font-medium tracking-wide flex items-center justify-center gap-2 relative z-50">
+        <span>✨ Screenshot Pro Engine v3.0 Powered by sandboxed Headless Chrome Workers.</span>
+        <span
+            class="hidden md:inline-block bg-white/20 px-2 py-0.5 rounded text-[10px] uppercase font-bold">ACTIVE</span>
+    </div>
+
+    <!-- NAVIGATION HEADER -->
+    <header id="main-header"
+        class="sticky top-0 z-40 w-full transition-all duration-300 border-b border-transparent glass-nav">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+
+            <!-- Brand Logo -->
+            <a href="#home" class="flex items-center gap-3 group">
+                <div
+                    class="w-10 h-10 rounded-xl bg-brand-blue flex items-center justify-center text-white shadow-glow transition-transform duration-300 group-hover:scale-105">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                            d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z">
+                        </path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                            d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-display font-bold text-lg tracking-tight text-brand-charcoal">SCREENSHOT<span
+                            class="text-brand-blue">PRO</span></span>
+                    <span
+                        class="text-[9px] font-mono tracking-widest text-brand-stone uppercase -mt-1 font-semibold">Workflow
+                        Engine</span>
+                </div>
+            </a>
+
+            <!-- Navigation Anchor Tabs -->
+            <nav class="hidden md:flex items-center gap-6">
+                <a href="#home" onclick="scrollToSection('section-about')"
+                    class="nav-link text-xs font-semibold text-brand-stone hover:text-brand-charcoal transition-colors">About</a>
+                <a href="#home" onclick="scrollToSection('section-how-it-works')"
+                    class="nav-link text-xs font-semibold text-brand-stone hover:text-brand-charcoal transition-colors">How
+                    It Works</a>
+                <a href="#home" onclick="scrollToSection('section-reviews')"
+                    class="nav-link text-xs font-semibold text-brand-stone hover:text-brand-charcoal transition-colors">Reviews</a>
+                <a href="#home" onclick="scrollToSection('section-faq')"
+                    class="nav-link text-xs font-semibold text-brand-stone hover:text-brand-charcoal transition-colors">FAQ</a>
+            </nav>
+
+            <!-- Nav CTA Action buttons -->
+            <div class="flex items-center gap-4">
+                <a href="#workspace"
+                    class="inline-flex items-center gap-2 bg-brand-charcoal hover:bg-brand-blue text-white px-5 py-2.5 rounded-full text-xs font-semibold shadow-premium hover:shadow-glow transition-all duration-300">
+                    <span>Launch Workspace</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- NOTIFICATION CONTAINER (CUSTOM TOAST INSTEAD OF BROWSER ALERTS) -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 max-w-sm w-full"></div>
+
+    <!-- MAIN VIEW CONTAINER (HASH ROUTED CONTENT) -->
+    <main class="flex-grow gradient-mesh">
+
+        <!-- ================= PAGE 1: LANDING PAGE (PRODUCT HUB) ================= -->
+        <section id="view-home" class="view-panel transition-opacity duration-300">
+
+            <!-- HERO SECTION -->
+            <div class="relative overflow-hidden pt-12 pb-24 md:pt-20 md:pb-32 px-4 sm:px-6 lg:px-8">
+                <!-- Floating decorative particles & Ambient Glows -->
+                <div class="hero-glow-blob-1"></div>
+                <div class="hero-glow-blob-2"></div>
+                
+                <div class="absolute top-20 left-[8%] w-3 h-3 rounded-full bg-brand-blue/15 float-slow"></div>
+                <div class="absolute top-36 right-[12%] w-2 h-2 rounded-full bg-brand-accent/20 float-med"></div>
+                <div class="absolute bottom-32 left-[15%] w-4 h-4 rounded bg-brand-blue/10 float-slow rotate-45"></div>
+                <div class="absolute top-1/2 right-[8%] w-2.5 h-2.5 rounded-full bg-emerald-300/15 float-med"></div>
+                <div class="absolute bottom-20 right-[20%] w-3 h-3 rounded bg-brand-accent/10 float-slow rotate-12"></div>
+                
+                <div class="max-w-7xl mx-auto relative z-10">
+                    <!-- Small Badge -->
+                    <div class="flex justify-center mb-8">
+                        <div
+                            class="inline-flex items-center gap-2 bg-white/70 border border-brand-border backdrop-blur px-4 py-2 rounded-full text-xs font-semibold text-brand-charcoal shadow-sm hover:scale-105 transition-transform duration-300">
+                            <span class="flex h-2 w-2 relative">
+                                <span
+                                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-blue opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-brand-blue"></span>
+                            </span>
+                            <i class="fa-solid fa-wand-magic-sparkles text-brand-blue animate-pulse"></i>
+                            <span>Recursive Site Mapping & Bulk Visual Auditor</span>
+                        </div>
+                    </div>
+ 
+                    <!-- Hero Headline -->
+                    <div class="text-center max-w-4xl mx-auto">
+                        <h1
+                            class="font-display font-bold text-4.5xl sm:text-6xl lg:text-7xl tracking-tight text-brand-charcoal leading-[1.08] mb-6">
+                            Full-Page <span class="gradient-text">Screenshots</span>. <br class="hidden sm:inline">
+                            <span class="text-brand-blue relative inline-block hover:scale-[1.01] transition-transform duration-300">
+                                Deterministic Sitemap Mapping.
+                                <span
+                                    class="absolute bottom-1 left-0 w-full h-[8px] bg-brand-blue/10 rounded-full"></span>
+                            </span>
+                        </h1>
+                        <p
+                            class="font-sans text-lg sm:text-xl text-brand-stone max-w-2xl mx-auto leading-relaxed mb-10">
+                            Audit complex website layouts instantly. Supply any domain to recursively
+                            map directory trees, choose target nodes, and generate high-fidelity, high-resolution captures in seconds.
+                        </p>
+ 
+                        <!-- Hero Action Controls -->
+                        <div class="flex justify-center items-center gap-4">
+                            <a href="#workspace"
+                                class="group inline-flex items-center justify-center gap-3 bg-brand-blue hover:bg-brand-darkBlue text-white px-8 py-4 rounded-full font-bold text-sm shadow-glow hover:shadow-premium hover:scale-[1.03] active:scale-98 transition-all duration-300">
+                                <i class="fa-solid fa-terminal text-white/80"></i>
+                                <span>Launch Workspace</span>
+                                <i class="fa-solid fa-chevron-right text-white/80 group-hover:translate-x-1 transition-transform"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Hero Mock Visual Window with AUXIA Design Inspiration -->
+                    <div
+                        class="mt-16 md:mt-24 max-w-5xl mx-auto bg-brand-card rounded-2xl border border-brand-border shadow-premium overflow-hidden relative">
+
+                        <!-- Browser Header bar -->
+                        <div
+                            class="bg-white/90 border-b border-brand-border px-4 py-3 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+                                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                            </div>
+                            <div
+                                class="w-full max-w-md bg-brand-cream/80 border border-brand-border/80 px-4 py-1 rounded-md text-[11px] font-mono text-brand-stone text-center truncate flex items-center justify-center gap-2">
+                                <svg class="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" fill="currentColor"
+                                    viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd"
+                                        d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"
+                                        clip-rule="evenodd"></path>
+                                </svg>
+                                <span>https://www.screenshotpro.work/workspace</span>
+                            </div>
+                            <div class="w-5"></div>
+                        </div>
+
+                        <!-- Dashboard Content Preview (Visualizing Link Discovery & Checklists) -->
+                        <div class="p-6 md:p-8 bg-brand-cream/30 grid grid-cols-1 md:grid-cols-12 gap-6">
+
+                            <!-- Sidebar Simulated Live Status -->
+                            <div
+                                class="md:col-span-4 bg-white p-5 rounded-xl border border-brand-border shadow-sm flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between mb-4">
+                                        <span
+                                            class="text-xs font-mono font-bold tracking-wider text-brand-blue uppercase">Phase
+                                            2: Scanning</span>
+                                        <span
+                                            class="text-xs font-mono bg-amber-100 text-amber-800 px-2 py-0.5 rounded">Active</span>
+                                    </div>
+                                    <h4 class="font-display font-bold text-base text-brand-charcoal mb-1">Crawl:
+                                        auxia.io</h4>
+                                    <p class="text-xs text-brand-stone mb-4">BFS Recursive discovery depth limit: 50</p>
+
+                                    <!-- Realtime Status ticker -->
+                                    <div class="space-y-2 border-t border-brand-border/60 pt-4">
+                                        <div class="flex items-center gap-2 text-xs font-mono text-brand-stone">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-brand-blue animate-ping"></span>
+                                            <span class="truncate">Fetching /about-us...</span>
+                                        </div>
+                                        <div
+                                            class="flex items-center gap-2 text-xs font-mono text-brand-stone opacity-60">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                            <span class="truncate">Discovered /pricing</span>
+                                        </div>
+                                        <div
+                                            class="flex items-center gap-2 text-xs font-mono text-brand-stone opacity-40">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                            <span class="truncate">Discovered /documentation</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div
+                                    class="mt-6 pt-4 border-t border-brand-border/60 flex items-center justify-between">
+                                    <span class="text-xs text-brand-stone">URLs mapped:</span>
+                                    <span class="text-lg font-mono font-bold text-brand-charcoal">38</span>
+                                </div>
+                            </div>
+
+                            <!-- Main Panel: Simulated checklist selection -->
+                            <div class="md:col-span-8 bg-white p-5 rounded-xl border border-brand-border shadow-sm">
+                                <div class="flex items-center justify-between pb-3 mb-4 border-b border-brand-border">
+                                    <div>
+                                        <h4 class="font-display font-bold text-sm text-brand-charcoal">Sitemap Checklist
+                                            Selector</h4>
+                                        <p class="text-xs text-brand-stone">Specify targets before bulk-screenshot
+                                            rendering</p>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <span
+                                            class="text-xs font-mono font-medium bg-brand-blue/10 text-brand-blue px-2.5 py-1 rounded-full">34
+                                            Selected</span>
+                                    </div>
+                                </div>
+
+                                <!-- Custom list paths -->
+                                <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                                    <div
+                                        class="p-2.5 rounded bg-brand-cream/40 flex items-center justify-between border border-brand-border/50">
+                                        <div class="flex items-center gap-3">
+                                            <span
+                                                class="w-5 h-5 rounded bg-brand-blue text-white flex items-center justify-center text-[10px] font-bold">✓</span>
+                                            <span class="text-xs font-mono text-brand-charcoal">https://auxia.io/</span>
+                                        </div>
+                                        <span
+                                            class="text-[10px] font-mono text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">01_index.png</span>
+                                    </div>
+                                    <div
+                                        class="p-2.5 rounded bg-brand-cream/40 flex items-center justify-between border border-brand-border/50">
+                                        <div class="flex items-center gap-3">
+                                            <span
+                                                class="w-5 h-5 rounded bg-brand-blue text-white flex items-center justify-center text-[10px] font-bold">✓</span>
+                                            <span
+                                                class="text-xs font-mono text-brand-charcoal">https://auxia.io/about-us</span>
+                                        </div>
+                                        <span
+                                            class="text-[10px] font-mono text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">02_about_us.png</span>
+                                    </div>
+                                    <div
+                                        class="p-2.5 rounded bg-brand-cream/40 flex items-center justify-between border border-brand-border/50">
+                                        <div class="flex items-center gap-3">
+                                            <span
+                                                class="w-5 h-5 rounded bg-brand-blue text-white flex items-center justify-center text-[10px] font-bold">✓</span>
+                                            <span
+                                                class="text-xs font-mono text-brand-charcoal">https://auxia.io/pricing</span>
+                                        </div>
+                                        <span
+                                            class="text-[10px] font-mono text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">03_pricing.png</span>
+                                    </div>
+                                </div>
+
+                                <div class="mt-4 flex justify-end">
+                                    <a href="#workspace"
+                                        class="bg-brand-charcoal hover:bg-brand-blue text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors flex items-center gap-2">
+                                        <span>Execute Parallel Capture</span>
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                                        </svg>
+                                    </a>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ====== ANIMATED STATS COUNTER BAR ====== -->
+            <div class="bg-brand-charcoal text-white py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+                <div class="absolute -left-20 -top-20 w-64 h-64 bg-brand-blue/20 rounded-full blur-3xl"></div>
+                <div class="absolute -right-20 -bottom-20 w-64 h-64 bg-brand-accent/15 rounded-full blur-3xl"></div>
+                <div class="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center relative z-10">
+                    <div class="reveal reveal-up">
+                        <div class="stat-number font-display font-bold text-3xl sm:text-4xl text-white"
+                            data-target="2400">0</div>
+                        <div class="text-xs font-mono text-stone-400 mt-1 uppercase tracking-wider">Screenshots Rendered
+                        </div>
+                    </div>
+                    <div class="reveal reveal-up delay-100">
+                        <div class="stat-number font-display font-bold text-3xl sm:text-4xl text-white"
+                            data-target="180">0</div>
+                        <div class="text-xs font-mono text-stone-400 mt-1 uppercase tracking-wider">Domains Crawled
+                        </div>
+                    </div>
+                    <div class="reveal reveal-up delay-200">
+                        <div class="stat-number font-display font-bold text-3xl sm:text-4xl text-white"
+                            data-target="99">0</div>
+                        <div class="text-xs font-mono text-stone-400 mt-1 uppercase tracking-wider">Pixel Accuracy %
+                        </div>
+                    </div>
+                    <div class="reveal reveal-up delay-300">
+                        <div class="stat-number font-display font-bold text-3xl sm:text-4xl text-emerald-400"
+                            data-target="240">0</div>
+                        <div class="text-xs font-mono text-stone-400 mt-1 uppercase tracking-wider">Renders Per Minute
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== ABOUT / WHAT IS SCREENSHOT PRO ====== -->
+            <div id="section-about" class="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+                <div class="absolute top-16 left-12 w-3 h-3 rounded-full bg-brand-blue/20 float-slow"></div>
+                <div class="absolute top-40 right-20 w-2 h-2 rounded-full bg-brand-accent/30 float-med"></div>
+                <div class="absolute bottom-20 left-1/4 w-4 h-4 rounded bg-brand-blue/10 float-slow rotate-45"></div>
+                <div class="max-w-7xl mx-auto">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                        <div class="reveal reveal-left">
+                            <span class="text-xs font-mono font-bold uppercase tracking-widest text-brand-blue">About
+                                This Engine</span>
+                            <h2
+                                class="font-display font-bold text-3xl sm:text-4xl text-brand-charcoal mt-3 mb-6 leading-tight">
+                                The fastest way to <span class="gradient-text">visually audit</span> any website at
+                                scale</h2>
+                            <p class="text-brand-stone text-sm sm:text-base leading-relaxed mb-6">Screenshot Pro is an
+                                asynchronous, headless browser-based visual auditing engine. Instead of manually
+                                screenshotting pages one by one, provide a single root URL and let our crawler
+                                automatically discover every internal page, build a structured sitemap, and render
+                                pixel-perfect full-page screenshots — all in parallel.</p>
+                            <p class="text-brand-stone text-sm sm:text-base leading-relaxed mb-8">Built for designers,
+                                QA engineers, project managers, and developers who need to see every page of a website
+                                at a glance.</p>
+                            <div class="flex flex-wrap gap-3">
+                                <span
+                                    class="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-100"><span
+                                        class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Zero Config</span>
+                                <span
+                                    class="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-brand-blue bg-brand-blue/5 px-3 py-1.5 rounded-full border border-brand-blue/10"><span
+                                        class="w-1.5 h-1.5 rounded-full bg-brand-blue"></span>Fully Automated</span>
+                                <span
+                                    class="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-amber-700 bg-amber-50 px-3 py-1.5 rounded-full border border-amber-100"><span
+                                        class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Bulk Export</span>
+                            </div>
+                        </div>
+                        <div class="reveal reveal-right delay-200">
+                            <div
+                                class="bg-brand-charcoal rounded-2xl p-8 shadow-glow border border-white/5 relative overflow-hidden">
+                                <div
+                                    class="absolute -right-12 -top-12 w-48 h-48 bg-brand-blue/15 rounded-full blur-2xl">
+                                </div>
+                                <div
+                                    class="absolute -left-8 -bottom-8 w-36 h-36 bg-brand-accent/10 rounded-full blur-2xl">
+                                </div>
+                                <div class="flex items-center gap-2 mb-5"><span
+                                        class="w-3 h-3 rounded-full bg-rose-500/80"></span><span
+                                        class="w-3 h-3 rounded-full bg-amber-500/80"></span><span
+                                        class="w-3 h-3 rounded-full bg-emerald-500/80"></span><span
+                                        class="text-[10px] font-mono text-stone-500 ml-2">screenshot-pro — zsh</span>
+                                </div>
+                                <div class="font-mono text-xs space-y-2 text-stone-300 relative z-10">
+                                    <div><span class="text-emerald-400">$</span> screenshotpro crawl https://example.com
+                                    </div>
+                                    <div class="text-stone-500">→ Launching headless Chrome worker...</div>
+                                    <div class="text-stone-500">→ BFS recursive crawl initialized</div>
+                                    <div class="text-emerald-400">✓ Discovered 47 internal pages</div>
+                                    <div class="text-stone-500">→ Rendering screenshots in parallel...</div>
+                                    <div class="text-emerald-400">✓ 47/47 pages captured (00:42s)</div>
+                                    <div class="text-white font-bold mt-3">📦 screenshots_example_com.zip — 47 files
+                                        ready</div>
+                                    <div class="mt-2 flex items-center gap-2"><span
+                                            class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span
+                                            class="text-emerald-400 text-[10px]">Pipeline complete</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== HOW IT WORKS — 4-STEP PIPELINE ====== -->
+            <div id="section-how-it-works" class="bg-white border-y border-brand-border py-24 px-4 sm:px-6 lg:px-8">
+                <div class="max-w-7xl mx-auto">
+                    <div class="text-center max-w-2xl mx-auto mb-20 reveal reveal-up">
+                        <span class="text-xs font-mono font-bold uppercase tracking-widest text-brand-blue">Integrated
+                            Pipeline</span>
+                        <h2 class="font-display font-bold text-3xl sm:text-4xl text-brand-charcoal mt-2 mb-4">How
+                            Screenshot Pro Orchestrates Your Audit</h2>
+                        <p class="text-brand-stone text-sm sm:text-base">An asynchronous, non-blocking sequence
+                            engineered for high fidelity visual QA.</p>
+                    </div>
+
+                    <!-- Interactive Timeline with Animated Arrows -->
+                    <div class="flex flex-col md:flex-row items-stretch gap-0 relative" id="pipeline-timeline">
+
+                        <!-- Step 1 -->
+                        <div class="reveal reveal-up delay-100 flex-1 flex flex-col">
+                            <div
+                                class="timeline-card group w-full bg-brand-cream/30 p-6 rounded-2xl border border-brand-border relative cursor-pointer transition-all duration-500 hover:border-brand-blue hover:shadow-glow hover:bg-white hover:scale-[1.03]">
+                                <!-- Glow left accent bar -->
+                                <div
+                                    class="absolute left-0 top-4 bottom-4 w-[3px] rounded-full bg-transparent group-hover:bg-brand-blue transition-all duration-500">
+                                </div>
+                                <!-- Step badge -->
+                                <div
+                                    class="w-10 h-10 rounded-full bg-brand-blue text-white font-mono text-xs font-bold flex items-center justify-center shadow-glow mb-4 transition-transform duration-300 group-hover:scale-110 relative pulse-ring">
+                                    01</div>
+                                <h3 class="font-display font-bold text-base text-brand-charcoal mb-2">Discovery Phase
+                                </h3>
+                                <p class="text-xs text-brand-stone leading-relaxed">
+                                    Provide any valid root domain. Our sandboxed headless scraper crawls and maps every
+                                    single accessible internal page, respecting standard site hierarchies.
+                                </p>
+                                <!-- Hover-expand detail strip -->
+                                <div
+                                    class="overflow-hidden max-h-0 group-hover:max-h-40 transition-all duration-500 ease-in-out">
+                                    <div
+                                        class="mt-4 pt-3 border-t border-brand-blue/20 flex items-center gap-2 text-[10px] font-mono text-brand-blue">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-brand-blue animate-pulse"></span>
+                                        <span>Recursive Link Crawler</span>
+                                    </div>
+                                    <p class="text-[10px] text-brand-stone/70 mt-2">BFS traversal · Same-origin filter ·
+                                        Depth-limited scan</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Arrow 1→2 -->
+                        <div class="flex items-center justify-center py-2 md:py-0 md:px-1 flex-shrink-0">
+                            <!-- Desktop: horizontal arrow -->
+                            <div class="hidden md:flex items-center timeline-arrow group">
+                                <svg class="w-8 h-8 text-brand-blue/30 group-hover:text-brand-blue transition-all duration-300 group-hover:translate-x-1"
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                                </svg>
+                            </div>
+                            <!-- Mobile: vertical arrow -->
+                            <div class="md:hidden flex items-center justify-center">
+                                <svg class="w-6 h-6 text-brand-blue/30 animate-bounce" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="reveal reveal-up delay-200 flex-1 flex flex-col">
+                            <div
+                                class="timeline-card group w-full bg-brand-cream/30 p-6 rounded-2xl border border-brand-border relative cursor-pointer transition-all duration-500 hover:border-brand-blue hover:shadow-glow hover:bg-white hover:scale-[1.03]">
+                                <div
+                                    class="absolute left-0 top-4 bottom-4 w-[3px] rounded-full bg-transparent group-hover:bg-brand-blue transition-all duration-500">
+                                </div>
+                                <div
+                                    class="w-10 h-10 rounded-full bg-brand-blue text-white font-mono text-xs font-bold flex items-center justify-center shadow-glow mb-4 transition-transform duration-300 group-hover:scale-110">
+                                    02</div>
+                                <h3 class="font-display font-bold text-base text-brand-charcoal mb-2">Checklist Filter
+                                </h3>
+                                <p class="text-xs text-brand-stone leading-relaxed">
+                                    Review the automatically constructed sitemap checklist. Filter out auxiliary nodes
+                                    or
+                                    focus purely on key transaction templates.
+                                </p>
+                                <div
+                                    class="overflow-hidden max-h-0 group-hover:max-h-40 transition-all duration-500 ease-in-out">
+                                    <div
+                                        class="mt-4 pt-3 border-t border-brand-blue/20 flex items-center gap-2 text-[10px] font-mono text-brand-blue">
+                                        <span>✓</span>
+                                        <span>Checklist Selectors</span>
+                                    </div>
+                                    <p class="text-[10px] text-brand-stone/70 mt-2">Select all · Top 50 · Single URL ·
+                                        Custom scope</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Arrow 2→3 -->
+                        <div class="flex items-center justify-center py-2 md:py-0 md:px-1 flex-shrink-0">
+                            <div class="hidden md:flex items-center timeline-arrow group">
+                                <svg class="w-8 h-8 text-brand-blue/30 group-hover:text-brand-blue transition-all duration-300 group-hover:translate-x-1"
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                                </svg>
+                            </div>
+                            <div class="md:hidden flex items-center justify-center">
+                                <svg class="w-6 h-6 text-brand-blue/30 animate-bounce" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="reveal reveal-up delay-300 flex-1 flex flex-col">
+                            <div
+                                class="timeline-card group w-full bg-brand-cream/30 p-6 rounded-2xl border border-brand-border relative cursor-pointer transition-all duration-500 hover:border-brand-blue hover:shadow-glow hover:bg-white hover:scale-[1.03]">
+                                <div
+                                    class="absolute left-0 top-4 bottom-4 w-[3px] rounded-full bg-transparent group-hover:bg-brand-blue transition-all duration-500">
+                                </div>
+                                <div
+                                    class="w-10 h-10 rounded-full bg-brand-blue text-white font-mono text-xs font-bold flex items-center justify-center shadow-glow mb-4 transition-transform duration-300 group-hover:scale-110">
+                                    03</div>
+                                <h3 class="font-display font-bold text-base text-brand-charcoal mb-2">Precision Capture
+                                </h3>
+                                <p class="text-xs text-brand-stone leading-relaxed">
+                                    Selenium workers load each URL in headless Chrome instances, simulating natural
+                                    device
+                                    viewports, scrolling lazy items, and rendering pixel-perfect captures.
+                                </p>
+                                <div
+                                    class="overflow-hidden max-h-0 group-hover:max-h-40 transition-all duration-500 ease-in-out">
+                                    <div
+                                        class="mt-4 pt-3 border-t border-brand-blue/20 flex items-center gap-2 text-[10px] font-mono text-brand-blue">
+                                        <span>⚡</span>
+                                        <span>Parallel Screen Rendering</span>
+                                    </div>
+                                    <p class="text-[10px] text-brand-stone/70 mt-2">Chrome headless · Lazy-load scroll ·
+                                        Full viewport</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Arrow 3→4 -->
+                        <div class="flex items-center justify-center py-2 md:py-0 md:px-1 flex-shrink-0">
+                            <div class="hidden md:flex items-center timeline-arrow group">
+                                <svg class="w-8 h-8 text-brand-blue/30 group-hover:text-brand-blue transition-all duration-300 group-hover:translate-x-1"
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                                </svg>
+                            </div>
+                            <div class="md:hidden flex items-center justify-center">
+                                <svg class="w-6 h-6 text-brand-blue/30 animate-bounce" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Step 4 -->
+                        <div class="reveal reveal-up delay-400 flex-1 flex flex-col">
+                            <div
+                                class="timeline-card group w-full bg-brand-cream/30 p-6 rounded-2xl border border-brand-border relative cursor-pointer transition-all duration-500 hover:border-brand-blue hover:shadow-glow hover:bg-white hover:scale-[1.03]">
+                                <div
+                                    class="absolute left-0 top-4 bottom-4 w-[3px] rounded-full bg-transparent group-hover:bg-brand-blue transition-all duration-500">
+                                </div>
+                                <div
+                                    class="w-10 h-10 rounded-full bg-brand-blue text-white font-mono text-xs font-bold flex items-center justify-center shadow-glow mb-4 transition-transform duration-300 group-hover:scale-110">
+                                    04</div>
+                                <h3 class="font-display font-bold text-base text-brand-charcoal mb-2">Deterministic
+                                    Export</h3>
+                                <p class="text-xs text-brand-stone leading-relaxed">
+                                    Download structured assets (PNG, WebP, JPEG). Filenames are deterministic and
+                                    cleanly
+                                    slugified with zero-padded double-digit order prefixes to guarantee order matches.
+                                </p>
+                                <div
+                                    class="overflow-hidden max-h-0 group-hover:max-h-40 transition-all duration-500 ease-in-out">
+                                    <div
+                                        class="mt-4 pt-3 border-t border-brand-blue/20 flex items-center gap-2 text-[10px] font-mono text-brand-blue">
+                                        <span>📁</span>
+                                        <span>Zip Package Delivery</span>
+                                    </div>
+                                    <p class="text-[10px] text-brand-stone/70 mt-2">PNG · WebP · JPEG · Zero-padded
+                                        filenames</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== TRUSTED BY / SOCIAL PROOF MARQUEE ====== -->
+            <div class="py-12 border-b border-brand-border bg-brand-cream/40 overflow-hidden">
+                <div class="text-center mb-8">
+                    <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-brand-stone">Trusted by
+                        teams building modern web experiences</span>
+                </div>
+                <div class="relative overflow-hidden">
+                    <div class="marquee-track gap-16 items-center">
+                        <span class="inline-flex items-center gap-2 text-xl font-display font-bold text-brand-stone/35 whitespace-nowrap px-8 hover:text-brand-blue hover:scale-[1.04] transition-all duration-300 select-none">
+                            <i class="fa-solid fa-compass-drafting text-brand-blue/30 text-lg"></i> DESIGNSTUDIO
+                        </span>
+                        <span class="inline-flex items-center gap-2 text-xl font-display font-bold text-brand-stone/35 whitespace-nowrap px-8 hover:text-brand-blue hover:scale-[1.04] transition-all duration-300 select-none">
+                            <i class="fa-brands fa-webflow text-brand-blue/30 text-lg"></i> WEBFLOW AGENCY
+                        </span>
+                        <span class="inline-flex items-center gap-2 text-xl font-display font-bold text-brand-stone/35 whitespace-nowrap px-8 hover:text-brand-blue hover:scale-[1.04] transition-all duration-300 select-none">
+                            <i class="fa-solid fa-cubes text-brand-blue/30 text-lg"></i> PIXELCRAFT
+                        </span>
+                        <span class="inline-flex items-center gap-2 text-xl font-display font-bold text-brand-stone/35 whitespace-nowrap px-8 hover:text-brand-blue hover:scale-[1.04] transition-all duration-300 select-none">
+                            <i class="fa-solid fa-clipboard-check text-brand-blue/30 text-lg"></i> QAWORKS
+                        </span>
+                        <span class="inline-flex items-center gap-2 text-xl font-display font-bold text-brand-stone/35 whitespace-nowrap px-8 hover:text-brand-blue hover:scale-[1.04] transition-all duration-300 select-none">
+                            <i class="fa-solid fa-code-fork text-brand-blue/30 text-lg"></i> DEVBRIDGE
+                        </span>
+                        <span class="inline-flex items-center gap-2 text-xl font-display font-bold text-brand-stone/35 whitespace-nowrap px-8 hover:text-brand-blue hover:scale-[1.04] transition-all duration-300 select-none">
+                            <i class="fa-solid fa-magnifying-glass-chart text-brand-blue/30 text-lg"></i> SITEINSPECT
+                        </span>
+                        <span class="inline-flex items-center gap-2 text-xl font-display font-bold text-brand-stone/35 whitespace-nowrap px-8 hover:text-brand-blue hover:scale-[1.04] transition-all duration-300 select-none">
+                            <i class="fa-solid fa-table-cells-large text-brand-blue/30 text-lg"></i> LAYOUT LABS
+                        </span>
+                        <span class="inline-flex items-center gap-2 text-xl font-display font-bold text-brand-stone/35 whitespace-nowrap px-8 hover:text-brand-blue hover:scale-[1.04] transition-all duration-300 select-none">
+                            <i class="fa-solid fa-camera-retro text-brand-blue/30 text-lg"></i> SCREENCAPTURE CO
+                        </span>
+
+                        <!-- Repeat for seamless scrolling marquee track -->
+                        <span class="inline-flex items-center gap-2 text-xl font-display font-bold text-brand-stone/35 whitespace-nowrap px-8 hover:text-brand-blue hover:scale-[1.04] transition-all duration-300 select-none">
+                            <i class="fa-solid fa-compass-drafting text-brand-blue/30 text-lg"></i> DESIGNSTUDIO
+                        </span>
+                        <span class="inline-flex items-center gap-2 text-xl font-display font-bold text-brand-stone/35 whitespace-nowrap px-8 hover:text-brand-blue hover:scale-[1.04] transition-all duration-300 select-none">
+                            <i class="fa-brands fa-webflow text-brand-blue/30 text-lg"></i> WEBFLOW AGENCY
+                        </span>
+                        <span class="inline-flex items-center gap-2 text-xl font-display font-bold text-brand-stone/35 whitespace-nowrap px-8 hover:text-brand-blue hover:scale-[1.04] transition-all duration-300 select-none">
+                            <i class="fa-solid fa-cubes text-brand-blue/30 text-lg"></i> PIXELCRAFT
+                        </span>
+                        <span class="inline-flex items-center gap-2 text-xl font-display font-bold text-brand-stone/35 whitespace-nowrap px-8 hover:text-brand-blue hover:scale-[1.04] transition-all duration-300 select-none">
+                            <i class="fa-solid fa-clipboard-check text-brand-blue/30 text-lg"></i> QAWORKS
+                        </span>
+                        <span class="inline-flex items-center gap-2 text-xl font-display font-bold text-brand-stone/35 whitespace-nowrap px-8 hover:text-brand-blue hover:scale-[1.04] transition-all duration-300 select-none">
+                            <i class="fa-solid fa-code-fork text-brand-blue/30 text-lg"></i> DEVBRIDGE
+                        </span>
+                        <span class="inline-flex items-center gap-2 text-xl font-display font-bold text-brand-stone/35 whitespace-nowrap px-8 hover:text-brand-blue hover:scale-[1.04] transition-all duration-300 select-none">
+                            <i class="fa-solid fa-magnifying-glass-chart text-brand-blue/30 text-lg"></i> SITEINSPECT
+                        </span>
+                        <span class="inline-flex items-center gap-2 text-xl font-display font-bold text-brand-stone/35 whitespace-nowrap px-8 hover:text-brand-blue hover:scale-[1.04] transition-all duration-300 select-none">
+                            <i class="fa-solid fa-table-cells-large text-brand-blue/30 text-lg"></i> LAYOUT LABS
+                        </span>
+                        <span class="inline-flex items-center gap-2 text-xl font-display font-bold text-brand-stone/35 whitespace-nowrap px-8 hover:text-brand-blue hover:scale-[1.04] transition-all duration-300 select-none">
+                            <i class="fa-solid fa-camera-retro text-brand-blue/30 text-lg"></i> SCREENCAPTURE CO
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== PROBLEM / GAP ANALYSIS SECTION ====== -->
+            <div class="py-24 px-4 sm:px-6 lg:px-8 relative">
+                <div class="absolute top-32 right-10 w-3 h-3 rounded-full bg-rose-300/30 float-med"></div>
+                <div class="absolute bottom-24 left-16 w-2 h-2 rounded bg-brand-blue/15 float-slow rotate-12"></div>
+                <div class="max-w-7xl mx-auto">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                        <div class="reveal reveal-left">
+                            <span class="text-xs font-mono font-bold uppercase tracking-widest text-brand-blue">The
+                                Visual Quality Gap</span>
+                            <h2 class="font-display font-bold text-3xl sm:text-4xl text-brand-charcoal mt-2 mb-6">Why
+                                traditional screenshot tools fail modern web standards</h2>
+                            <div class="space-y-6">
+                                <div class="flex gap-4 group">
+                                    <div
+                                        class="flex-shrink-0 w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-sm font-bold mt-0.5 group-hover:bg-rose-200 transition-colors">
+                                        ✕</div>
+                                    <div>
+                                        <h4 class="font-semibold text-brand-charcoal text-base">Incomplete Lazy Loading
+                                            Triggering</h4>
+                                        <p class="text-xs text-brand-stone mt-1">Standard capture tools snap the
+                                            viewport instantly, leaving below-the-fold images unrendered, causing empty
+                                            gray voids.</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-4 group">
+                                    <div
+                                        class="flex-shrink-0 w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-sm font-bold mt-0.5 group-hover:bg-rose-200 transition-colors">
+                                        ✕</div>
+                                    <div>
+                                        <h4 class="font-semibold text-brand-charcoal text-base">Chaos Filename Formats
+                                        </h4>
+                                        <p class="text-xs text-brand-stone mt-1">Arbitrary, non-deterministic strings or
+                                            timestamp names make sorting page-specific visual assets incredibly tedious.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-4 group">
+                                    <div
+                                        class="flex-shrink-0 w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-sm font-bold mt-0.5 group-hover:bg-rose-200 transition-colors">
+                                        ✕</div>
+                                    <div>
+                                        <h4 class="font-semibold text-brand-charcoal text-base">No Structured Scope
+                                            Filtering</h4>
+                                        <p class="text-xs text-brand-stone mt-1">Forcing you to choose between scanning
+                                            a single URL or wasting hours on unnecessary bulk paths. No granular page
+                                            checklists.</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-4 group">
+                                    <div
+                                        class="flex-shrink-0 w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-sm font-bold mt-0.5 group-hover:bg-rose-200 transition-colors">
+                                        ✕</div>
+                                    <div>
+                                        <h4 class="font-semibold text-brand-charcoal text-base">Manual One-By-One
+                                            Workflows</h4>
+                                        <p class="text-xs text-brand-stone mt-1">Most tools force you to paste each URL
+                                            individually. For a 50-page site, that's hours of repetitive work.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            class="reveal reveal-right delay-200 bg-brand-charcoal text-white p-8 md:p-10 rounded-2xl relative shadow-glow border border-white/5 overflow-hidden">
+                            <div class="absolute -right-16 -bottom-16 w-64 h-64 bg-brand-blue/20 rounded-full blur-3xl">
+                            </div>
+                            <div class="absolute -left-16 -top-16 w-48 h-48 bg-brand-accent/10 rounded-full blur-3xl">
+                            </div>
+                            <span
+                                class="text-[10px] font-mono tracking-widest bg-brand-blue text-white px-2.5 py-1 rounded-full uppercase relative z-10">Screenshot
+                                Pro System</span>
+                            <h3 class="font-display font-bold text-2xl mt-4 mb-6 relative z-10">The High-Fidelity
+                                Auditing Alternative</h3>
+                            <ul class="space-y-4 text-xs font-light text-stone-300 relative z-10">
+                                <li class="flex items-start gap-3"><span
+                                        class="text-emerald-400 font-bold text-sm">✓</span><span><strong>Headless
+                                            Simulated Scrolling:</strong> Our browser automation scrolls every
+                                        coordinate to wake lazy loaders before capture.</span></li>
+                                <li class="flex items-start gap-3"><span
+                                        class="text-emerald-400 font-bold text-sm">✓</span><span><strong>Strict
+                                            Zero-Padded Sequencing:</strong> Order tags like <code
+                                            class="font-mono bg-white/10 px-1.5 py-0.5 rounded text-white text-[11px]">01_index.png</code>
+                                        guarantee alignment.</span></li>
+                                <li class="flex items-start gap-3"><span
+                                        class="text-emerald-400 font-bold text-sm">✓</span><span><strong>On-The-Fly
+                                            Pillow Conversions:</strong> Stream assets in PNG, WebP, or JPEG depending
+                                        on compression requirements.</span></li>
+                                <li class="flex items-start gap-3"><span
+                                        class="text-emerald-400 font-bold text-sm">✓</span><span><strong>Interactive
+                                            Scroll Viewer:</strong> Built-in viewport inspector lets you scroll through
+                                        full-page screenshots at pixel-perfect detail.</span></li>
+                            </ul>
+                            <div
+                                class="mt-8 pt-6 border-t border-white/10 flex items-center justify-between relative z-10">
+                                <div>
+                                    <div class="text-[10px] font-mono text-stone-400">PIPELINE SPEED</div>
+                                    <div class="text-sm font-mono font-bold text-emerald-400">Up to 240 Renders/Min
+                                    </div>
+                                </div>
+                                <div
+                                    class="px-4 py-2 bg-white/10 rounded-full border border-white/15 text-[10px] font-mono text-emerald-400 flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>Active
+                                    Workers Online</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== TESTIMONIALS / REVIEWS SECTION ====== -->
+            <div id="section-reviews"
+                class="bg-white border-y border-brand-border py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+                <div class="absolute top-10 left-10 w-4 h-4 rounded-full bg-brand-blue/10 float-slow"></div>
+                <div class="absolute bottom-16 right-16 w-3 h-3 rounded bg-brand-accent/15 float-med rotate-45"></div>
+                <div class="max-w-7xl mx-auto">
+                    <div class="text-center max-w-2xl mx-auto mb-16 reveal reveal-up">
+                        <span class="text-xs font-mono font-bold uppercase tracking-widest text-brand-blue">What People
+                            Say</span>
+                        <h2 class="font-display font-bold text-3xl sm:text-4xl text-brand-charcoal mt-2 mb-4">Loved by
+                            designers, developers, and QA teams</h2>
+                        <p class="text-brand-stone text-sm sm:text-base">Real feedback from professionals who use
+                            Screenshot Pro daily.</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div
+                            class="testimonial-card reveal reveal-up delay-100 bg-brand-cream/30 p-6 rounded-2xl border border-brand-border">
+                            <div class="flex items-center gap-1 mb-4"><span class="text-amber-400 text-sm">★★★★★</span>
+                            </div>
+                            <p class="text-sm text-brand-stone leading-relaxed mb-6">"This tool is absolutely <strong
+                                    class="text-brand-charcoal">revolutionary</strong>. We used to spend an entire
+                                afternoon manually screenshotting our client's 60-page website. Now it takes 3 minutes.
+                                The deterministic file naming alone saved us hours of sorting."</p>
+                            <div class="flex items-center gap-3 pt-4 border-t border-brand-border/60">
+                                <div
+                                    class="w-9 h-9 rounded-full bg-gradient-to-br from-brand-blue to-blue-400 flex items-center justify-center text-white text-xs font-bold">
+                                    SK</div>
+                                <div>
+                                    <div class="text-xs font-display font-bold text-brand-charcoal">Sarah Kim</div>
+                                    <div class="text-[10px] text-brand-stone">Lead Designer, Pixelcraft Studio</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            class="testimonial-card reveal reveal-up delay-200 bg-brand-cream/30 p-6 rounded-2xl border border-brand-border">
+                            <div class="flex items-center gap-1 mb-4"><span class="text-amber-400 text-sm">★★★★★</span>
+                            </div>
+                            <p class="text-sm text-brand-stone leading-relaxed mb-6">"The recursive BFS crawler is
+                                incredibly smart. It found pages on our site that even we forgot existed. The <strong
+                                    class="text-brand-charcoal">checklist UI</strong> letting us pick exactly which
+                                pages to capture is a game-changer for targeted QA sprints."</p>
+                            <div class="flex items-center gap-3 pt-4 border-t border-brand-border/60">
+                                <div
+                                    class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-300 flex items-center justify-center text-white text-xs font-bold">
+                                    MR</div>
+                                <div>
+                                    <div class="text-xs font-display font-bold text-brand-charcoal">Marcus Rivera</div>
+                                    <div class="text-[10px] text-brand-stone">QA Engineering Lead, DevBridge</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            class="testimonial-card reveal reveal-up delay-300 bg-brand-cream/30 p-6 rounded-2xl border border-brand-border">
+                            <div class="flex items-center gap-1 mb-4"><span class="text-amber-400 text-sm">★★★★★</span>
+                            </div>
+                            <p class="text-sm text-brand-stone leading-relaxed mb-6">"I've tried at least 10 screenshot
+                                tools. None of them handle <strong class="text-brand-charcoal">lazy-loaded
+                                    content</strong> correctly. Screenshot Pro actually scrolls the entire page before
+                                capturing. No more blank image placeholders!"</p>
+                            <div class="flex items-center gap-3 pt-4 border-t border-brand-border/60">
+                                <div
+                                    class="w-9 h-9 rounded-full bg-gradient-to-br from-violet-500 to-violet-300 flex items-center justify-center text-white text-xs font-bold">
+                                    AT</div>
+                                <div>
+                                    <div class="text-xs font-display font-bold text-brand-charcoal">Anika Thorne</div>
+                                    <div class="text-[10px] text-brand-stone">Frontend Developer, Webflow Agency</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            class="testimonial-card reveal reveal-up delay-100 bg-brand-cream/30 p-6 rounded-2xl border border-brand-border">
+                            <div class="flex items-center gap-1 mb-4"><span class="text-amber-400 text-sm">★★★★★</span>
+                            </div>
+                            <p class="text-sm text-brand-stone leading-relaxed mb-6">"We use this for every client
+                                handoff now. Sending a ZIP of perfectly named screenshots is the most <strong
+                                    class="text-brand-charcoal">professional deliverable</strong> we've ever produced.
+                                Our clients think we have a 20-person QA team."</p>
+                            <div class="flex items-center gap-3 pt-4 border-t border-brand-border/60">
+                                <div
+                                    class="w-9 h-9 rounded-full bg-gradient-to-br from-amber-500 to-amber-300 flex items-center justify-center text-white text-xs font-bold">
+                                    JP</div>
+                                <div>
+                                    <div class="text-xs font-display font-bold text-brand-charcoal">James Park</div>
+                                    <div class="text-[10px] text-brand-stone">Project Manager, Layout Labs</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            class="testimonial-card reveal reveal-up delay-200 bg-brand-cream/30 p-6 rounded-2xl border border-brand-border">
+                            <div class="flex items-center gap-1 mb-4"><span class="text-amber-400 text-sm">★★★★★</span>
+                            </div>
+                            <p class="text-sm text-brand-stone leading-relaxed mb-6">"The scroll viewer is mind-blowing.
+                                Being able to scroll through a full-page screenshot at <strong
+                                    class="text-brand-charcoal">100% resolution</strong> inside the browser, with a
+                                sidebar showing every page — it's like having a visual debugger."</p>
+                            <div class="flex items-center gap-3 pt-4 border-t border-brand-border/60">
+                                <div
+                                    class="w-9 h-9 rounded-full bg-gradient-to-br from-rose-500 to-rose-300 flex items-center justify-center text-white text-xs font-bold">
+                                    LN</div>
+                                <div>
+                                    <div class="text-xs font-display font-bold text-brand-charcoal">Laura Nguyen</div>
+                                    <div class="text-[10px] text-brand-stone">UX Lead, SiteInspect</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div
+                            class="testimonial-card reveal reveal-up delay-300 bg-brand-cream/30 p-6 rounded-2xl border border-brand-border">
+                            <div class="flex items-center gap-1 mb-4"><span class="text-amber-400 text-sm">★★★★★</span>
+                            </div>
+                            <p class="text-sm text-brand-stone leading-relaxed mb-6">"We were quoted $2,000/month for
+                                enterprise screenshot tools. Screenshot Pro does <strong
+                                    class="text-brand-charcoal">everything we need</strong> — bulk crawling, format
+                                conversion, downloadable ZIPs — and it runs locally. Absolute no-brainer."</p>
+                            <div class="flex items-center gap-3 pt-4 border-t border-brand-border/60">
+                                <div
+                                    class="w-9 h-9 rounded-full bg-gradient-to-br from-cyan-500 to-cyan-300 flex items-center justify-center text-white text-xs font-bold">
+                                    DH</div>
+                                <div>
+                                    <div class="text-xs font-display font-bold text-brand-charcoal">David Hoffman</div>
+                                    <div class="text-[10px] text-brand-stone">CTO, QAWorks Engineering</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== FAQ SECTION (EXPANDED ACCORDION) ====== -->
+            <div id="section-faq" class="bg-brand-card border-t border-brand-border py-24 px-4 sm:px-6 lg:px-8">
+                <div class="max-w-3xl mx-auto">
+                    <div class="text-center mb-16 reveal reveal-up">
+                        <span class="text-xs font-mono font-bold uppercase tracking-widest text-brand-blue">FAQ
+                            Desk</span>
+                        <h2 class="font-display font-bold text-3xl text-brand-charcoal mt-1">Frequently Answered Nuances
+                        </h2>
+                    </div>
+                    <div class="space-y-4">
+                        <div
+                            class="reveal reveal-up delay-100 bg-white border border-brand-border rounded-xl overflow-hidden">
+                            <button onclick="toggleFaq(this)"
+                                class="w-full text-left px-6 py-5 flex items-center justify-between font-display font-bold text-brand-charcoal text-sm sm:text-base focus:outline-none"><span>How
+                                    does the recursive crawler identify pages?</span><span
+                                    class="faq-icon transform transition-transform duration-200 text-brand-blue font-mono font-bold text-xl">+</span></button>
+                            <div
+                                class="faq-content hidden px-6 pb-5 text-xs text-brand-stone leading-relaxed border-t border-brand-border/40 pt-4">
+                                Our engine parses the root HTML document, extracts all internal Anchor tags belonging to
+                                the same host domain, and crawls them BFS-style. It filters duplicates, strips hash
+                                fragments, and executes JavaScript natively since it runs inside a real Chrome browser
+                                instance.</div>
+                        </div>
+                        <div
+                            class="reveal reveal-up delay-200 bg-white border border-brand-border rounded-xl overflow-hidden">
+                            <button onclick="toggleFaq(this)"
+                                class="w-full text-left px-6 py-5 flex items-center justify-between font-display font-bold text-brand-charcoal text-sm sm:text-base focus:outline-none"><span>Why
+                                    are screenshots prefixed with double-digit order numbers?</span><span
+                                    class="faq-icon transform transition-transform duration-200 text-brand-blue font-mono font-bold text-xl">+</span></button>
+                            <div
+                                class="faq-content hidden px-6 pb-5 text-xs text-brand-stone leading-relaxed border-t border-brand-border/40 pt-4">
+                                Page names can easily collide. Adding a double-digit zero-padded order prefix (like
+                                01_index.png, 02_services.png) guarantees file system names are unique and match the
+                                visual sequence of your checklist precisely.</div>
+                        </div>
+                        <div
+                            class="reveal reveal-up delay-100 bg-white border border-brand-border rounded-xl overflow-hidden">
+                            <button onclick="toggleFaq(this)"
+                                class="w-full text-left px-6 py-5 flex items-center justify-between font-display font-bold text-brand-charcoal text-sm sm:text-base focus:outline-none"><span>Are
+                                    screenshots or link logs stored permanently?</span><span
+                                    class="faq-icon transform transition-transform duration-200 text-brand-blue font-mono font-bold text-xl">+</span></button>
+                            <div
+                                class="faq-content hidden px-6 pb-5 text-xs text-brand-stone leading-relaxed border-t border-brand-border/40 pt-4">
+                                Absolutely not. All captured assets and log caches are systematically scrubbed and
+                                completely destroyed within 24 hours. Your data never leaves your local machine when
+                                running self-hosted.</div>
+                        </div>
+                        <div
+                            class="reveal reveal-up delay-200 bg-white border border-brand-border rounded-xl overflow-hidden">
+                            <button onclick="toggleFaq(this)"
+                                class="w-full text-left px-6 py-5 flex items-center justify-between font-display font-bold text-brand-charcoal text-sm sm:text-base focus:outline-none"><span>Can
+                                    I screenshot just a single page without crawling?</span><span
+                                    class="faq-icon transform transition-transform duration-200 text-brand-blue font-mono font-bold text-xl">+</span></button>
+                            <div
+                                class="faq-content hidden px-6 pb-5 text-xs text-brand-stone leading-relaxed border-t border-brand-border/40 pt-4">
+                                Yes! Select the "This URL Only" scope option. This skips recursive link discovery
+                                entirely and captures only the exact URL you provide — usually ready in under 10
+                                seconds.</div>
+                        </div>
+                        <div
+                            class="reveal reveal-up delay-100 bg-white border border-brand-border rounded-xl overflow-hidden">
+                            <button onclick="toggleFaq(this)"
+                                class="w-full text-left px-6 py-5 flex items-center justify-between font-display font-bold text-brand-charcoal text-sm sm:text-base focus:outline-none"><span>What
+                                    image formats are supported for export?</span><span
+                                    class="faq-icon transform transition-transform duration-200 text-brand-blue font-mono font-bold text-xl">+</span></button>
+                            <div
+                                class="faq-content hidden px-6 pb-5 text-xs text-brand-stone leading-relaxed border-t border-brand-border/40 pt-4">
+                                We support PNG (lossless), WebP (optimized modern format), and JPEG (compressed). You
+                                can switch between formats at any time, and bulk ZIP exports use whichever format you've
+                                selected.</div>
+                        </div>
+                        <div
+                            class="reveal reveal-up delay-200 bg-white border border-brand-border rounded-xl overflow-hidden">
+                            <button onclick="toggleFaq(this)"
+                                class="w-full text-left px-6 py-5 flex items-center justify-between font-display font-bold text-brand-charcoal text-sm sm:text-base focus:outline-none"><span>How
+                                    does it handle JavaScript-rendered content?</span><span
+                                    class="faq-icon transform transition-transform duration-200 text-brand-blue font-mono font-bold text-xl">+</span></button>
+                            <div
+                                class="faq-content hidden px-6 pb-5 text-xs text-brand-stone leading-relaxed border-t border-brand-border/40 pt-4">
+                                Unlike simple HTTP scrapers, our engine uses real headless Chrome via Selenium
+                                WebDriver. React SPAs, Next.js pages, Vue apps — they all render exactly as a real user
+                                would see them. We also programmatically scroll the page to trigger lazy-loaded images.
+                            </div>
+                        </div>
+                        <div
+                            class="reveal reveal-up delay-100 bg-white border border-brand-border rounded-xl overflow-hidden">
+                            <button onclick="toggleFaq(this)"
+                                class="w-full text-left px-6 py-5 flex items-center justify-between font-display font-bold text-brand-charcoal text-sm sm:text-base focus:outline-none"><span>Is
+                                    there a page limit for screenshots?</span><span
+                                    class="faq-icon transform transition-transform duration-200 text-brand-blue font-mono font-bold text-xl">+</span></button>
+                            <div
+                                class="faq-content hidden px-6 pb-5 text-xs text-brand-stone leading-relaxed border-t border-brand-border/40 pt-4">
+                                "All Links Found" mode crawls up to 100 pages. "Top 50 Pages" limits to 50. "This URL
+                                Only" captures exactly 1. These limits keep crawling efficient. For most websites,
+                                50–100 pages covers the entire sitemap.</div>
+                        </div>
+                        <div
+                            class="reveal reveal-up delay-200 bg-white border border-brand-border rounded-xl overflow-hidden">
+                            <button onclick="toggleFaq(this)"
+                                class="w-full text-left px-6 py-5 flex items-center justify-between font-display font-bold text-brand-charcoal text-sm sm:text-base focus:outline-none"><span>Can
+                                    I use this to audit a competitor's website?</span><span
+                                    class="faq-icon transform transition-transform duration-200 text-brand-blue font-mono font-bold text-xl">+</span></button>
+                            <div
+                                class="faq-content hidden px-6 pb-5 text-xs text-brand-stone leading-relaxed border-t border-brand-border/40 pt-4">
+                                Absolutely. Screenshot Pro can crawl any publicly accessible website. Many teams use it
+                                for competitive analysis — capturing a competitor's full page layouts to study design
+                                patterns, navigation, and content hierarchy.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== FINAL CTA BANNER ====== -->
+            <div class="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-br from-brand-blue/5 via-transparent to-brand-accent/5">
+                </div>
+                <div class="absolute top-10 left-[20%] w-3 h-3 rounded-full bg-brand-blue/20 float-slow"></div>
+                <div class="absolute bottom-14 right-[25%] w-2 h-2 rounded-full bg-brand-accent/25 float-med"></div>
+                <div class="absolute top-1/2 left-[10%] w-5 h-5 rounded bg-brand-blue/8 float-med rotate-45"></div>
+                <div class="max-w-3xl mx-auto text-center relative z-10 reveal reveal-up">
+                    <div
+                        class="inline-flex items-center gap-2 bg-brand-blue/10 text-brand-blue px-4 py-2 rounded-full text-xs font-mono font-bold mb-6">
+                        <span class="w-2 h-2 rounded-full bg-brand-blue animate-pulse"></span>Ready to launch
+                    </div>
+                    <h2 class="font-display font-bold text-3xl sm:text-5xl text-brand-charcoal mb-6 leading-tight">Start
+                        your visual audit <br class="hidden sm:inline"><span class="gradient-text">in under 60
+                            seconds</span></h2>
+                    <p class="text-brand-stone text-sm sm:text-lg max-w-xl mx-auto mb-10">No signup required. No API
+                        keys. Just paste a URL and let the engine crawl, capture, and export. It's that simple.</p>
+                    <a href="#workspace"
+                        class="inline-flex items-center justify-center gap-3 bg-brand-blue hover:bg-brand-darkBlue text-white px-10 py-5 rounded-full font-semibold text-base shadow-glow hover:shadow-premium transition-all duration-300 group">
+                        <span>Launch Workspace Now</span>
+                        <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ================= PAGE 2: APP WORKSPACE (STEPS ENGINE) ================= -->
+        <section id="view-workspace"
+            class="view-panel transition-opacity duration-300 hidden py-10 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-6xl mx-auto">
+
+                <!-- STEP CONTROLLER HEADER -->
+                <div class="bg-white rounded-2xl border border-brand-border p-4 md:p-6 shadow-premium mb-8">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <span class="text-xs font-mono tracking-wider text-brand-blue font-bold uppercase">Active
+                                Session Workflow</span>
+                            <h1 class="font-display font-bold text-xl sm:text-2xl text-brand-charcoal mt-0.5">Screenshot
+                                Audit Console</h1>
+                        </div>
+                        <!-- Workflow Step Indicator -->
+                        <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+                            <span id="step-badge-1" class="px-2.5 py-1 rounded bg-brand-blue text-white font-bold">1.
+                                Config</span>
+                            <span class="text-brand-border">&gt;</span>
+                            <span id="step-badge-2" class="px-2.5 py-1 rounded bg-stone-100 text-stone-400">2.
+                                Scan</span>
+                            <span class="text-brand-border">&gt;</span>
+                            <span id="step-badge-3" class="px-2.5 py-1 rounded bg-stone-100 text-stone-400">3. Target
+                                Selection</span>
+                            <span class="text-brand-border">&gt;</span>
+                            <span id="step-badge-4" class="px-2.5 py-1 rounded bg-stone-100 text-stone-400">4.
+                                Capture</span>
+                            <span class="text-brand-border">&gt;</span>
+                            <span id="step-badge-5" class="px-2.5 py-1 rounded bg-stone-100 text-stone-400">5.
+                                Export</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= PHASE 1: CONFIGURATION INPUT ================= -->
+                <div id="phase-1-container"
+                    class="phase-section bg-white rounded-2xl border border-brand-border shadow-premium p-6 md:p-10">
+                    <div class="max-w-xl mx-auto text-center mb-8">
+                        <h2 class="font-display font-bold text-2xl text-brand-charcoal mb-2">Establish Scrape Context
+                        </h2>
+                        <p class="text-xs text-brand-stone">Provide a root destination URL and choose discovery depth
+                            limits below.</p>
+
+                    </div>
+
+                    <div class="max-w-2xl mx-auto space-y-6">
+                        <!-- URL Form Bar -->
+                        <div>
+                            <label
+                                class="block text-xs font-mono font-bold uppercase tracking-wider text-brand-stone mb-2">Target
+                                Website Root URL</label>
+                            <div
+                                class="relative rounded-xl overflow-hidden shadow-inner-soft border border-brand-border bg-brand-cream/30 focus-within:border-brand-blue transition-colors">
+                                <input type="text" id="target-url-input" placeholder="https://example.com"
+                                    class="block w-full px-4 py-4 bg-transparent border-0 text-brand-charcoal font-mono placeholder:text-stone-300 focus:ring-0 focus:outline-none text-sm sm:text-base">
+                            </div>
+                            <p class="text-[10px] text-brand-stone mt-1.5 font-light">E.g., enter <span
+                                    class="font-mono text-brand-blue cursor-pointer underline"
+                                    onclick="fillDemoUrl('auxia.io')">auxia.io</span>, <span
+                                    class="font-mono text-brand-blue cursor-pointer underline"
+                                    onclick="fillDemoUrl('stripe.com')">stripe.com</span> or <span
+                                    class="font-mono text-brand-blue cursor-pointer underline"
+                                    onclick="fillDemoUrl('airbnb.com')">airbnb.com</span> for instant mock
+                                demonstration.</p>
+                        </div>
+
+                        <!-- Scope Selectors -->
+                        <div>
+                            <label
+                                class="block text-xs font-mono font-bold uppercase tracking-wider text-brand-stone mb-3">Recursive
+                                Crawl Boundaries Scope</label>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+                                <!-- Option 1: All -->
+                                <label
+                                    class="relative flex flex-col p-4 rounded-xl border border-brand-border bg-brand-cream/10 cursor-pointer select-none hover:border-brand-blue transition-all">
+                                    <input type="radio" name="scope-selector" value="all" checked
+                                        class="absolute right-4 top-4 text-brand-blue focus:ring-brand-blue">
+                                    <span class="font-display font-bold text-sm text-brand-charcoal">All Links
+                                        Found</span>
+                                    <span class="text-[10px] text-brand-stone mt-1">Recursively index every single
+                                        internal node mapped via sitemap anchor trees.</span>
+                                </label>
+
+                                <!-- Option 2: Top 50 -->
+                                <label
+                                    class="relative flex flex-col p-4 rounded-xl border border-brand-border bg-brand-cream/10 cursor-pointer select-none hover:border-brand-blue transition-all">
+                                    <input type="radio" name="scope-selector" value="top50"
+                                        class="absolute right-4 top-4 text-brand-blue focus:ring-brand-blue">
+                                    <span class="font-display font-bold text-sm text-brand-charcoal">Top 50 Pages
+                                        Max</span>
+                                    <span class="text-[10px] text-brand-stone mt-1">Recursively crawling but terminating
+                                        automatically upon identifying the first 50 internal nodes.</span>
+                                </label>
+
+                                <!-- Option 3: This URL Only -->
+                                <label
+                                    class="relative flex flex-col p-4 rounded-xl border border-brand-border bg-brand-cream/10 cursor-pointer select-none hover:border-brand-blue transition-all">
+                                    <input type="radio" name="scope-selector" value="single"
+                                        class="absolute right-4 top-4 text-brand-blue focus:ring-brand-blue">
+                                    <span class="font-display font-bold text-sm text-brand-charcoal">This URL
+                                        Only</span>
+                                    <span class="text-[10px] text-brand-stone mt-1">Skip sitemap crawler entirely.
+                                        Transition directly to full-page screenshot of target input URL.</span>
+                                </label>
+
+                            </div>
+                        </div>
+
+                        <!-- Configuration Executer Button -->
+                        <div class="pt-4">
+                            <button onclick="startScraperPhase()"
+                                class="w-full inline-flex items-center justify-center gap-3 bg-brand-blue hover:bg-brand-darkBlue text-white py-4 rounded-full font-semibold text-sm shadow-glow transition-all duration-300">
+                                <span>Initiate Crawling Pipeline</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                                </svg>
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ================= PHASE 2: LIVE SCANNING VIEW ================= -->
+                <div id="phase-2-container"
+                    class="phase-section bg-white rounded-2xl border border-brand-border shadow-premium p-6 md:p-8 hidden">
+                    <div
+                        class="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-brand-border mb-6 gap-4">
+                        <div>
+                            <h2 class="font-display font-bold text-lg text-brand-charcoal">Crawling Recursive Sitemap
+                                tree</h2>
+                            <p class="text-xs text-brand-stone">Live scan tracking & discovery via BFS mapping
+                                algorithms.</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span
+                                class="text-xs font-mono bg-brand-blue/10 text-brand-blue px-3 py-1 rounded-full flex items-center gap-1.5 font-bold">
+                                <span class="w-1.5 h-1.5 bg-brand-blue rounded-full animate-ping"></span>
+                                <span>POST /api/discover</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Progress Visualization Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+                        <!-- Left Side: Radar / Circular Loader & Metric Counts -->
+                        <div
+                            class="lg:col-span-5 bg-brand-cream/30 border border-brand-border p-6 rounded-xl flex flex-col justify-between">
+
+                            <!-- Radar Scanner Simulator -->
+                            <div class="flex flex-col items-center justify-center py-6">
+                                <div
+                                    class="relative w-36 h-36 rounded-full border border-brand-blue/20 flex items-center justify-center">
+                                    <!-- Animated sweep line -->
+                                    <div
+                                        class="absolute inset-0 rounded-full border-2 border-transparent border-t-brand-blue/60 animate-spin">
+                                    </div>
+                                    <!-- Inner circles -->
+                                    <div
+                                        class="w-24 h-24 rounded-full border border-brand-blue/15 flex items-center justify-center">
+                                        <div
+                                            class="w-12 h-12 rounded-full bg-brand-blue/5 border border-brand-blue/20 flex items-center justify-center">
+                                            <svg class="w-5 h-5 text-brand-blue animate-pulse" fill="none"
+                                                stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-center mt-6">
+                                    <div class="text-xs font-mono text-brand-stone uppercase tracking-widest">Sitemap
+                                        Map Count</div>
+                                    <div id="live-discovered-counter"
+                                        class="text-4xl font-display font-extrabold text-brand-charcoal mt-1">0</div>
+                                </div>
+                            </div>
+
+                            <!-- Key Stats info -->
+                            <div class="border-t border-brand-border/60 pt-4 mt-6">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="text-brand-stone font-mono">Crawler thread instances:</span>
+                                    <span class="font-mono font-bold text-brand-charcoal">Selenium Headless #01</span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Right Side: Scrolling Stream Feed -->
+                        <div class="lg:col-span-7 flex flex-col">
+                            <span
+                                class="text-xs font-mono text-brand-stone font-bold uppercase tracking-wider mb-2">Live
+                                HTTP Scraper Console Stream</span>
+
+                            <div id="live-scanning-log-feed"
+                                class="flex-grow bg-brand-charcoal rounded-xl p-4 font-mono text-xs text-emerald-400 h-64 overflow-y-auto space-y-1.5 shadow-inner">
+                                <!-- Programmatically generated updates are appended here -->
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ================= PHASE 3: TARGET PAGE CHECKLIST SELECTION ================= -->
+                <div id="phase-3-container"
+                    class="phase-section bg-white rounded-2xl border border-brand-border shadow-premium p-6 md:p-8 hidden">
+                    <div
+                        class="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-brand-border mb-6 gap-4">
+                        <div>
+                            <h2 class="font-display font-bold text-lg text-brand-charcoal">Target Page Checklist
+                                Selection</h2>
+                            <p class="text-xs text-brand-stone">Configure targeted visual auditing boundaries. Exclude
+                                paths or perform custom additions.</p>
+                        </div>
+                        <!-- Global Select actions -->
+                        <div class="flex gap-2">
+                            <button onclick="toggleChecklistAll(true)"
+                                class="bg-brand-cream hover:bg-brand-border text-brand-charcoal px-3 py-1.5 rounded text-xs font-mono transition-colors">Select
+                                All</button>
+                            <button onclick="toggleChecklistAll(false)"
+                                class="bg-brand-cream hover:bg-brand-border text-brand-charcoal px-3 py-1.5 rounded text-xs font-mono transition-colors">Clear
+                                All</button>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Checklist Wrapper -->
+                    <div id="checklist-wrapper" class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+                        <!-- Populated via Javascript -->
+                    </div>
+
+                    <!-- Bottom Action Deck -->
+                    <div
+                        class="mt-8 pt-6 border-t border-brand-border flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs text-brand-stone">Selected target count:</span>
+                            <span id="selected-badge-count"
+                                class="bg-brand-blue text-white font-mono font-bold text-xs px-3 py-1 rounded-full">0
+                                Selected</span>
+                        </div>
+                        <button onclick="executeCapturePipeline()"
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-brand-blue hover:bg-brand-darkBlue text-white font-semibold px-6 py-3 rounded-full text-xs shadow-glow transition-all">
+                            <span>Execute Capture Pipeline</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ================= PHASE 4: CAPTURE PROGRESS ================= -->
+                <div id="phase-4-container"
+                    class="phase-section bg-white rounded-2xl border border-brand-border shadow-premium p-6 md:p-8 hidden">
+                    <div class="text-center max-w-xl mx-auto mb-8">
+                        <span
+                            class="text-xs font-mono bg-amber-100 text-amber-800 px-3 py-1 rounded-full font-bold">Parallel
+                            Capture Render Phase</span>
+                        <h2 class="font-display font-bold text-2xl text-brand-charcoal mt-4 mb-2">Simulating Selenium
+                            Chromedriver Workers</h2>
+                        <p class="text-xs text-brand-stone">Executing layout scrolling trigger and lazy load
+                            calculations before snapshot captures.</p>
+                    </div>
+
+                    <div class="max-w-2xl mx-auto space-y-6">
+
+                        <!-- Target URL Render Line details -->
+                        <div
+                            class="bg-brand-cream/40 border border-brand-border/60 rounded-xl p-4 flex items-center justify-between">
+                            <div>
+                                <div class="text-[10px] font-mono uppercase tracking-widest text-brand-stone">Current
+                                    Chromedriver Target</div>
+                                <div id="capture-current-rendering-url"
+                                    class="text-sm font-mono text-brand-charcoal font-bold mt-1 truncate max-w-md">
+                                    https://example.com/</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-[10px] font-mono uppercase tracking-widest text-brand-stone">Worker
+                                    Node</div>
+                                <div class="text-xs font-mono text-brand-blue font-bold mt-1">Chrome Headless #04</div>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar Frame -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center text-xs font-mono">
+                                <span class="text-brand-stone">Progress completion:</span>
+                                <span id="capture-progress-text" class="font-bold text-brand-charcoal">0 / 0
+                                    pages</span>
+                            </div>
+                            <div
+                                class="w-full bg-stone-100 h-4 rounded-full overflow-hidden border border-brand-border">
+                                <div id="capture-progress-bar-indicator"
+                                    class="progress-bar-animated h-full bg-brand-blue transition-all duration-300"
+                                    style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Live logs -->
+                        <div class="bg-brand-charcoal text-emerald-400 p-4 rounded-xl font-mono text-[11px] h-32 overflow-y-auto space-y-1 shadow-inner"
+                            id="capture-live-log-feed">
+                            <!-- Logs loaded dynamically -->
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ================= PHASE 5: RESULTS GALLERY & EXPORTER ================= -->
+                <div id="phase-5-container"
+                    class="phase-section bg-white rounded-2xl border border-brand-border shadow-premium p-6 md:p-8 hidden">
+
+                    <!-- Section Title Row -->
+                    <div
+                        class="flex flex-col lg:flex-row justify-between items-start lg:items-center pb-6 border-b border-brand-border mb-6 gap-4">
+                        <div>
+                            <h2 class="font-display font-bold text-xl text-brand-charcoal">Visual Audit Assets</h2>
+                            <p class="text-xs text-brand-stone">Fully responsive visual gallery. All file naming is
+                                fully slugified and prefixed with ordering codes.</p>
+                        </div>
+
+                        <!-- Options Controls Row -->
+                        <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+
+                            <!-- Format Selector -->
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-mono text-brand-stone">Format:</span>
+                                <select id="export-format-selector" onchange="updateFormatTagDisplay()"
+                                    class="bg-brand-cream border border-brand-border rounded px-3 py-1.5 text-xs font-mono focus:outline-none text-brand-charcoal">
+                                    <option value="png" selected>PNG (High Fidelity)</option>
+                                    <option value="webp">WebP (Optimized)</option>
+                                    <option value="jpeg">JPEG (Compressed)</option>
+                                </select>
+                            </div>
+
+                            <!-- ZIP Exporter -->
+                            <button onclick="downloadAllZip()"
+                                class="inline-flex items-center gap-2 bg-brand-blue hover:bg-brand-darkBlue text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-glow transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                </svg>
+                                <span>Export Bulk ZIP Package</span>
+                            </button>
+
+                            <!-- Session Resetter -->
+                            <button onclick="resetWorkspaceSession()"
+                                class="bg-stone-100 hover:bg-stone-200 text-brand-charcoal text-xs font-semibold px-3 py-2 rounded-lg transition-colors">
+                                Reset
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Screenshots Layout Grid -->
+                    <div id="results-gallery-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Dynamic Screenshot card items injected here -->
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ================= PAGE 3: PRIVACY POLICY (LEGAL TERMS) ================= -->
+        <section id="view-privacy" class="view-panel transition-opacity duration-300 hidden py-16 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto bg-white rounded-2xl border border-brand-border p-8 md:p-12 shadow-premium">
+
+                <div class="border-b border-brand-border pb-6 mb-8">
+                    <span class="text-xs font-mono text-brand-blue font-bold uppercase tracking-wider">Legal Compliance
+                        Desk</span>
+                    <h1 class="font-display font-bold text-3xl text-brand-charcoal mt-1">Screenshot Pro Privacy Policy
+                    </h1>
+                    <p class="text-xs text-brand-stone mt-2">Last updated: June 1, 2026</p>
+                </div>
+
+                <div
+                    class="prose prose-stone prose-sm max-w-none space-y-6 text-brand-stone font-light text-xs sm:text-sm">
+
+                    <div>
+                        <h3 class="font-display font-bold text-base text-brand-charcoal mb-2">1. Scope and Authority
+                        </h3>
+                        <p class="leading-relaxed">
+                            Screenshot Pro functions strictly as an automated, sandboxed visual quality assurance
+                            system. We provide high-fidelity image rendering pipelines for design teams, engineers, and
+                            digital agencies auditing their layout systems.
+                        </p>
+                    </div>
+
+                    <div>
+                        <h3 class="font-display font-bold text-base text-brand-charcoal mb-2">2. Data Transience
+                            Commitment</h3>
+                        <p class="leading-relaxed">
+                            We operate under a strict, automated data transience routine. Screenshots, scanned link
+                            trees, URL logs, and dynamic assets compiled by our headless chrome crawling browser
+                            clusters are stored in temporary system disk directories. All data caches and zipped export
+                            files are systematically scrubbed and completely destroyed within 24 hours of generation.
+                        </p>
+                    </div>
+
+                    <div>
+                        <h3 class="font-display font-bold text-base text-brand-charcoal mb-2">3. Crawling Sandbox
+                            Boundaries</h3>
+                        <p class="leading-relaxed font-normal text-brand-charcoal">
+                            Our automated crawlers run exclusively in isolated, sandboxed Docker instances. We do not
+                            support, store, or attempt to gather credentials, cookies, or authenticate forms during
+                            crawl cycles. We do not parse or collect any personally identifiable information (PII)
+                            during automated root link mapping.
+                        </p>
+                    </div>
+
+                    <div>
+                        <h3 class="font-display font-bold text-base text-brand-charcoal mb-2">4. Cookie Policy</h3>
+                        <p class="leading-relaxed">
+                            Our Single Page Application client uses local memory objects strictly to track active
+                            workspace state (active discovery mappings, toggles, progress status logs). We do not place
+                            third-party marketing trackers or performance analytics cookies inside user clients.
+                        </p>
+                    </div>
+
+                    <div>
+                        <h3 class="font-display font-bold text-base text-brand-charcoal mb-2">5. User Auditing Rights
+                        </h3>
+                        <p class="leading-relaxed">
+                            Users maintain full control of session parameters. Resetting the session instantly requests
+                            data cache deletion from our active system memory.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+
+    </main>
+
+    <!-- INTERACTIVE SCROLL VIEWPORT AUDIT EDITOR -->
+    <div id="modal-zoom-container"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-brand-charcoal/90 backdrop-blur-md hidden"
+        onclick="closeZoomModal()">
+        <div class="bg-white rounded-2xl border border-brand-border max-w-6xl w-full overflow-hidden shadow-2xl relative flex flex-col md:flex-row h-[85vh] md:h-[80vh]"
+            onclick="event.stopPropagation()">
+
+            <!-- Sidebar: Screenshot Directory Checklist -->
+            <div
+                class="w-full md:w-80 border-b md:border-b-0 md:border-r border-brand-border bg-stone-50 flex flex-col h-[28%] md:h-full shrink-0">
+                <div class="p-4 border-b border-brand-border bg-brand-cream/30 shrink-0">
+                    <h4 class="font-display font-bold text-xs uppercase tracking-wider text-brand-charcoal flex items-center gap-2">
+                        <i class="fas fa-folder-open text-brand-blue"></i> Audit Directory
+                    </h4>
+                    <p class="text-[10px] text-brand-stone mt-0.5">Click an asset to inspect the full high-fidelity layout.
+                    </p>
+                </div>
+                <div id="zoom-modal-sidebar-list" class="flex-grow overflow-y-auto p-2 space-y-1.5">
+                    <!-- Injected dynamically in JavaScript -->
+                </div>
+            </div>
+
+            <!-- Main Interactive Scroll Viewer -->
+            <div class="flex-grow flex flex-col h-[72%] md:h-full bg-brand-cream/5 relative overflow-hidden">
+
+                <!-- Mock Browser Address Bar Header -->
+                <div
+                    class="px-4 py-3 border-b border-brand-border bg-white flex flex-wrap items-center justify-between gap-3 shrink-0 z-20">
+                    <div class="flex items-center gap-3 flex-grow max-w-xl">
+                        <!-- Browser Buttons -->
+                        <div class="flex items-center gap-1.5 text-stone-300 select-none">
+                            <span class="w-2.5 h-2.5 rounded-full bg-stone-200"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-stone-200"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-stone-200"></span>
+                        </div>
+                        <!-- SSL Secured Mock URL Bar -->
+                        <div
+                            class="flex-grow flex items-center gap-2 bg-stone-50 border border-brand-border rounded-lg px-3 py-1.5 text-xs font-mono text-brand-stone shadow-inner overflow-hidden select-all">
+                            <span class="text-emerald-500 font-bold select-none">🔒</span>
+                            <span class="text-emerald-600 font-semibold select-none">https://</span>
+                            <span id="zoom-modal-address-bar" class="truncate text-brand-charcoal">example.com</span>
+                        </div>
+                    </div>
+
+                    <!-- Zoom Scale Viewport Toggles -->
+                    <div class="flex items-center gap-3">
+                        <!-- Top-bar standard toggles (wired up for backward compatibility & active states) -->
+                        <div class="flex items-center bg-stone-100 rounded-lg p-0.5 border border-brand-border">
+                            <button id="zoom-btn-fit" onclick="setZoomMode('fit')"
+                                class="px-2.5 py-1 text-[10px] font-mono font-bold rounded transition-all bg-white text-brand-blue shadow-sm border border-brand-border/40">
+                                Fit Width
+                            </button>
+                            <button id="zoom-btn-full" onclick="setZoomMode('full')"
+                                class="px-2.5 py-1 text-[10px] font-mono font-bold rounded transition-all text-brand-stone hover:text-brand-charcoal">
+                                100% Detail
+                            </button>
+                        </div>
+                        <button onclick="closeZoomModal()"
+                            class="w-7 h-7 rounded-full hover:bg-stone-100 flex items-center justify-center font-bold text-brand-charcoal transition-colors" title="Close (Esc)">✕</button>
+                    </div>
+                </div>
+
+                <!-- High-Fidelity Scroll Viewport Container -->
+                <div class="flex-grow overflow-hidden bg-brand-charcoal/[0.02] relative flex items-start justify-center cursor-default z-10"
+                    id="zoom-modal-viewport" style="user-select: none;">
+                    
+                    <!-- Zoom Canvas Wrapper that will hold the image -->
+                    <div id="zoom-canvas-wrapper" class="w-full h-full overflow-auto p-8 flex justify-center items-start">
+                        <img id="zoom-modal-image" src="" alt="High Fidelity Preview"
+                            class="rounded border border-brand-border/80 shadow-premium transition-transform duration-100 ease-out origin-top max-w-full h-auto"
+                            style="transform: scale(1) translate(0px, 0px);">
+                    </div>
+
+                    <!-- Modern Canvas Floating Dock Controls (Figma/Miro style) -->
+                    <div class="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-brand-charcoal/90 text-white backdrop-blur-md px-5 py-2.5 rounded-full border border-white/10 shadow-premium flex items-center gap-4 z-40 select-none">
+                        <button onclick="zoomOut()" class="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-stone-300 hover:text-white transition-all text-xs" title="Zoom Out">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <span id="zoom-percent-display" class="font-mono text-xs font-semibold min-w-[45px] text-center">100%</span>
+                        <button onclick="zoomIn()" class="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-stone-300 hover:text-white transition-all text-xs" title="Zoom In">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                        <div class="h-4 w-[1px] bg-white/20"></div>
+                        <button onclick="zoomToLevel(1)" class="px-2 py-0.5 rounded hover:bg-white/10 text-[10px] font-mono font-semibold transition-all text-stone-300 hover:text-white" title="Actual Size (1:1)">1:1</button>
+                        <button onclick="zoomToLevel('fit')" class="px-2 py-0.5 rounded hover:bg-white/10 text-[10px] font-mono font-semibold transition-all text-stone-300 hover:text-white" title="Fit Width">Fit</button>
+                        <div class="h-4 w-[1px] bg-white/20"></div>
+                        <button id="zoom-pan-toggle-btn" onclick="togglePanMode()" class="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-stone-300 hover:text-white transition-all text-xs" title="Drag to Pan (Hold Spacebar or Click)">
+                            <i class="fas fa-hand"></i>
+                        </button>
+                        <button id="zoom-reset-view-btn" onclick="resetView()" class="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-stone-300 hover:text-white transition-all text-xs" title="Reset Pan & Position">
+                            <i class="fas fa-arrows-rotate"></i>
+                        </button>
+                    </div>
+
+                    <!-- Keyboard Shortcuts Guide Tooltip (Float Bottom-Right) -->
+                    <div class="absolute bottom-6 right-6 bg-white/90 backdrop-blur border border-brand-border text-brand-stone p-3 rounded-xl shadow-premium text-[10px] font-mono leading-normal hidden md:block max-w-[210px] pointer-events-none select-none z-30">
+                        <div class="font-bold text-brand-charcoal mb-1.5 uppercase tracking-wider text-[8px] flex items-center gap-1">
+                            <i class="fas fa-keyboard text-brand-blue"></i> Shortcuts
+                        </div>
+                        <div class="space-y-1">
+                            <div><kbd class="px-1 py-0.5 bg-stone-100 border rounded text-[9px]">Ctrl</kbd> + <i class="fas fa-mouse"></i> Scroll to Zoom</div>
+                            <div><kbd class="px-1 py-0.5 bg-stone-100 border rounded text-[9px]">Space</kbd> + Drag to Pan</div>
+                            <div><kbd class="px-1 py-0.5 bg-stone-100 border rounded text-[9px]">+</kbd> / <kbd class="px-1 py-0.5 bg-stone-100 border rounded text-[9px]">-</kbd> Zoom In / Out</div>
+                            <div><kbd class="px-1 py-0.5 bg-stone-100 border rounded text-[9px]">Double Click</kbd> Reset View</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Actions / Information Footer -->
+                <div
+                    class="px-4 py-3 border-t border-brand-border bg-white flex justify-between items-center text-xs shrink-0 z-20">
+                    <div class="flex flex-col min-w-0 pr-4">
+                        <span id="zoom-modal-footer-filename"
+                            class="font-mono font-bold text-brand-charcoal text-[11px] truncate">01_index.png</span>
+                        <span class="text-brand-stone text-[10px]">Viewport interactive audit reviewer</span>
+                    </div>
+                    <button id="zoom-modal-download-btn"
+                        class="bg-brand-blue hover:bg-brand-darkBlue text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-glow transition-colors shrink-0">
+                        Download File
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- PREMIUM FOOTER -->
+    <footer class="bg-brand-charcoal text-white border-t border-white/10 mt-auto relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                <!-- Brand & Copy Info -->
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div
+                            class="w-10 h-10 rounded-xl bg-brand-blue flex items-center justify-center text-white text-xs font-bold shadow-glow">
+                            SP</div>
+                        <div>
+                            <span class="font-display font-bold text-lg tracking-tight">SCREENSHOT<span
+                                    class="text-brand-blue">PRO</span></span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-stone-400 leading-relaxed max-w-xs">Asynchronous headless visual audits &
+                        link tree resolution. Pixel-perfect screenshots at scale, delivered in seconds.</p>
+                    <div class="flex items-center gap-2 mt-4">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="text-[10px] font-mono text-emerald-400">All systems operational</span>
+                    </div>
+                    <!-- Premium Circular Social Media Buttons -->
+                    <div class="flex items-center gap-3 mt-6">
+                        <a href="javascript:void(0)" class="w-8 h-8 rounded-full bg-white/5 border border-white/10 hover:border-brand-blue hover:bg-brand-blue flex items-center justify-center text-stone-300 hover:text-white transition-all duration-300 text-xs" title="Twitter / X">
+                            <i class="fa-brands fa-twitter"></i>
+                        </a>
+                        <a href="javascript:void(0)" class="w-8 h-8 rounded-full bg-white/5 border border-white/10 hover:border-brand-blue hover:bg-brand-blue flex items-center justify-center text-stone-300 hover:text-white transition-all duration-300 text-xs" title="Instagram">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+                        <a href="javascript:void(0)" class="w-8 h-8 rounded-full bg-white/5 border border-white/10 hover:border-brand-blue hover:bg-brand-blue flex items-center justify-center text-stone-300 hover:text-white transition-all duration-300 text-xs" title="LinkedIn">
+                            <i class="fa-brands fa-linkedin-in"></i>
+                        </a>
+                        <a href="javascript:void(0)" class="w-8 h-8 rounded-full bg-white/5 border border-white/10 hover:border-brand-blue hover:bg-brand-blue flex items-center justify-center text-stone-300 hover:text-white transition-all duration-300 text-xs" title="GitHub">
+                            <i class="fa-brands fa-github"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="text-xs font-mono font-bold uppercase tracking-widest text-stone-400 mb-4">Quick Links
+                    </h4>
+                    <ul class="space-y-3 text-sm text-stone-300">
+                        <li><a href="#home" onclick="scrollToSection('section-about')"
+                                class="hover:text-white transition-colors">About</a></li>
+                        <li><a href="#home" onclick="scrollToSection('section-how-it-works')"
+                                class="hover:text-white transition-colors">How It Works</a></li>
+                        <li><a href="#home" onclick="scrollToSection('section-reviews')"
+                                class="hover:text-white transition-colors">Reviews</a></li>
+                        <li><a href="#home" onclick="scrollToSection('section-faq')"
+                                class="hover:text-white transition-colors">FAQ</a></li>
+                        <li><a href="#workspace" class="hover:text-white transition-colors">Launch Workspace</a></li>
+                    </ul>
+                </div>
+
+                <!-- Legal & CTA -->
+                <div>
+                    <h4 class="text-xs font-mono font-bold uppercase tracking-widest text-stone-400 mb-4">Legal</h4>
+                    <ul class="space-y-3 text-sm text-stone-300 mb-8">
+                        <li><a href="#privacy" class="hover:text-white transition-colors">Privacy Policy</a></li>
+                    </ul>
+                    <a href="#workspace"
+                        class="inline-flex items-center gap-2 bg-brand-blue hover:bg-brand-darkBlue text-white px-5 py-2.5 rounded-full text-xs font-semibold shadow-glow transition-all duration-300">
+                        <span>Get Started</span>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <div
+                class="mt-12 pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-[10px] text-stone-500 font-mono">&copy; 2026 SCREENSHOT PRO WORKFLOW ENGINE. All rights
+                    reserved.</p>
+                <p class="text-[10px] text-stone-500 font-mono">Built with headless Chrome, Selenium, & FastAPI</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= IN-MEMORY MOCK REST API BACKEND ENGINE ================= -->
+    <!-- Main Frontend Logic script -->
+    <script src="app.js" defer></script>
+</body>
+</html>
