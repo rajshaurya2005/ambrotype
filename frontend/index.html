@@ -1415,81 +1415,181 @@
 
                     <!-- Screenshots Layout Grid -->
                     <div id="results-gallery-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        <!-- Dynamic Screenshot card items injected here -->
-                    </div>
-
-                </div>
-
-            </div>
-        </section>
-
-        <!-- ================= PAGE 3: PRIVACY POLICY (LEGAL TERMS) ================= -->
+                                <!-- ================= PAGE 3: COMPREHENSIVE LEGAL PORTAL ================= -->
         <section id="view-privacy" class="view-panel transition-opacity duration-300 hidden py-16 px-4 sm:px-6 lg:px-8">
-            <div class="max-w-4xl mx-auto bg-white rounded-2xl border border-brand-border p-8 md:p-12 shadow-premium">
-
-                <div class="border-b border-brand-border pb-6 mb-8">
-                    <span class="text-xs font-mono text-brand-blue font-bold uppercase tracking-wider">Legal Compliance
-                        Desk</span>
-                    <h1 class="font-display font-bold text-3xl text-brand-charcoal mt-1">Screenshot Pro Privacy Policy
-                    </h1>
-                    <p class="text-xs text-brand-stone mt-2">Last updated: June 1, 2026</p>
+            <div class="max-w-6xl mx-auto bg-white rounded-3xl border border-brand-border shadow-premium flex flex-col md:flex-row overflow-hidden min-h-[70vh]">
+                
+                <!-- Left Sidebar: Legal Portal Tabs -->
+                <div class="w-full md:w-72 bg-stone-50 border-b md:border-b-0 md:border-r border-brand-border p-6 flex flex-col shrink-0">
+                    <div class="mb-8">
+                        <span class="text-[10px] font-mono text-brand-blue font-bold uppercase tracking-widest bg-brand-blue/10 px-2.5 py-1 rounded-full">Compliance Hub</span>
+                        <h2 class="font-display font-bold text-lg text-brand-charcoal mt-3">Legal & Security Portal</h2>
+                        <p class="text-[10px] text-brand-stone mt-1">Review our comprehensive data transience protocols and scraping policies.</p>
+                    </div>
+                    
+                    <!-- Legal Tab Buttons -->
+                    <div class="space-y-1.5 flex-grow">
+                        <button onclick="switchLegalTab('privacy')" id="legal-tab-btn-privacy" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left text-xs font-mono font-bold transition-all bg-brand-blue/5 border-brand-blue/20 text-brand-blue shadow-sm">
+                            <i class="fas fa-shield-halved text-sm"></i>
+                            <span>Privacy Policy</span>
+                        </button>
+                        <button onclick="switchLegalTab('terms')" id="legal-tab-btn-terms" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left text-xs font-mono font-bold transition-all bg-white border-transparent text-brand-stone hover:bg-stone-100 hover:text-brand-charcoal">
+                            <i class="fas fa-file-signature text-sm"></i>
+                            <span>Terms of Service</span>
+                        </button>
+                        <button onclick="switchLegalTab('security')" id="legal-tab-btn-security" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left text-xs font-mono font-bold transition-all bg-white border-transparent text-brand-stone hover:bg-stone-100 hover:text-brand-charcoal">
+                            <i class="fas fa-lock text-sm"></i>
+                            <span>Security Policy</span>
+                        </button>
+                        <button onclick="switchLegalTab('ethics')" id="legal-tab-btn-ethics" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left text-xs font-mono font-bold transition-all bg-white border-transparent text-brand-stone hover:bg-stone-100 hover:text-brand-charcoal">
+                            <i class="fas fa-scale-balanced text-sm"></i>
+                            <span>Crawling Ethics</span>
+                        </button>
+                    </div>
+                    
+                    <div class="pt-6 border-t border-brand-border text-[9px] font-mono text-brand-stone leading-normal mt-6">
+                        <div class="flex items-center gap-2"><i class="fas fa-envelope text-brand-blue"></i> legal@screenshotpro.work</div>
+                        <div class="flex items-center gap-2 mt-1.5"><i class="fas fa-circle-check text-emerald-500"></i> GDPR & CCPA Aligned</div>
+                    </div>
                 </div>
+                
+                <!-- Right Content Panel: Legal Terms Documents -->
+                <div class="flex-grow p-8 md:p-12 overflow-y-auto max-h-[80vh]" id="legal-content-container">
+                    
+                    <!-- Dynamic Legal Documents Containers -->
+                    <!-- 1. Privacy Policy -->
+                    <div id="legal-doc-privacy" class="legal-doc-panel space-y-6">
+                        <div class="border-b border-brand-border pb-4 mb-6">
+                            <h1 class="font-display font-bold text-2xl text-brand-charcoal">Privacy Policy</h1>
+                            <p class="text-[10px] text-brand-stone mt-1.5">Last updated: June 1, 2026 | Document ID: SP-PP-2026-V3</p>
+                        </div>
+                        <div class="prose prose-stone prose-xs sm:prose-sm max-w-none text-brand-stone text-xs sm:text-sm font-light space-y-4 leading-relaxed">
+                            <p>
+                                Screenshot Pro operates as an isolated visual QA engine mapping site directory structures and generating screenshots for quality assurance audits. We respect the privacy of users and host domains. This Policy outlines how our automated processes handle crawler transience and database records.
+                            </p>
+                            
+                            <h3 class="font-display font-bold text-sm text-brand-charcoal uppercase tracking-wider mt-4">1. Scope and Regulatory Alignments</h3>
+                            <p>
+                                This Privacy Policy is engineered to satisfy strict global data protection protocols, including the General Data Protection Regulation (GDPR) in the European Union, the California Consumer Privacy Act (CCPA) in the United States, and relevant local data privacy laws. Screenshot Pro functions as a data processor for visual artifacts generated via user input.
+                            </p>
 
-                <div
-                    class="prose prose-stone prose-sm max-w-none space-y-6 text-brand-stone font-light text-xs sm:text-sm">
+                            <h3 class="font-display font-bold text-sm text-brand-charcoal uppercase tracking-wider mt-4">2. Zero-Identity Storage Paradigm (GDPR Recital 26)</h3>
+                            <p>
+                                We enforce a strict **Zero-Identity** policy. Our sandboxed Selenium crawler nodes actively strip cookies, headers, and authentication frames before dispatching Chrome sessions. We do not solicit, parse, analyze, or archive personally identifiable information (PII). Link mapper trees focus purely on structural sitemap discovery.
+                            </p>
 
-                    <div>
-                        <h3 class="font-display font-bold text-base text-brand-charcoal mb-2">1. Scope and Authority
-                        </h3>
-                        <p class="leading-relaxed">
-                            Screenshot Pro functions strictly as an automated, sandboxed visual quality assurance
-                            system. We provide high-fidelity image rendering pipelines for design teams, engineers, and
-                            digital agencies auditing their layout systems.
-                        </p>
+                            <h3 class="font-display font-bold text-sm text-brand-charcoal uppercase tracking-wider mt-4">3. Data Subject Rights & Isolation Audits</h3>
+                            <p>
+                                Under GDPR Article 17 ("Right to Erasure"), you have complete ownership of visual assets generated. Because all captured images are systematically deleted from our staging disks within 24 hours of capture, all user visual audit sessions are transient. Triggering a session reset or clearing workspace configurations deletes active temporary sessions in memory instantly.
+                            </p>
+
+                            <h3 class="font-display font-bold text-sm text-brand-charcoal uppercase tracking-wider mt-4">4. Third-Party Tracker Disclosures</h3>
+                            <p>
+                                Screenshot Pro is completely ad-free and tracking-free. We do not use third-party analytics pixels, remarketing tags, or customer trackers. No browser metadata or target website layout data is sold, traded, or transferred to third-party data broker services.
+                            </p>
+                        </div>
                     </div>
+                    
+                    <!-- 2. Terms of Service -->
+                    <div id="legal-doc-terms" class="legal-doc-panel hidden space-y-6">
+                        <div class="border-b border-brand-border pb-4 mb-6">
+                            <h1 class="font-display font-bold text-2xl text-brand-charcoal">Terms of Service</h1>
+                            <p class="text-[10px] text-brand-stone mt-1.5">Last updated: June 1, 2026 | Document ID: SP-TOS-2026-V3</p>
+                        </div>
+                        <div class="prose prose-stone prose-xs sm:prose-sm max-w-none text-brand-stone text-xs sm:text-sm font-light space-y-4 leading-relaxed">
+                            <p>
+                                By accessing Screenshot Pro's automated mapping workspace, you agree to these legal Terms of Service. Please review these parameters carefully to maintain appropriate auditing boundaries.
+                            </p>
+                            
+                            <h3 class="font-display font-bold text-sm text-brand-charcoal uppercase tracking-wider mt-4">1. Permitted Auditing Boundaries</h3>
+                            <p>
+                                You represent that you possess explicit authorization or hold proprietary ownership of target domains submitted to the Screenshot Pro crawler workspace, or that the target domain's public accessibility permits standard visual index indexing. Screenshot Pro is created for developer QA, web design layouts checking, and visual system testing.
+                            </p>
 
-                    <div>
-                        <h3 class="font-display font-bold text-base text-brand-charcoal mb-2">2. Data Transience
-                            Commitment</h3>
-                        <p class="leading-relaxed">
-                            We operate under a strict, automated data transience routine. Screenshots, scanned link
-                            trees, URL logs, and dynamic assets compiled by our headless chrome crawling browser
-                            clusters are stored in temporary system disk directories. All data caches and zipped export
-                            files are systematically scrubbed and completely destroyed within 24 hours of generation.
-                        </p>
+                            <h3 class="font-display font-bold text-sm text-brand-charcoal uppercase tracking-wider mt-4">2. Acceptable Crawler Behavior</h3>
+                            <p>
+                                You agree not to weaponize or use Screenshot Pro workers to trigger denial-of-service (DoS) attempts, scrape paywalled intellectual properties, crawling sensitive directories behind robots exclusion headers intentionally, or stress site infrastructure via malicious automated loops. Our crawler limits discovery depths to 50/100 page batches by default to respect origin hosting limits.
+                            </p>
+
+                            <h3 class="font-display font-bold text-sm text-brand-charcoal uppercase tracking-wider mt-4">3. Disclaimer of Visual Accuracy</h3>
+                            <p>
+                                Although our rendering pipeline is built on sandboxed headless Google Chrome engines designed to replicate natural CSS, lazy images, and interactive frameworks, visual rendering is provided "as is". Variations in browser viewport sizing, local hosting delays, dynamic frames, or server loads can occasionally affect rendering results.
+                            </p>
+
+                            <h3 class="font-display font-bold text-sm text-brand-charcoal uppercase tracking-wider mt-4">4. IP Indemnification</h3>
+                            <p>
+                                Users assume full accountability for screenshot assets generated during crawling sessions. You agree to indemnify and hold harmless Screenshot Pro and its authors from any third-party claims or copyright visual disputes arising from screenshot assets compiled and downloaded to your local devices.
+                            </p>
+                        </div>
                     </div>
+                    
+                    <!-- 3. Security Policy -->
+                    <div id="legal-doc-security" class="legal-doc-panel hidden space-y-6">
+                        <div class="border-b border-brand-border pb-4 mb-6">
+                            <h1 class="font-display font-bold text-2xl text-brand-charcoal">Security Policy</h1>
+                            <p class="text-[10px] text-brand-stone mt-1.5">Last updated: June 1, 2026 | Document ID: SP-SEC-2026-V3</p>
+                        </div>
+                        <div class="prose prose-stone prose-xs sm:prose-sm max-w-none text-brand-stone text-xs sm:text-sm font-light space-y-4 leading-relaxed">
+                            <p>
+                                Security is the foundation of Screenshot Pro's high-fidelity auditing system. Our server components are engineered to keep site crawls completely insulated, safe, and secure.
+                            </p>
+                            
+                            <h3 class="font-display font-bold text-sm text-brand-charcoal uppercase tracking-wider mt-4">1. Sandboxed Node Isolation</h3>
+                            <p>
+                                Every Selenium Chrome driver worker runs under strict permission barriers. Crawler instances are fully sandboxed and are isolated from the core operating system directories. The web automation engine operates inside restricted runtime memory spaces, blocking browser cross-origin local requests.
+                            </p>
 
-                    <div>
-                        <h3 class="font-display font-bold text-base text-brand-charcoal mb-2">3. Crawling Sandbox
-                            Boundaries</h3>
-                        <p class="leading-relaxed font-normal text-brand-charcoal">
-                            Our automated crawlers run exclusively in isolated, sandboxed Docker instances. We do not
-                            support, store, or attempt to gather credentials, cookies, or authenticate forms during
-                            crawl cycles. We do not parse or collect any personally identifiable information (PII)
-                            during automated root link mapping.
-                        </p>
+                            <h3 class="font-display font-bold text-sm text-brand-charcoal uppercase tracking-wider mt-4">2. Automated 24-Hour Cache Purge</h3>
+                            <p>
+                                Background screenshots and mapping zip directories are written to randomized temporary storage directories (`tempfile.gettempdir()`) named with secure UUID paths. Our backend runs systematic garbage collection scripts: **every asset, screenshot, and zip file is completely wiped and permanently purged within 24 hours of generation.**
+                            </p>
+
+                            <h3 class="font-display font-bold text-sm text-brand-charcoal uppercase tracking-wider mt-4">3. SSL/TLS Encrypted Deliveries</h3>
+                            <p>
+                                In production, all data handshakes between frontend UI and FastAPI servers run over secure HTTPS transport protocols. Captured assets downloaded individually or compiled via the Pillow compiler are wrapped inside compressed secure file formats, protecting downloads from network interception.
+                            </p>
+
+                            <h3 class="font-display font-bold text-sm text-brand-charcoal uppercase tracking-wider mt-4">4. Vulnerability Disclosure Policy</h3>
+                            <p>
+                                We welcome security checks by white-hat independent auditors. If you identify a security gap or process leak, please disclose it responsibly via security@screenshotpro.work. We commit to fixing confirmed leaks in under 48 hours.
+                            </p>
+                        </div>
                     </div>
+                    
+                    <!-- 4. Crawling Ethics -->
+                    <div id="legal-doc-ethics" class="legal-doc-panel hidden space-y-6">
+                        <div class="border-b border-brand-border pb-4 mb-6">
+                            <h1 class="font-display font-bold text-2xl text-brand-charcoal">Crawling Ethics & Robots.txt Compliance</h1>
+                            <p class="text-[10px] text-brand-stone mt-1.5">Last updated: June 1, 2026 | Document ID: SP-ETH-2026-V3</p>
+                        </div>
+                        <div class="prose prose-stone prose-xs sm:prose-sm max-w-none text-brand-stone text-xs sm:text-sm font-light space-y-4 leading-relaxed">
+                            <p>
+                                Screenshot Pro is built on non-intrusive, ethical visual QA paradigms. We prioritize web stability, respecting directory boundaries and server workloads.
+                            </p>
+                            
+                            <h3 class="font-display font-bold text-sm text-brand-charcoal uppercase tracking-wider mt-4">1. Respect for Robots Exclusion Standards</h3>
+                            <p>
+                                The crawlers check the root domain's `robots.txt` configuration by default. Sections flagged with `Disallow` rules are actively bypassed to respect structural folder boundaries set by site authors, protecting administrative portals, payment pathways, and proprietary files from mapping.
+                            </p>
 
-                    <div>
-                        <h3 class="font-display font-bold text-base text-brand-charcoal mb-2">4. Cookie Policy</h3>
-                        <p class="leading-relaxed">
-                            Our Single Page Application client uses local memory objects strictly to track active
-                            workspace state (active discovery mappings, toggles, progress status logs). We do not place
-                            third-party marketing trackers or performance analytics cookies inside user clients.
-                        </p>
+                            <h3 class="font-display font-bold text-sm text-brand-charcoal uppercase tracking-wider mt-4">2. Non-Disruptive Crawl Rates</h3>
+                            <p>
+                                Unlike aggressive data-scraping spiders, Screenshot Pro is designed strictly as a visual audit checks check. Link discovery runs sequentially with custom sleep increments (0.3s-1.0s) between page clicks, avoiding traffic spikes on host servers and preventing web firewall block triggers.
+                            </p>
+
+                            <h3 class="font-display font-bold text-sm text-brand-charcoal uppercase tracking-wider mt-4">3. Headless Chrome User-Agent Integrity</h3>
+                            <p>
+                                Our Selenium instances declare clear, standard browser User-Agents. We do not attempt to spoof identity headers or pretend to be standard search engines (like Googlebot) to gain unauthorized entry. All crawls are completely transparent and traceable.
+                            </p>
+
+                            <h3 class="font-display font-bold text-sm text-brand-charcoal uppercase tracking-wider mt-4">4. Sandbox Data Scopes</h3>
+                            <p>
+                                Target data ranges are strictly limited to same-origin URLs. If a discovery pass uncovers external resource links or foreign domains, the BFS crawlers filter them out immediately to ensure that no third-party platforms are subjected to unintended crawling audits.
+                            </p>
+                        </div>
                     </div>
-
-                    <div>
-                        <h3 class="font-display font-bold text-base text-brand-charcoal mb-2">5. User Auditing Rights
-                        </h3>
-                        <p class="leading-relaxed">
-                            Users maintain full control of session parameters. Resetting the session instantly requests
-                            data cache deletion from our active system memory.
-                        </p>
-                    </div>
-
+                    
                 </div>
-            </div>
         </section>
 
 
@@ -1679,9 +1779,12 @@
 
                 <!-- Legal & CTA -->
                 <div>
-                    <h4 class="text-xs font-mono font-bold uppercase tracking-widest text-stone-400 mb-4">Legal</h4>
-                    <ul class="space-y-3 text-sm text-stone-300 mb-8">
-                        <li><a href="#privacy" class="hover:text-white transition-colors">Privacy Policy</a></li>
+                    <h4 class="text-xs font-mono font-bold uppercase tracking-widest text-stone-400 mb-4">Legal Compliance</h4>
+                    <ul class="space-y-2.5 text-xs font-mono text-stone-300 mb-8">
+                        <li><a href="#privacy" onclick="switchLegalTab('privacy')" class="hover:text-white transition-colors flex items-center gap-1.5"><i class="fas fa-shield-halved text-brand-blue text-[10px]"></i> Privacy Policy</a></li>
+                        <li><a href="#privacy" onclick="switchLegalTab('terms')" class="hover:text-white transition-colors flex items-center gap-1.5"><i class="fas fa-file-signature text-brand-blue text-[10px]"></i> Terms of Service</a></li>
+                        <li><a href="#privacy" onclick="switchLegalTab('security')" class="hover:text-white transition-colors flex items-center gap-1.5"><i class="fas fa-lock text-brand-blue text-[10px]"></i> Security Policy</a></li>
+                        <li><a href="#privacy" onclick="switchLegalTab('ethics')" class="hover:text-white transition-colors flex items-center gap-1.5"><i class="fas fa-scale-balanced text-brand-blue text-[10px]"></i> Crawling Ethics</a></li>
                     </ul>
                     <a href="#workspace"
                         class="inline-flex items-center gap-2 bg-brand-blue hover:bg-brand-darkBlue text-white px-5 py-2.5 rounded-full text-xs font-semibold shadow-glow transition-all duration-300">

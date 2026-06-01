@@ -1377,3 +1377,36 @@
                 showToast(`ZIP compiled and downloaded!`, "success");
             }
         }
+
+        // ================= COMPREHENSIVE LEGAL PORTAL TAB SWITCHER =================
+        function switchLegalTab(tabId) {
+            // Hide all document panels
+            document.querySelectorAll('.legal-doc-panel').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+            
+            // Show active document panel
+            const activePanel = document.getElementById(`legal-doc-${tabId}`);
+            if (activePanel) {
+                activePanel.classList.remove('hidden');
+            }
+            
+            // Reset and update all tab button CSS styles
+            const tabs = ['privacy', 'terms', 'security', 'ethics'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`legal-tab-btn-${t}`);
+                if (btn) {
+                    if (t === tabId) {
+                        btn.className = "w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left text-xs font-mono font-bold transition-all bg-brand-blue/5 border-brand-blue/20 text-brand-blue shadow-sm";
+                    } else {
+                        btn.className = "w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left text-xs font-mono font-bold transition-all bg-white border-transparent text-brand-stone hover:bg-stone-100 hover:text-brand-charcoal";
+                    }
+                }
+            });
+            
+            // Auto scroll inside the content panel to top
+            const contentContainer = document.getElementById('legal-content-container');
+            if (contentContainer) {
+                contentContainer.scrollTop = 0;
+            }
+        }
