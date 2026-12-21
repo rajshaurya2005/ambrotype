@@ -5,6 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Screenshot Pro — Local Capture Studio</title>
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563EB'/%3E%3Cpath d='M12 10.5l1.2-1.8a1 1 0 01.83-.45h3.94a1 1 0 01.83.45L20 10.5h2.5A2.5 2.5 0 0125 13v8a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 017 21v-8a2.5 2.5 0 012.5-2.5H12z' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16.75' r='3.5' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -50,30 +52,30 @@
 <body class="h-screen w-screen overflow-hidden bg-app-bg text-app-ink font-sans flex flex-col md:flex-row selection:bg-app-accent selection:text-white">
 
     <!-- LEFT DESKTOP SIDEBAR -->
-    <aside class="w-full md:w-64 bg-app-sidebar border-b md:border-b-0 md:border-r border-app-border flex flex-col shrink-0 z-20">
+    <aside class="w-full md:w-56 lg:w-64 bg-app-sidebar border-b md:border-b-0 md:border-r border-app-border flex flex-col shrink-0 z-20">
         <!-- App Identity -->
-        <div class="h-14 px-4 border-b border-app-border flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-app-accent text-white flex items-center justify-center shadow-sm">
-                    <i class="fa-solid fa-camera text-xs"></i>
+        <div class="h-11 md:h-14 px-3 md:px-4 border-b border-app-border flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <div class="w-7 h-7 md:w-8 md:h-8 rounded-lg bg-app-accent text-white flex items-center justify-center shadow-sm shrink-0">
+                    <i class="fa-solid fa-camera text-[11px] md:text-xs"></i>
                 </div>
-                <div class="leading-tight">
-                    <div class="font-semibold text-sm tracking-tight text-app-ink">Screenshot Pro</div>
-                    <div class="text-[10px] font-mono text-app-muted">Local Desktop Utility</div>
+                <div class="leading-tight min-w-0">
+                    <div class="font-semibold text-xs md:text-sm tracking-tight text-app-ink truncate">Screenshot Pro</div>
+                    <div class="hidden sm:block text-[10px] font-mono text-app-muted truncate">Local Desktop Utility</div>
                 </div>
             </div>
-            <span class="text-[10px] font-mono font-medium px-1.5 py-0.5 rounded bg-white border border-app-border text-app-muted">LOCAL</span>
+            <span class="md:hidden lg:inline-block text-[10px] font-mono font-medium px-1.5 py-0.5 rounded bg-white border border-app-border text-app-muted shrink-0">LOCAL</span>
         </div>
 
         <!-- Primary Navigation -->
-        <nav class="p-3 flex md:flex-col gap-1.5" aria-label="Workspace Navigation">
-            <button id="nav-btn-studio" onclick="switchAppView('studio')"
-                class="flex-1 md:flex-none flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors bg-white text-app-ink shadow-sm border border-app-border">
+        <nav class="px-3 py-1.5 md:p-3 flex md:flex-col gap-1.5" aria-label="Workspace Navigation">
+            <button type="button" id="nav-btn-studio" onclick="switchAppView('studio')" aria-current="page"
+                class="flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2 px-3 py-1.5 md:py-2 rounded-lg text-xs font-medium transition-colors bg-white text-app-ink shadow-sm border border-app-border">
                 <i class="fa-solid fa-layer-group w-4 text-center text-app-accent"></i>
                 <span>Capture Studio</span>
             </button>
-            <button id="nav-btn-mcp" onclick="switchAppView('mcp')"
-                class="flex-1 md:flex-none flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors text-app-muted hover:text-app-ink hover:bg-white/60 border border-transparent">
+            <button type="button" id="nav-btn-mcp" onclick="switchAppView('mcp')"
+                class="flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2 px-3 py-1.5 md:py-2 rounded-lg text-xs font-medium transition-colors text-app-muted hover:text-app-ink hover:bg-white/60 border border-transparent">
                 <i class="fa-solid fa-plug w-4 text-center"></i>
                 <span>MCP Console</span>
             </button>
@@ -84,26 +86,26 @@
             <div class="border-t border-app-border pt-3">
                 <div class="px-1 text-[10px] font-mono uppercase tracking-wider text-app-muted mb-2">Current Session</div>
                 <div class="bg-white border border-app-border rounded-lg p-3 space-y-2 text-xs">
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-center justify-between gap-2">
                         <span class="text-app-muted">Stage</span>
-                        <span id="sidebar-stage-label" class="font-mono font-medium text-app-ink">1. Configure</span>
+                        <span id="sidebar-stage-label" class="font-mono font-medium text-app-ink truncate">1. Configure</span>
                     </div>
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-center justify-between gap-2">
                         <span class="text-app-muted">Mode</span>
-                        <span id="sidebar-mode-label" class="font-mono font-medium text-app-accent">Multi (4x)</span>
+                        <span id="sidebar-mode-label" class="font-mono font-medium text-app-accent truncate">Multi (4x)</span>
                     </div>
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-center justify-between gap-2">
                         <span class="text-app-muted">Discovered</span>
                         <span id="sidebar-discovered-count" class="font-mono tabular-nums text-app-ink">0</span>
                     </div>
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-center justify-between gap-2">
                         <span class="text-app-muted">Captured</span>
                         <span id="sidebar-captured-count" class="font-mono tabular-nums text-app-ink">0</span>
                     </div>
                 </div>
             </div>
 
-            <button id="sidebar-reset-btn" onclick="resetWorkspaceSession()"
+            <button type="button" id="sidebar-reset-btn" onclick="resetWorkspaceSession()"
                 class="hidden w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-app-border bg-white hover:bg-zinc-50 text-xs font-medium text-app-muted hover:text-app-ink transition-colors">
                 <i class="fa-solid fa-rotate-left text-[11px]"></i>
                 <span>New Capture Session</span>
@@ -120,14 +122,15 @@
                         <div id="engine-status-host" class="text-[10px] font-mono text-app-muted truncate">127.0.0.1:8000</div>
                     </div>
                 </div>
-                <button onclick="fetchMcpInfo(true)" title="Refresh local server status"
+                <button type="button" onclick="fetchMcpInfo(true)" title="Refresh local server status"
+                    aria-label="Refresh local server status"
                     class="w-7 h-7 rounded-md border border-app-border bg-white hover:bg-zinc-50 text-app-muted hover:text-app-ink flex items-center justify-center transition-colors shrink-0">
-                    <i class="fa-solid fa-arrows-rotate text-[10px]"></i>
+                    <i id="sidebar-refresh-icon" class="fa-solid fa-arrows-rotate text-[10px]"></i>
                 </button>
             </div>
-            <div id="engine-cpu-label" class="mt-2 pt-2 border-t border-app-border/70 text-[10px] font-mono text-app-muted flex items-center justify-between">
+            <div id="engine-cpu-label" class="mt-2 pt-2 border-t border-app-border/70 text-[10px] font-mono text-app-muted flex items-center justify-between gap-2">
                 <span>Local Backend</span>
-                <span id="engine-cpu-value">—</span>
+                <span id="engine-cpu-value" class="truncate">—</span>
             </div>
         </div>
     </aside>
@@ -136,12 +139,17 @@
     <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
 
         <!-- COMPACT TOP APP BAR -->
-        <header class="h-14 bg-white border-b border-app-border px-4 lg:px-6 flex items-center justify-between gap-4 shrink-0">
-            <div class="flex items-center gap-3 min-w-0">
-                <h1 id="topbar-view-title" class="text-sm font-semibold text-app-ink truncate">Capture Studio</h1>
-                <span class="hidden sm:inline-block text-zinc-300">|</span>
-                <!-- Compact 5-step progress indicator (visible in Capture Studio) -->
-                <div id="studio-stepper" class="hidden sm:flex items-center gap-1.5 text-[11px] font-mono">
+        <header class="h-10 md:h-14 bg-white border-b border-app-border px-3 md:px-4 lg:px-6 flex items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-2.5 lg:gap-3 min-w-0">
+                <h1 id="topbar-view-title" class="hidden md:block text-sm font-semibold text-app-ink shrink-0 whitespace-nowrap">Capture Studio</h1>
+                <span id="topbar-title-divider" class="hidden xl:inline-block text-zinc-300 shrink-0">|</span>
+                <!-- Compact step indicator (< xl) -->
+                <span id="studio-step-compact"
+                    class="inline-flex xl:hidden items-center px-2 py-0.5 rounded-md bg-blue-50 text-app-accent text-[11px] font-mono font-medium shrink-0 whitespace-nowrap">
+                    Step 1/5 · Configure
+                </span>
+                <!-- Full 5-step progress indicator (xl+) -->
+                <div id="studio-stepper" class="hidden xl:flex items-center gap-1 text-[11px] font-mono whitespace-nowrap shrink-0">
                     <span id="step-badge-1" class="px-2 py-0.5 rounded-md bg-app-accent text-white font-medium">1. Configure</span>
                     <span class="text-zinc-300">/</span>
                     <span id="step-badge-2" class="px-2 py-0.5 rounded-md text-app-muted">2. Discover</span>
@@ -154,15 +162,16 @@
                 </div>
             </div>
 
-            <!-- Mobile Status & Quick Reset -->
-            <div class="flex items-center gap-2 shrink-0">
-                <div id="topbar-status-pill"
-                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-app-border bg-app-bg text-[11px] font-mono text-app-muted">
-                    <span id="topbar-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                    <span id="topbar-status-text">127.0.0.1:8000</span>
-                </div>
-                <button id="topbar-reset-btn" onclick="resetWorkspaceSession()"
-                    class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-app-border bg-white hover:bg-zinc-50 text-xs font-medium text-app-muted hover:text-app-ink transition-colors">
+            <!-- Mobile-Only Engine Status & Quick Reset (Sidebar covers desktop) -->
+            <div class="flex items-center gap-2 shrink-0 md:hidden">
+                <button type="button" id="topbar-status-pill" onclick="fetchMcpInfo(true)"
+                    title="Refresh local server status" aria-label="Refresh local server status"
+                    class="inline-flex md:hidden items-center gap-1.5 px-2.5 py-1 rounded-full border border-app-border bg-app-bg hover:bg-zinc-100 text-[11px] font-mono text-app-muted transition-colors">
+                    <span id="topbar-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+                    <span id="topbar-status-text" class="truncate max-w-[160px]">127.0.0.1:8000</span>
+                </button>
+                <button type="button" id="topbar-reset-btn" onclick="resetWorkspaceSession()"
+                    class="hidden md:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-app-border bg-white hover:bg-zinc-50 text-xs font-medium text-app-muted hover:text-app-ink transition-colors">
                     <i class="fa-solid fa-rotate-left text-[10px]"></i>
                     <span>Reset</span>
                 </button>
@@ -170,39 +179,45 @@
         </header>
 
         <!-- SCROLLABLE WORKSPACE CONTENT -->
-        <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <main class="flex-1 overflow-y-auto p-3.5 sm:p-5 lg:p-6">
 
             <!-- ==================== VIEW 1: CAPTURE STUDIO ==================== -->
-            <section id="view-studio" class="max-w-5xl mx-auto space-y-6">
+            <section id="view-studio" class="max-w-5xl mx-auto space-y-4">
 
                 <!-- PHASE 1: CONFIGURE -->
-                <div id="phase-1-container" class="bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-6 lg:p-8">
-                    <div class="border-b border-app-border pb-4 mb-6">
+                <div id="phase-1-container" class="bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
+                    <div class="border-b border-app-border pb-3.5 mb-4">
                         <h2 class="text-base font-semibold text-app-ink">New Capture Job</h2>
-                        <p class="text-xs text-app-muted mt-1">Enter a URL, choose how many pages to scan, and pick how many browser windows run at once.</p>
+                        <p class="text-xs text-app-muted mt-0.5">Enter a URL, choose how many pages to scan, and pick how many browser windows run at once.</p>
                     </div>
 
-                    <div class="space-y-6">
+                    <div class="space-y-4 lg:space-y-5">
                         <!-- Target URL Input -->
                         <div>
-                            <label for="target-url-input" class="block text-xs font-medium text-app-ink mb-2">
+                            <label for="target-url-input" class="block text-xs font-medium text-app-ink mb-1.5">
                                 Target URL
                             </label>
                             <div class="flex flex-col sm:flex-row gap-2.5">
                                 <div class="relative flex-1">
-                                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-app-muted text-xs">
+                                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-app-muted text-xs pointer-events-none">
                                         <i class="fa-solid fa-globe"></i>
                                     </span>
                                     <input type="text" id="target-url-input" placeholder="https://example.com"
-                                        autocomplete="off" spellcheck="false"
-                                        class="w-full pl-9 pr-4 py-2.5 bg-app-bg border border-app-border rounded-lg text-sm font-mono text-app-ink placeholder:text-zinc-400 focus:outline-none focus:border-app-accent focus:bg-white transition-colors">
+                                        autocomplete="off" spellcheck="false" aria-describedby="url-validation-error"
+                                        class="w-full pl-9 pr-9 py-2 bg-app-bg border border-app-border rounded-lg text-sm font-mono text-app-ink placeholder:text-zinc-400 focus:outline-none focus:border-app-accent focus:bg-white transition-colors">
+                                    <button type="button" id="btn-clear-url" aria-label="Clear URL" title="Clear URL"
+                                        class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md text-zinc-400 hover:text-app-ink hover:bg-zinc-200/70 flex items-center justify-center transition-colors">
+                                        <i class="fa-solid fa-xmark text-xs"></i>
+                                    </button>
                                 </div>
-                                <button id="btn-start-discovery" onclick="startScraperPhase()"
-                                    class="inline-flex items-center justify-center gap-2 bg-app-accent hover:bg-app-accentDark disabled:opacity-60 disabled:cursor-not-allowed text-white px-5 py-2.5 rounded-lg text-sm font-medium shadow-sm transition-colors shrink-0">
-                                    <span>Start Discovery</span>
+                                <button type="button" id="btn-start-discovery" onclick="startScraperPhase()"
+                                    class="inline-flex items-center justify-center gap-2 bg-app-accent hover:bg-app-accentDark disabled:opacity-60 disabled:cursor-not-allowed text-white px-5 py-2 rounded-lg text-sm font-medium shadow-sm transition-colors shrink-0">
+                                    <span id="btn-start-discovery-label">Start Discovery</span>
                                     <i class="fa-solid fa-arrow-right text-xs"></i>
                                 </button>
                             </div>
+                            <p id="url-validation-error" role="alert"
+                                class="hidden text-xs text-rose-600 mt-1.5 flex items-center gap-1.5"></p>
                             <p class="text-[11px] text-app-muted mt-1.5">
                                 Runs locally via headless Chrome on your machine. Supports public websites and local dev servers (e.g., <span class="font-mono text-app-ink">http://localhost:3000</span>).
                             </p>
@@ -210,70 +225,70 @@
 
                         <!-- Crawl Scope Selector -->
                         <div>
-                            <div class="text-xs font-medium text-app-ink mb-2.5">Crawl Scope</div>
-                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                                <label class="option-card relative flex flex-col p-3.5 rounded-lg border border-app-border cursor-pointer hover:border-zinc-300 transition-all">
-                                    <input type="radio" name="scope-selector" value="all" checked
-                                        class="absolute right-3.5 top-3.5 accent-blue-600">
-                                    <span class="text-xs font-semibold text-app-ink">All Links Found</span>
-                                    <span class="text-[11px] text-app-muted mt-1 leading-relaxed">Recursively discovers internal links across the site (up to 100 pages).</span>
+                            <div class="text-xs font-medium text-app-ink mb-2">Crawl Scope</div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                                <label class="option-card relative flex flex-col p-3 rounded-lg border border-app-border cursor-pointer hover:border-zinc-300 transition-all">
+                                    <input type="radio" name="scope-selector" value="all" checked onchange="onScopeChange()"
+                                        class="absolute right-3 top-3 accent-blue-600">
+                                    <span class="text-xs font-semibold text-app-ink pr-5">All Links Found</span>
+                                    <span class="text-[11px] text-app-muted mt-1 leading-snug">Recursively discovers internal links across the site (up to 100 pages).</span>
                                 </label>
 
-                                <label class="option-card relative flex flex-col p-3.5 rounded-lg border border-app-border cursor-pointer hover:border-zinc-300 transition-all">
-                                    <input type="radio" name="scope-selector" value="top50"
-                                        class="absolute right-3.5 top-3.5 accent-blue-600">
-                                    <span class="text-xs font-semibold text-app-ink">Top 50 Pages</span>
-                                    <span class="text-[11px] text-app-muted mt-1 leading-relaxed">Stops link discovery once the first 50 internal pages are mapped.</span>
+                                <label class="option-card relative flex flex-col p-3 rounded-lg border border-app-border cursor-pointer hover:border-zinc-300 transition-all">
+                                    <input type="radio" name="scope-selector" value="top50" onchange="onScopeChange()"
+                                        class="absolute right-3 top-3 accent-blue-600">
+                                    <span class="text-xs font-semibold text-app-ink pr-5">Top 50 Pages</span>
+                                    <span class="text-[11px] text-app-muted mt-1 leading-snug">Stops link discovery once the first 50 internal pages are mapped.</span>
                                 </label>
 
-                                <label class="option-card relative flex flex-col p-3.5 rounded-lg border border-app-border cursor-pointer hover:border-zinc-300 transition-all">
-                                    <input type="radio" name="scope-selector" value="single"
-                                        class="absolute right-3.5 top-3.5 accent-blue-600">
-                                    <span class="text-xs font-semibold text-app-ink">This URL Only</span>
-                                    <span class="text-[11px] text-app-muted mt-1 leading-relaxed">Skips site crawling and captures only the exact URL entered above.</span>
+                                <label class="option-card relative flex flex-col p-3 rounded-lg border border-app-border cursor-pointer hover:border-zinc-300 transition-all">
+                                    <input type="radio" name="scope-selector" value="single" onchange="onScopeChange()"
+                                        class="absolute right-3 top-3 accent-blue-600">
+                                    <span class="text-xs font-semibold text-app-ink pr-5">This URL Only</span>
+                                    <span class="text-[11px] text-app-muted mt-1 leading-snug">Skips site crawling and captures only the exact URL entered above.</span>
                                 </label>
                             </div>
                         </div>
 
                         <!-- Execution Mode Selector (Single vs Multi-Threaded) -->
-                        <div class="border-t border-app-border pt-6">
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                        <div class="border-t border-app-border pt-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                                 <div class="text-xs font-medium text-app-ink">Execution Mode</div>
                                 <span id="config-cpu-hint" class="text-[11px] font-mono text-app-muted">Default: 4 parallel browsers</span>
                             </div>
 
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                                 <!-- Single-Threaded Option -->
-                                <label class="option-card relative flex flex-col p-4 rounded-lg border border-app-border cursor-pointer hover:border-zinc-300 transition-all">
+                                <label class="option-card relative flex flex-col p-3.5 rounded-lg border border-app-border cursor-pointer hover:border-zinc-300 transition-all">
                                     <input type="radio" name="execution-mode" value="single" onchange="onExecutionModeChange()"
-                                        class="absolute right-3.5 top-3.5 accent-blue-600">
-                                    <div class="flex items-center gap-2">
+                                        class="absolute right-3 top-3.5 accent-blue-600">
+                                    <div class="flex items-center gap-2 pr-5">
                                         <i class="fa-solid fa-window-maximize text-app-muted text-xs"></i>
                                         <span class="text-xs font-semibold text-app-ink">Single-Threaded</span>
                                         <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 text-app-muted">1 browser</span>
                                     </div>
-                                    <p class="text-[11px] text-app-muted mt-1.5 leading-relaxed">
-                                        Opens one browser window after another. Uses very little CPU &amp; memory, and is gentlest on older laptops or websites that rate-limit fast requests.
+                                    <p class="text-[11px] text-app-muted mt-1 leading-snug">
+                                        Opens one browser window after another. Uses very little CPU &amp; memory, and is gentlest on older laptops or rate-limited sites.
                                     </p>
                                 </label>
 
                                 <!-- Multi-Threaded Option -->
-                                <label class="option-card relative flex flex-col p-4 rounded-lg border border-app-border cursor-pointer hover:border-zinc-300 transition-all">
+                                <label class="option-card relative flex flex-col p-3.5 rounded-lg border border-app-border cursor-pointer hover:border-zinc-300 transition-all">
                                     <input type="radio" name="execution-mode" value="multi" checked onchange="onExecutionModeChange()"
-                                        class="absolute right-3.5 top-3.5 accent-blue-600">
-                                    <div class="flex items-center gap-2">
+                                        class="absolute right-3 top-3.5 accent-blue-600">
+                                    <div class="flex items-center gap-2 pr-5">
                                         <i class="fa-solid fa-table-columns text-app-accent text-xs"></i>
                                         <span class="text-xs font-semibold text-app-ink">Multi-Threaded</span>
                                         <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-50 text-app-accent font-medium">2x–4x faster</span>
                                     </div>
-                                    <p class="text-[11px] text-app-muted mt-1.5 leading-relaxed">
-                                        Opens several browser windows side-by-side at once. Greatly speeds up multi-page sites, while using more of your computer's CPU &amp; RAM.
+                                    <p class="text-[11px] text-app-muted mt-1 leading-snug">
+                                        Opens several browser windows side-by-side at once. Greatly speeds up multi-page sites, while using more CPU &amp; RAM.
                                     </p>
                                 </label>
                             </div>
 
                             <!-- Parallel Workers Slider (Active when Multi-Threaded is chosen) -->
-                            <div id="worker-count-panel" class="mt-3 p-4 rounded-lg bg-app-bg border border-app-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div id="worker-count-panel" class="mt-2.5 px-3.5 py-3 rounded-lg bg-app-bg border border-app-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div class="space-y-0.5">
                                     <div class="text-xs font-medium text-app-ink">
                                         Parallel Browsers: <span id="worker-count-value" class="font-mono font-semibold text-app-accent">4</span>
@@ -282,17 +297,25 @@
                                         Runs up to 4 headless Chrome instances simultaneously.
                                     </div>
                                 </div>
-                                <div class="flex items-center gap-3 sm:w-64">
+                                <div class="flex items-center gap-3 sm:w-60">
                                     <span class="text-[11px] font-mono text-app-muted">2</span>
                                     <input type="range" id="worker-count-slider" min="2" max="8" step="1" value="4"
+                                        aria-label="Parallel browser workers"
                                         oninput="onWorkerSliderChange(this.value)"
                                         class="worker-slider flex-1">
                                     <span id="worker-slider-max-label" class="text-[11px] font-mono text-app-muted">8</span>
                                 </div>
                             </div>
 
+                            <!-- Single-Page Mode Hint (shown when scope === "single") -->
+                            <div id="single-page-mode-note"
+                                class="hidden mt-2 flex items-center gap-2 px-3 py-2 rounded-lg bg-zinc-50 border border-app-border text-[11px] font-mono text-app-muted">
+                                <i class="fa-solid fa-circle-info text-app-accent shrink-0"></i>
+                                <span>Single-page capture uses 1 browser automatically — multi-threading only speeds up multi-page crawls.</span>
+                            </div>
+
                             <!-- Friendly Non-Technical Note -->
-                            <div class="mt-3 flex items-start gap-2.5 px-3.5 py-2.5 rounded-lg bg-blue-50/60 border border-blue-100 text-[11px] text-slate-700 leading-relaxed">
+                            <div class="mt-2.5 flex items-start gap-2 px-3 py-2 rounded-lg bg-blue-50/60 border border-blue-100 text-[11px] text-slate-700 leading-snug">
                                 <i class="fa-solid fa-circle-info text-app-accent mt-0.5 shrink-0"></i>
                                 <span>
                                     <strong class="font-semibold text-app-ink">Does multi-threading always make it faster?</strong>
@@ -305,13 +328,13 @@
                 </div>
 
                 <!-- PHASE 2: LIVE DISCOVERY -->
-                <div id="phase-2-container" class="hidden bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-6">
+                <div id="phase-2-container" class="hidden bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
                     <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-app-border mb-5">
-                        <div>
+                        <div class="min-w-0">
                             <h2 class="text-base font-semibold text-app-ink">Discovering Pages</h2>
-                            <p id="discover-target-subtitle" class="text-xs font-mono text-app-muted mt-0.5">Scanning target domain…</p>
+                            <p id="discover-target-subtitle" class="text-xs font-mono text-app-muted mt-0.5 truncate">Scanning target domain…</p>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2 shrink-0">
                             <span id="discover-mode-pill" class="px-2.5 py-1 rounded-md bg-app-bg border border-app-border text-[11px] font-mono text-app-ink">
                                 Multi-Threaded · 4 workers
                             </span>
@@ -335,69 +358,109 @@
                                 </div>
                             </div>
                             <div class="border-t border-app-border pt-3 mt-4 space-y-1.5 text-[11px] font-mono">
-                                <div class="flex justify-between">
+                                <div class="flex justify-between gap-2">
                                     <span class="text-app-muted">Execution</span>
-                                    <span id="discover-execution-detail" class="text-app-ink font-medium">Multi-Threaded (4 workers)</span>
+                                    <span id="discover-execution-detail" class="text-app-ink font-medium text-right">Multi-Threaded (4 workers)</span>
                                 </div>
-                                <div class="flex justify-between">
+                                <div class="flex justify-between gap-2">
                                     <span class="text-app-muted">Scope</span>
                                     <span id="discover-scope-detail" class="text-app-ink font-medium">All Links</span>
+                                </div>
+                                <div class="flex justify-between gap-2">
+                                    <span class="text-app-muted">Elapsed</span>
+                                    <span id="discover-elapsed-time" class="text-app-ink font-medium tabular-nums">00:00</span>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Live Stream Console -->
                         <div class="lg:col-span-8 flex flex-col">
-                            <div class="text-[11px] font-mono uppercase tracking-wider text-app-muted mb-2">Discovery Stream</div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <div class="text-[11px] font-mono uppercase tracking-wider text-app-muted">Discovery Stream</div>
+                                <button type="button" data-copy-btn onclick="copyTextFromEl('live-scanning-log-feed', 'Discovery log', this)"
+                                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-app-bg hover:bg-zinc-200/70 border border-app-border text-[10px] font-mono text-app-muted hover:text-app-ink transition-colors">
+                                    <i class="fa-regular fa-copy text-[9px]"></i>
+                                    <span>Copy Log</span>
+                                </button>
+                            </div>
                             <div id="live-scanning-log-feed"
                                 class="terminal-scroll flex-1 bg-[#14161B] text-emerald-400 rounded-lg p-4 font-mono text-xs h-64 overflow-y-auto space-y-1">
                             </div>
                         </div>
                     </div>
+
+                    <!-- Error Recovery Actions (shown on discovery failure) -->
+                    <div id="discover-error-actions" class="hidden mt-4 pt-4 border-t border-app-border flex flex-wrap items-center justify-end gap-2">
+                        <button type="button" onclick="switchWorkspacePhase(1)"
+                            class="px-3.5 py-1.5 rounded-lg border border-app-border bg-white hover:bg-zinc-50 text-xs font-medium text-app-ink transition-colors">
+                            <i class="fa-solid fa-arrow-left text-[10px] mr-1.5"></i>Back to Setup
+                        </button>
+                        <button type="button" onclick="startScraperPhase()"
+                            class="px-3.5 py-1.5 rounded-lg bg-app-accent hover:bg-app-accentDark text-white text-xs font-medium shadow-sm transition-colors">
+                            <i class="fa-solid fa-rotate-right text-[10px] mr-1.5"></i>Retry Discovery
+                        </button>
+                    </div>
                 </div>
 
                 <!-- PHASE 3: TARGET PAGE CHECKLIST -->
-                <div id="phase-3-container" class="hidden bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-6">
-                    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-app-border mb-5">
+                <div id="phase-3-container" class="hidden bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-app-border mb-4">
                         <div>
                             <h2 class="text-base font-semibold text-app-ink">Select Pages to Capture</h2>
                             <p class="text-xs text-app-muted mt-0.5">Choose which discovered URLs to render. Output filenames update automatically.</p>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button onclick="switchWorkspacePhase(1)"
+                            <button type="button" onclick="switchWorkspacePhase(1)"
                                 class="px-3 py-1.5 rounded-md border border-app-border bg-white hover:bg-zinc-50 text-xs font-medium text-app-muted hover:text-app-ink transition-colors">
                                 <i class="fa-solid fa-arrow-left text-[10px] mr-1"></i>Back
                             </button>
-                            <button onclick="toggleChecklistAll(true)"
+                            <button type="button" onclick="toggleChecklistAll(true)"
                                 class="px-3 py-1.5 rounded-md border border-app-border bg-app-bg hover:bg-zinc-200/70 text-xs font-medium text-app-ink transition-colors">
                                 Select All
                             </button>
-                            <button onclick="toggleChecklistAll(false)"
+                            <button type="button" onclick="toggleChecklistAll(false)"
                                 class="px-3 py-1.5 rounded-md border border-app-border bg-app-bg hover:bg-zinc-200/70 text-xs font-medium text-app-ink transition-colors">
                                 Clear All
                             </button>
                         </div>
                     </div>
 
+                    <!-- URL Filter Toolbar -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
+                        <div class="relative flex-1 max-w-md">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-app-muted text-xs pointer-events-none">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </span>
+                            <input type="search" id="checklist-filter-input" placeholder="Filter discovered URLs…"
+                                autocomplete="off" spellcheck="false" aria-label="Filter discovered URLs"
+                                class="w-full pl-8 pr-8 py-1.5 bg-app-bg border border-app-border rounded-lg text-xs font-mono text-app-ink placeholder:text-zinc-400 focus:outline-none focus:border-app-accent focus:bg-white transition-colors">
+                            <button type="button" id="btn-checklist-clear-filter" aria-label="Clear filter" title="Clear filter"
+                                class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded text-zinc-400 hover:text-app-ink hover:bg-zinc-200/70 flex items-center justify-center transition-colors">
+                                <i class="fa-solid fa-xmark text-[10px]"></i>
+                            </button>
+                        </div>
+                        <span id="checklist-filter-count" class="text-[11px] font-mono text-app-muted tabular-nums shrink-0">Showing 0 of 0</span>
+                    </div>
+
                     <div id="checklist-wrapper" class="space-y-2 max-h-[420px] overflow-y-auto pr-1">
                         <!-- Populated dynamically -->
                     </div>
 
-                    <div class="mt-6 pt-4 border-t border-app-border flex flex-col sm:flex-row items-center justify-between gap-3">
-                        <div class="flex items-center gap-2.5 text-xs">
-                            <span id="selected-badge-count" class="px-2.5 py-1 rounded-md bg-blue-50 text-app-accent font-mono font-semibold">0 selected</span>
+                    <div class="mt-5 pt-4 border-t border-app-border flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2.5 text-xs">
+                            <span id="selected-badge-count" class="px-2.5 py-1 rounded-md bg-blue-50 text-app-accent font-mono font-semibold tabular-nums">0 of 0 selected</span>
                             <span id="checklist-mode-summary" class="text-app-muted font-mono text-[11px]">Multi-Threaded · 4 workers</span>
                         </div>
-                        <button id="btn-start-capture" onclick="executeCapturePipeline()"
+                        <button type="button" id="btn-start-capture" onclick="executeCapturePipeline()"
                             class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-app-accent hover:bg-app-accentDark disabled:opacity-60 disabled:cursor-not-allowed text-white px-5 py-2.5 rounded-lg text-xs font-semibold shadow-sm transition-colors">
                             <i class="fa-solid fa-camera text-xs"></i>
-                            <span>Capture Selected Pages</span>
+                            <span id="btn-start-capture-label">Capture Selected Pages</span>
                         </button>
                     </div>
                 </div>
 
                 <!-- PHASE 4: CAPTURE PROGRESS -->
-                <div id="phase-4-container" class="hidden bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-6">
+                <div id="phase-4-container" class="hidden bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
                     <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-app-border mb-5">
                         <div>
                             <h2 class="text-base font-semibold text-app-ink">Capturing Screenshots</h2>
@@ -408,8 +471,8 @@
                         </span>
                     </div>
 
-                    <div class="space-y-5">
-                        <!-- Active Target & Worker Card -->
+                    <div class="space-y-4">
+                        <!-- Active Target & Elapsed Time Card -->
                         <div class="bg-app-bg border border-app-border rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div class="min-w-0">
                                 <div class="text-[10px] font-mono uppercase tracking-wider text-app-muted">Active URL</div>
@@ -418,9 +481,9 @@
                                 </div>
                             </div>
                             <div class="sm:text-right shrink-0">
-                                <div class="text-[10px] font-mono uppercase tracking-wider text-app-muted">Execution Mode</div>
-                                <div id="capture-worker-label" class="text-xs font-mono font-semibold text-app-accent mt-1">
-                                    Multi-Threaded · 4 workers
+                                <div class="text-[10px] font-mono uppercase tracking-wider text-app-muted">Elapsed</div>
+                                <div id="capture-elapsed-time" class="text-xs font-mono font-semibold text-app-ink tabular-nums mt-1">
+                                    00:00
                                 </div>
                             </div>
                         </div>
@@ -439,15 +502,37 @@
                         </div>
 
                         <!-- Live Capture Log -->
-                        <div id="capture-live-log-feed"
-                            class="terminal-scroll bg-[#14161B] text-emerald-400 p-4 rounded-lg font-mono text-[11px] h-44 overflow-y-auto space-y-1">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <div class="text-[11px] font-mono uppercase tracking-wider text-app-muted">Capture Log</div>
+                                <button type="button" data-copy-btn onclick="copyTextFromEl('capture-live-log-feed', 'Capture log', this)"
+                                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-app-bg hover:bg-zinc-200/70 border border-app-border text-[10px] font-mono text-app-muted hover:text-app-ink transition-colors">
+                                    <i class="fa-regular fa-copy text-[9px]"></i>
+                                    <span>Copy Log</span>
+                                </button>
+                            </div>
+                            <div id="capture-live-log-feed"
+                                class="terminal-scroll bg-[#14161B] text-emerald-400 p-4 rounded-lg font-mono text-[11px] h-44 overflow-y-auto space-y-1">
+                            </div>
                         </div>
+                    </div>
+
+                    <!-- Error Recovery Actions (shown on capture failure) -->
+                    <div id="capture-error-actions" class="hidden mt-5 pt-4 border-t border-app-border flex flex-wrap items-center justify-end gap-2">
+                        <button type="button" onclick="switchWorkspacePhase(3)"
+                            class="px-3.5 py-1.5 rounded-lg border border-app-border bg-white hover:bg-zinc-50 text-xs font-medium text-app-ink transition-colors">
+                            <i class="fa-solid fa-arrow-left text-[10px] mr-1.5"></i>Back to Page Selection
+                        </button>
+                        <button type="button" onclick="executeCapturePipeline()"
+                            class="px-3.5 py-1.5 rounded-lg bg-app-accent hover:bg-app-accentDark text-white text-xs font-medium shadow-sm transition-colors">
+                            <i class="fa-solid fa-rotate-right text-[10px] mr-1.5"></i>Retry Capture
+                        </button>
                     </div>
                 </div>
 
                 <!-- PHASE 5: RESULTS GALLERY & EXPORT -->
-                <div id="phase-5-container" class="hidden bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-6">
-                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center pb-4 border-b border-app-border mb-6 gap-4">
+                <div id="phase-5-container" class="hidden bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
+                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center pb-4 border-b border-app-border mb-5 gap-4">
                         <div>
                             <h2 class="text-base font-semibold text-app-ink">Captured Screenshots</h2>
                             <p id="results-summary-subtitle" class="text-xs text-app-muted mt-0.5">Click any thumbnail to inspect at full resolution.</p>
@@ -456,21 +541,24 @@
                         <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
                             <div class="flex items-center gap-2">
                                 <label for="export-format-selector" class="text-xs font-mono text-app-muted">Format:</label>
-                                <select id="export-format-selector" onchange="updateFormatTagDisplay()"
-                                    class="bg-app-bg border border-app-border rounded-lg px-2.5 py-1.5 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent">
-                                    <option value="png" selected>PNG</option>
-                                    <option value="webp">WebP</option>
-                                    <option value="jpg">JPG (Compressed)</option>
-                                </select>
+                                <div class="relative">
+                                    <select id="export-format-selector" onchange="updateFormatTagDisplay()"
+                                        class="appearance-none bg-app-bg border border-app-border rounded-lg pl-2.5 pr-7 py-1.5 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent cursor-pointer">
+                                        <option value="png" selected>PNG</option>
+                                        <option value="webp">WebP</option>
+                                        <option value="jpg">JPG (Compressed)</option>
+                                    </select>
+                                    <i class="fa-solid fa-chevron-down text-[9px] text-app-muted pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2"></i>
+                                </div>
                             </div>
 
-                            <button onclick="downloadAllZip()"
+                            <button type="button" onclick="downloadAllZip()"
                                 class="inline-flex items-center gap-1.5 bg-app-accent hover:bg-app-accentDark text-white text-xs font-medium px-3.5 py-2 rounded-lg shadow-sm transition-colors">
                                 <i class="fa-solid fa-file-zipper"></i>
                                 <span>Download ZIP</span>
                             </button>
 
-                            <button onclick="resetWorkspaceSession()"
+                            <button type="button" onclick="resetWorkspaceSession()"
                                 class="inline-flex items-center gap-1.5 bg-white hover:bg-zinc-50 border border-app-border text-app-ink text-xs font-medium px-3.5 py-2 rounded-lg transition-colors">
                                 <i class="fa-solid fa-plus text-[10px]"></i>
                                 <span>New Capture</span>
@@ -497,72 +585,78 @@
                             <p class="text-amber-800 mt-0.5">Start the local server using the launch command below, then click Refresh to load live MCP paths and tools.</p>
                         </div>
                     </div>
-                    <button onclick="fetchMcpInfo(true)"
+                    <button type="button" onclick="fetchMcpInfo(true)"
                         class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium shrink-0 transition-colors">
                         Retry Connection
                     </button>
                 </div>
 
                 <!-- Connection Endpoints Card -->
-                <div class="bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-6">
+                <div class="bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
                     <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-app-border mb-5">
                         <div>
                             <h2 class="text-base font-semibold text-app-ink">MCP Server Connection</h2>
                             <p class="text-xs text-app-muted mt-0.5">Connect Claude Desktop, Cursor, or any Streamable HTTP / stdio MCP client directly to this local engine.</p>
                         </div>
-                        <button onclick="fetchMcpInfo(true)"
+                        <button type="button" onclick="fetchMcpInfo(true)"
                             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-app-border bg-white hover:bg-zinc-50 text-xs font-medium text-app-ink transition-colors">
-                            <i class="fa-solid fa-arrows-rotate text-[11px] text-app-muted"></i>
+                            <i id="mcp-refresh-icon" class="fa-solid fa-arrows-rotate text-[11px] text-app-muted"></i>
                             <span>Refresh</span>
                         </button>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         <!-- Streamable HTTP Endpoint -->
-                        <div class="p-4 rounded-lg bg-app-bg border border-app-border">
+                        <div class="p-4 rounded-lg bg-app-bg border border-app-border min-w-0">
                             <div class="flex items-center justify-between gap-2 mb-2">
                                 <span class="text-[11px] font-mono uppercase tracking-wider text-app-muted font-medium">Streamable HTTP Endpoint</span>
-                                <button onclick="copyTextFromEl('mcp-http-endpoint', 'HTTP endpoint')"
-                                    class="inline-flex items-center gap-1 px-2 py-1 rounded bg-white hover:bg-zinc-100 border border-app-border text-[11px] font-medium text-app-ink transition-colors">
+                                <button type="button" data-copy-btn onclick="copyTextFromEl('mcp-http-endpoint', 'HTTP endpoint', this)"
+                                    class="inline-flex items-center gap-1 px-2 py-1 rounded bg-white hover:bg-zinc-100 border border-app-border text-[11px] font-medium text-app-ink transition-colors shrink-0">
                                     <i class="fa-regular fa-copy text-[10px]"></i>
                                     <span>Copy</span>
                                 </button>
                             </div>
-                            <code id="mcp-http-endpoint" class="block text-xs font-mono text-app-ink break-all select-all">http://127.0.0.1:8000/mcp</code>
+                            <code id="mcp-http-endpoint"
+                                class="block text-xs font-mono text-app-ink bg-white border border-app-border/80 rounded-md px-3 pt-2 pb-2 overflow-x-auto whitespace-nowrap select-all">http://127.0.0.1:8000/mcp</code>
                         </div>
 
                         <!-- Stdio Command & Args -->
-                        <div class="p-4 rounded-lg bg-app-bg border border-app-border">
+                        <div class="p-4 rounded-lg bg-app-bg border border-app-border min-w-0">
                             <div class="flex items-center justify-between gap-2 mb-2">
                                 <span class="text-[11px] font-mono uppercase tracking-wider text-app-muted font-medium">Stdio Command &amp; Args</span>
-                                <button onclick="copyTextFromEl('mcp-stdio-command', 'Stdio command')"
-                                    class="inline-flex items-center gap-1 px-2 py-1 rounded bg-white hover:bg-zinc-100 border border-app-border text-[11px] font-medium text-app-ink transition-colors">
+                                <button type="button" data-copy-btn onclick="copyTextFromEl('mcp-stdio-command', 'Stdio command', this)"
+                                    class="inline-flex items-center gap-1 px-2 py-1 rounded bg-white hover:bg-zinc-100 border border-app-border text-[11px] font-medium text-app-ink transition-colors shrink-0">
                                     <i class="fa-regular fa-copy text-[10px]"></i>
                                     <span>Copy</span>
                                 </button>
                             </div>
-                            <code id="mcp-stdio-command" class="block text-xs font-mono text-app-ink break-all select-all">python backend/mcp_server.py</code>
+                            <code id="mcp-stdio-command"
+                                class="block text-xs font-mono text-app-ink bg-white border border-app-border/80 rounded-md px-3 pt-2 pb-2.5 overflow-x-auto whitespace-nowrap select-all">python backend/mcp_server.py</code>
                         </div>
                     </div>
                 </div>
 
                 <!-- Client Config Snippets -->
-                <div class="bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-6">
+                <div class="bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
                     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                         <div>
                             <h3 class="text-sm font-semibold text-app-ink">Client Configuration</h3>
                             <p class="text-xs text-app-muted mt-0.5">Ready-to-paste JSON snippets for your AI assistant.</p>
                         </div>
-                        <div class="flex items-center gap-1 p-1 rounded-lg bg-app-bg border border-app-border">
-                            <button id="mcp-tab-claude" onclick="switchMcpConfigTab('claude')"
+                        <div role="tablist" aria-label="MCP client configuration"
+                            class="flex items-center gap-1 p-1 rounded-lg bg-app-bg border border-app-border">
+                            <button type="button" id="mcp-tab-claude" role="tab" aria-selected="true" aria-controls="mcp-config-snippet"
+                                onclick="switchMcpConfigTab('claude')"
                                 class="px-3 py-1 rounded-md text-xs font-medium bg-white text-app-ink shadow-sm transition-colors">
                                 Claude Desktop
                             </button>
-                            <button id="mcp-tab-cursor" onclick="switchMcpConfigTab('cursor')"
+                            <button type="button" id="mcp-tab-cursor" role="tab" aria-selected="false" aria-controls="mcp-config-snippet"
+                                onclick="switchMcpConfigTab('cursor')"
                                 class="px-3 py-1 rounded-md text-xs font-medium text-app-muted hover:text-app-ink transition-colors">
                                 Cursor
                             </button>
-                            <button id="mcp-tab-http" onclick="switchMcpConfigTab('http')"
+                            <button type="button" id="mcp-tab-http" role="tab" aria-selected="false" aria-controls="mcp-config-snippet"
+                                onclick="switchMcpConfigTab('http')"
                                 class="px-3 py-1 rounded-md text-xs font-medium text-app-muted hover:text-app-ink transition-colors">
                                 Generic HTTP
                             </button>
@@ -570,20 +664,20 @@
                     </div>
 
                     <div class="relative">
-                        <button onclick="copyActiveMcpSnippet()"
+                        <button type="button" data-copy-btn onclick="copyActiveMcpSnippet(this)"
                             class="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 text-[11px] font-mono transition-colors z-10">
                             <i class="fa-regular fa-copy text-[10px]"></i>
                             <span>Copy JSON</span>
                         </button>
-                        <pre id="mcp-config-snippet"
+                        <pre id="mcp-config-snippet" role="tabpanel"
                             class="terminal-scroll bg-[#14161B] text-zinc-100 rounded-lg p-4 pr-28 text-xs font-mono overflow-x-auto leading-relaxed"></pre>
                     </div>
                 </div>
 
                 <!-- Available MCP Tools & Local Launch Command -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                     <!-- Tools List -->
-                    <div class="lg:col-span-7 bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-6">
+                    <div class="lg:col-span-7 bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="text-sm font-semibold text-app-ink">Available MCP Tools</h3>
                             <span id="mcp-tools-count" class="text-[11px] font-mono text-app-muted">0 tools</span>
@@ -593,30 +687,43 @@
                         </div>
                     </div>
 
-                    <!-- Local Launch Command -->
-                    <div class="lg:col-span-5 bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-6 flex flex-col justify-between">
+                    <!-- Local Launch Command & Engine Runtime -->
+                    <div class="lg:col-span-5 bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
                         <div>
                             <h3 class="text-sm font-semibold text-app-ink">Local Launch Command</h3>
                             <p class="text-xs text-app-muted mt-1 leading-relaxed">
                                 Run this in your project terminal to start the local web UI, REST API, and Streamable HTTP MCP server together.
                             </p>
-                            <div class="mt-4 p-3.5 rounded-lg bg-[#14161B] text-emerald-400 font-mono text-xs relative">
-                                <code id="mcp-launch-command" class="block pr-16 break-all select-all">python run.py --open</code>
-                                <button onclick="copyTextFromEl('mcp-launch-command', 'Launch command')"
-                                    class="absolute top-2.5 right-2.5 px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 text-[10px] font-mono transition-colors">
-                                    Copy
+                            <div class="mt-3.5 p-3 rounded-lg bg-[#14161B] text-emerald-400 font-mono text-xs flex items-center gap-2">
+                                <code id="mcp-launch-command"
+                                    class="terminal-scroll flex-1 min-w-0 overflow-x-auto whitespace-nowrap pt-0.5 pb-2 select-all">python run.py --open</code>
+                                <button type="button" data-copy-btn onclick="copyTextFromEl('mcp-launch-command', 'Launch command', this)"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 text-[10px] font-mono transition-colors shrink-0">
+                                    <i class="fa-regular fa-copy text-[9px]"></i>
+                                    <span>Copy</span>
                                 </button>
                             </div>
                         </div>
 
-                        <div class="mt-5 pt-4 border-t border-app-border text-[11px] text-app-muted space-y-1">
-                            <div class="flex justify-between font-mono">
-                                <span>Web UI</span>
-                                <span id="mcp-web-ui-url" class="text-app-ink">http://127.0.0.1:8000</span>
-                            </div>
-                            <div class="flex justify-between font-mono">
-                                <span>Transport</span>
-                                <span class="text-app-ink">Streamable HTTP &amp; stdio</span>
+                        <div class="mt-4 pt-4 border-t border-app-border">
+                            <div class="text-[10px] font-mono uppercase tracking-wider text-app-muted mb-2">Engine Runtime</div>
+                            <div class="text-[11px] text-app-muted space-y-1.5 font-mono">
+                                <div class="flex justify-between gap-2">
+                                    <span>Web UI</span>
+                                    <span id="mcp-web-ui-url" class="text-app-ink truncate">http://127.0.0.1:8000</span>
+                                </div>
+                                <div class="flex justify-between gap-2">
+                                    <span>Transports</span>
+                                    <span class="text-app-ink">Streamable HTTP &amp; stdio</span>
+                                </div>
+                                <div class="flex justify-between gap-2">
+                                    <span>CPU Cores</span>
+                                    <span id="mcp-cpu-cores" class="text-app-ink tabular-nums">—</span>
+                                </div>
+                                <div class="flex justify-between gap-2">
+                                    <span>Max Workers</span>
+                                    <span id="mcp-max-workers" class="text-app-ink tabular-nums">—</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -628,17 +735,18 @@
     </div>
 
     <!-- TOAST NOTIFICATIONS -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+    <div id="toast-container" role="status" aria-live="polite"
+        class="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:bottom-5 sm:right-5 z-50 flex flex-col gap-2 sm:max-w-sm sm:w-full pointer-events-none"></div>
 
     <!-- INTERACTIVE ZOOM & INSPECTOR MODAL -->
-    <div id="modal-zoom-container"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm hidden"
+    <div id="modal-zoom-container" role="dialog" aria-modal="true" aria-labelledby="zoom-modal-footer-filename"
+        class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm hidden"
         onclick="closeZoomModal()">
-        <div class="bg-white rounded-xl border border-app-border max-w-6xl w-full overflow-hidden shadow-2xl relative flex flex-col md:flex-row h-[88vh]"
+        <div class="bg-white rounded-xl border border-app-border max-w-6xl w-full overflow-hidden shadow-2xl relative flex flex-col md:flex-row h-[90vh]"
             onclick="event.stopPropagation()">
 
             <!-- Sidebar Directory -->
-            <div class="w-full md:w-72 border-b md:border-b-0 md:border-r border-app-border bg-app-sidebar flex flex-col h-[26%] md:h-full shrink-0">
+            <div class="w-full md:w-64 lg:w-72 border-b md:border-b-0 md:border-r border-app-border bg-app-sidebar flex flex-col h-[24%] md:h-full shrink-0">
                 <div class="px-4 py-3 border-b border-app-border bg-white shrink-0">
                     <div class="text-xs font-semibold text-app-ink flex items-center gap-2">
                         <i class="fa-regular fa-folder-open text-app-accent"></i>
@@ -651,75 +759,107 @@
             </div>
 
             <!-- Interactive Viewport -->
-            <div class="flex-grow flex flex-col h-[74%] md:h-full bg-app-bg relative overflow-hidden">
-                <!-- Modal Top Bar -->
-                <div class="px-4 py-2.5 border-b border-app-border bg-white flex flex-wrap items-center justify-between gap-3 shrink-0 z-20">
-                    <div class="flex items-center gap-2 flex-grow max-w-xl bg-app-bg border border-app-border rounded-md px-3 py-1 text-xs font-mono text-app-muted overflow-hidden select-all">
+            <div class="flex-grow flex flex-col h-[76%] md:h-full bg-app-bg relative overflow-hidden min-w-0">
+                <!-- Unified Inspector Top Toolbar (no overlapping floating dock) -->
+                <div class="px-3 sm:px-4 py-2 border-b border-app-border bg-white flex flex-wrap items-center justify-between gap-2 shrink-0 z-20">
+                    <div class="flex items-center gap-2 flex-1 min-w-[160px] max-w-md bg-app-bg border border-app-border rounded-md px-2.5 py-1 text-xs font-mono text-app-muted overflow-hidden select-all">
                         <i class="fa-solid fa-link text-[10px] text-app-muted shrink-0"></i>
                         <span id="zoom-modal-address-bar" class="truncate text-app-ink">example.com</span>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                        <!-- Fit / 1:1 segmented control -->
                         <div class="flex items-center bg-app-bg rounded-md p-0.5 border border-app-border">
-                            <button id="zoom-btn-fit" onclick="setZoomMode('fit')"
+                            <button type="button" id="zoom-btn-fit" onclick="setZoomMode('fit')"
                                 class="px-2.5 py-1 text-[11px] font-mono font-medium rounded bg-white text-app-accent shadow-sm">
                                 Fit
                             </button>
-                            <button id="zoom-btn-full" onclick="setZoomMode('full')"
+                            <button type="button" id="zoom-btn-full" onclick="setZoomMode('full')"
                                 class="px-2.5 py-1 text-[11px] font-mono font-medium rounded text-app-muted hover:text-app-ink">
                                 1:1
                             </button>
                         </div>
-                        <button onclick="closeZoomModal()"
-                            class="w-7 h-7 rounded-md hover:bg-zinc-100 flex items-center justify-center text-app-muted hover:text-app-ink transition-colors"
-                            title="Close (Esc)">
+
+                        <!-- Zoom steppers & readout -->
+                        <div class="flex items-center gap-0.5 bg-app-bg rounded-md p-0.5 border border-app-border">
+                            <button type="button" onclick="zoomOut()" aria-label="Zoom out" title="Zoom Out (-)"
+                                class="w-6 h-6 rounded hover:bg-white flex items-center justify-center text-app-muted hover:text-app-ink text-[10px] transition-colors">
+                                <i class="fa-solid fa-minus"></i>
+                            </button>
+                            <span id="zoom-percent-display" class="font-mono text-[11px] font-medium min-w-[40px] text-center tabular-nums text-app-ink">100%</span>
+                            <button type="button" onclick="zoomIn()" aria-label="Zoom in" title="Zoom In (+)"
+                                class="w-6 h-6 rounded hover:bg-white flex items-center justify-center text-app-muted hover:text-app-ink text-[10px] transition-colors">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+
+                        <!-- Pan / Reset / Shortcuts -->
+                        <button type="button" id="zoom-pan-toggle-btn" onclick="togglePanMode()"
+                            aria-label="Toggle pan mode" title="Toggle Pan Mode (Space)"
+                            class="w-7 h-7 rounded-md border border-app-border bg-app-bg hover:bg-zinc-100 flex items-center justify-center text-app-muted hover:text-app-ink text-xs transition-colors">
+                            <i class="fa-solid fa-hand"></i>
+                        </button>
+                        <button type="button" onclick="resetView()"
+                            aria-label="Reset zoom" title="Reset View"
+                            class="w-7 h-7 rounded-md border border-app-border bg-app-bg hover:bg-zinc-100 flex items-center justify-center text-app-muted hover:text-app-ink text-xs transition-colors">
+                            <i class="fa-solid fa-arrows-rotate text-[11px]"></i>
+                        </button>
+                        <button type="button" id="zoom-shortcuts-btn" onclick="toggleZoomShortcuts()"
+                            aria-label="Keyboard shortcuts" aria-expanded="false" aria-controls="zoom-shortcuts-popover"
+                            title="Keyboard Shortcuts"
+                            class="w-7 h-7 rounded-md border border-app-border bg-app-bg hover:bg-zinc-100 flex items-center justify-center text-app-muted hover:text-app-ink text-xs transition-colors">
+                            <i class="fa-regular fa-circle-question"></i>
+                        </button>
+
+                        <div class="h-4 w-px bg-app-border mx-0.5"></div>
+
+                        <button type="button" onclick="closeZoomModal()"
+                            aria-label="Close inspector" title="Close (Esc)"
+                            class="w-7 h-7 rounded-md hover:bg-zinc-100 flex items-center justify-center text-app-muted hover:text-app-ink transition-colors">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
                 </div>
 
-                <!-- Scrollable Canvas -->
-                <div id="zoom-modal-viewport" class="flex-grow overflow-hidden relative flex items-start justify-center select-none z-10">
-                    <div id="zoom-canvas-wrapper" class="w-full h-full overflow-auto p-6 flex justify-center items-start">
+                <!-- Scrollable Unobstructed Canvas -->
+                <div id="zoom-modal-viewport" class="flex-grow overflow-hidden relative select-none z-10">
+                    <div id="zoom-canvas-wrapper" class="zoom-canvas-scroll">
                         <img id="zoom-modal-image" src="" alt="Screenshot preview"
-                            class="rounded border border-app-border shadow-md transition-transform duration-100 ease-out origin-top max-w-full h-auto"
+                            class="rounded border border-app-border shadow-md transition-transform duration-100 ease-out origin-top max-w-full h-auto mx-auto"
                             style="transform: scale(1) translate(0px, 0px);">
                     </div>
 
-                    <!-- Floating Figma-style Zoom Dock -->
-                    <div class="absolute bottom-5 left-1/2 -translate-x-1/2 bg-[#14161B]/95 text-white backdrop-blur-md px-4 py-2 rounded-full border border-white/10 shadow-xl flex items-center gap-3 z-40 select-none">
-                        <button onclick="zoomOut()" class="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-zinc-300 hover:text-white text-xs" title="Zoom Out (-)">
-                            <i class="fa-solid fa-minus"></i>
-                        </button>
-                        <span id="zoom-percent-display" class="font-mono text-xs font-medium min-w-[44px] text-center tabular-nums">100%</span>
-                        <button onclick="zoomIn()" class="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-zinc-300 hover:text-white text-xs" title="Zoom In (+)">
-                            <i class="fa-solid fa-plus"></i>
-                        </button>
-                        <div class="h-4 w-px bg-white/20"></div>
-                        <button onclick="zoomToLevel(1)" class="px-2 py-0.5 rounded hover:bg-white/10 text-[11px] font-mono text-zinc-300 hover:text-white" title="Actual Size (0)">1:1</button>
-                        <button onclick="zoomToLevel('fit')" class="px-2 py-0.5 rounded hover:bg-white/10 text-[11px] font-mono text-zinc-300 hover:text-white" title="Fit Width">Fit</button>
-                        <div class="h-4 w-px bg-white/20"></div>
-                        <button id="zoom-pan-toggle-btn" onclick="togglePanMode()" class="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-zinc-300 hover:text-white text-xs" title="Toggle Pan Mode (Space)">
-                            <i class="fa-solid fa-hand"></i>
-                        </button>
-                        <button onclick="resetView()" class="w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-zinc-300 hover:text-white text-xs" title="Reset View">
-                            <i class="fa-solid fa-arrows-rotate"></i>
-                        </button>
-                    </div>
-
-                    <!-- Keyboard Shortcuts Hint -->
-                    <div class="hidden lg:block absolute bottom-5 right-5 bg-white/95 border border-app-border text-app-muted p-2.5 rounded-lg shadow-sm text-[10px] font-mono pointer-events-none z-30 space-y-1">
-                        <div><kbd class="px-1 py-0.5 bg-zinc-100 border border-zinc-200 rounded text-[9px]">Ctrl</kbd> + Scroll: Zoom</div>
-                        <div><kbd class="px-1 py-0.5 bg-zinc-100 border border-zinc-200 rounded text-[9px]">Space</kbd> + Drag: Pan</div>
-                        <div><kbd class="px-1 py-0.5 bg-zinc-100 border border-zinc-200 rounded text-[9px]">←</kbd> <kbd class="px-1 py-0.5 bg-zinc-100 border border-zinc-200 rounded text-[9px]">→</kbd> Switch Page</div>
-                        <div><kbd class="px-1 py-0.5 bg-zinc-100 border border-zinc-200 rounded text-[9px]">Esc</kbd> Close</div>
+                    <!-- Keyboard Shortcuts Popover (hidden by default so canvas stays unobstructed) -->
+                    <div id="zoom-shortcuts-popover" role="region" aria-label="Keyboard shortcuts"
+                        class="hidden absolute top-3 right-3 bg-white border border-app-border text-app-muted p-3 rounded-lg shadow-lg text-[11px] font-mono z-30 space-y-1.5 min-w-[200px]">
+                        <div class="text-[10px] uppercase tracking-wider font-semibold text-app-ink pb-1 border-b border-app-border">Shortcuts</div>
+                        <div class="flex items-center justify-between gap-4">
+                            <span>Zoom</span>
+                            <span><kbd class="px-1 py-0.5 bg-zinc-100 border border-zinc-200 rounded text-[10px]">Ctrl</kbd> + Scroll</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-4">
+                            <span>Pan</span>
+                            <span><kbd class="px-1 py-0.5 bg-zinc-100 border border-zinc-200 rounded text-[10px]">Space</kbd> + Drag</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-4">
+                            <span>1:1 / Fit</span>
+                            <span><kbd class="px-1 py-0.5 bg-zinc-100 border border-zinc-200 rounded text-[10px]">0</kbd></span>
+                        </div>
+                        <div class="flex items-center justify-between gap-4">
+                            <span>Switch Page</span>
+                            <span><kbd class="px-1 py-0.5 bg-zinc-100 border border-zinc-200 rounded text-[10px]">←</kbd> <kbd class="px-1 py-0.5 bg-zinc-100 border border-zinc-200 rounded text-[10px]">→</kbd></span>
+                        </div>
+                        <div class="flex items-center justify-between gap-4">
+                            <span>Close</span>
+                            <span><kbd class="px-1 py-0.5 bg-zinc-100 border border-zinc-200 rounded text-[10px]">Esc</kbd></span>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Modal Footer -->
                 <div class="px-4 py-2.5 border-t border-app-border bg-white flex justify-between items-center text-xs shrink-0 z-20">
                     <span id="zoom-modal-footer-filename" class="font-mono font-medium text-app-ink truncate pr-4">01_index.png</span>
-                    <button id="zoom-modal-download-btn"
+                    <button type="button" id="zoom-modal-download-btn"
                         class="bg-app-accent hover:bg-app-accentDark text-white text-xs font-medium px-3.5 py-1.5 rounded-lg transition-colors shrink-0">
                         <i class="fa-solid fa-download mr-1.5 text-[10px]"></i>Download
                     </button>

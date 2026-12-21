@@ -7,8 +7,15 @@ let activeMcpConfigTab = "claude"; // "claude" | "cursor" | "http"
 let mcpInfo = null;
 let discoverPollTimer = null;
 let capturePollTimer = null;
+let discoverElapsedTimer = null;
+let captureElapsedTimer = null;
+let discoverStartedAt = 0;
+let captureStartedAt = 0;
 let workerSliderTouched = false;
+let isStartingDiscovery = false;
+let isStartingCapture = false;
 const MAX_CONSECUTIVE_POLL_ERRORS = 3;
+const MAX_VISIBLE_TOASTS = 3;
 
 let activeSession = {
     phase: 1,
@@ -24,18 +31,22 @@ let activeSession = {
     discoveredUrls: [],
     selectedUrls: [],
     capturedImages: [],
+    failedCount: 0,
+    failedPages: [],
 };
 
 // Zoom Modal State
 let activeZoomImgIndex = 0;
 let currentZoomMode = "fit"; // "fit" | "full" | "custom"
 let currentZoomScale = 1.0;
-let translateX = 0;
-let translateY = 0;
 let isPanMode = false;
+let isSpacePanHeld = false;
 let isDragging = false;
-let startX = 0;
-let startY = 0;
+let dragStartX = 0;
+let dragStartY = 0;
+let dragScrollLeft = 0;
+let dragScrollTop = 0;
+let lastZoomTriggerEl = null;
 
 // ─── Initialization & Navigation ──────────────────────────────────────────────
 
@@ -48,13 +59,71 @@ window.addEventListener("load", () => {
                 startScraperPhase();
             }
         });
+        urlInput.addEventListener("input", () => {
+            updateUrlClearButton();
+            clearUrlValidationError();
+        });
+        updateUrlClearButton();
     }
+
+    const clearUrlBtn = document.getElementById("btn-clear-url");
+    if (clearUrlBtn) {
+        clearUrlBtn.addEventListener("click", () => {
+            const input = document.getElementById("target-url-input");
+            if (input) {
+                input.value = "";
+                input.focus();
+            }
+            updateUrlClearButton();
+            clearUrlValidationError();
+        });
+    }
+
+    document.querySelectorAll('input[name="scope-selector"]').forEach((radio) => {
+        radio.addEventListener("change", onScopeChange);
+    });
+
+    const filterInput = document.getElementById("checklist-filter-input");
+    if (filterInput) {
+        filterInput.addEventListener("input", applyChecklistFilter);
+    }
+
+    const clearFilterBtn = document.getElementById("btn-checklist-clear-filter");
+    if (clearFilterBtn) {
+        clearFilterBtn.addEventListener("click", () => {
+            const input = document.getElementById("checklist-filter-input");
+            if (input) {
+                input.value = "";
+                input.focus();
+            }
+            applyChecklistFilter();
+        });
+    }
+
+    const modalImg = document.getElementById("zoom-modal-image");
+    if (modalImg) {
+        modalImg.addEventListener("load", () => {
+            if (currentZoomMode === "fit" || currentZoomMode === "custom") {
+                applyZoomStyles();
+            } else {
+                updateZoomPercentDisplay();
+            }
+        });
+    }
+
+    window.addEventListener("resize", () => {
+        const modal = document.getElementById("modal-zoom-container");
+        if (modal && !modal.classList.contains("hidden") && currentZoomMode === "fit") {
+            updateZoomPercentDisplay();
+        }
+    });
 
     // Route directly to Capture Studio or MCP Console based on hash
     handleHashNavigation();
     window.addEventListener("hashchange", handleHashNavigation);
 
-    // Sync initial execution mode UI
+    // Sync initial scope & execution mode UI
+    onScopeChange();
     onExecutionModeChange();
 
     // Fetch live backend & MCP metadata
@@ -70,6 +139,53 @@ function handleHashNavigation() {
     }
 }
 
+function getCompactStageLabel(phaseNum) {
+    const shortNames = {
+        1: "Configure",
+        2: "Discover",
+        3: "Select",
+        4: "Capture",
+        5: "Export",
+    };
+    const label = shortNames[phaseNum] || "Configure";
+    return `Step ${phaseNum}/5 · ${label}`;
+}
+
+function syncTopbarChrome() {
+    const isStudio = activeView === "studio";
+    const divider = document.getElementById("topbar-title-divider");
+    const stepper = document.getElementById("studio-stepper");
+    const compactStep = document.getElementById("studio-step-compact");
+    const topbarReset = document.getElementById("topbar-reset-btn");
+    const sidebarReset = document.getElementById("sidebar-reset-btn");
+
+    if (divider) {
+        divider.classList.add("hidden");
+        divider.classList.toggle("xl:inline-block", isStudio);
+    }
+
+    if (stepper) {
+        stepper.classList.remove("sm:flex");
+        stepper.classList.add("hidden");
+        stepper.classList.toggle("xl:flex", isStudio);
+    }
+
+    if (compactStep) {
+        compactStep.textContent = getCompactStageLabel(activeSession.phase);
+        compactStep.classList.toggle("hidden", !isStudio);
+        compactStep.classList.toggle("inline-flex", isStudio);
+        compactStep.classList.toggle("xl:hidden", isStudio);
+    }
+
+    if (topbarReset) {
+        topbarReset.classList.toggle("hidden", !isStudio || activeSession.phase === 1);
+    }
+
+    if (sidebarReset) {
+        sidebarReset.classList.toggle("hidden", activeSession.phase === 1);
+    }
+}
+
 function switchAppView(viewName, updateHash = true) {
     activeView = viewName === "mcp" ? "mcp" : "studio";
 
@@ -78,40 +194,104 @@ function switchAppView(viewName, updateHash = true) {
     const navStudio = document.getElementById("nav-btn-studio");
     const navMcp = document.getElementById("nav-btn-mcp");
     const topTitle = document.getElementById("topbar-view-title");
-    const stepper = document.getElementById("studio-stepper");
 
     if (activeView === "studio") {
         studioEl.classList.remove("hidden");
         mcpEl.classList.add("hidden");
         topTitle.textContent = "Capture Studio";
-        if (stepper) stepper.classList.add("sm:flex");
 
         navStudio.className = "flex-1 md:flex-none flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors bg-white text-app-ink shadow-sm border border-app-border";
         navStudio.querySelector("i").className = "fa-solid fa-layer-group w-4 text-center text-app-accent";
+        navStudio.setAttribute("aria-current", "page");
 
         navMcp.className = "flex-1 md:flex-none flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors text-app-muted hover:text-app-ink hover:bg-white/60 border border-transparent";
         navMcp.querySelector("i").className = "fa-solid fa-plug w-4 text-center";
+        navMcp.removeAttribute("aria-current");
     } else {
         studioEl.classList.add("hidden");
         mcpEl.classList.remove("hidden");
         topTitle.textContent = "MCP Console";
-        if (stepper) stepper.classList.remove("sm:flex");
 
         navMcp.className = "flex-1 md:flex-none flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors bg-white text-app-ink shadow-sm border border-app-border";
         navMcp.querySelector("i").className = "fa-solid fa-plug w-4 text-center text-app-accent";
+        navMcp.setAttribute("aria-current", "page");
 
         navStudio.className = "flex-1 md:flex-none flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors text-app-muted hover:text-app-ink hover:bg-white/60 border border-transparent";
         navStudio.querySelector("i").className = "fa-solid fa-layer-group w-4 text-center";
+        navStudio.removeAttribute("aria-current");
 
         // Refresh MCP info when opening the console
         fetchMcpInfo(false);
     }
+
+    syncTopbarChrome();
 
     if (updateHash) {
         const targetHash = activeView === "mcp" ? "#mcp" : "#studio";
         if (window.location.hash !== targetHash) {
             history.replaceState(null, "", targetHash);
         }
+    }
+}
+
+// ─── Phase 1 Helpers (Validation, Clear Button, Scope-Aware CTA) ─────────────
+
+function updateUrlClearButton() {
+    const input = document.getElementById("target-url-input");
+    const clearBtn = document.getElementById("btn-clear-url");
+    if (!input || !clearBtn) return;
+    clearBtn.classList.toggle("hidden", input.value.length === 0);
+}
+
+function showUrlValidationError(message) {
+    const input = document.getElementById("target-url-input");
+    const errEl = document.getElementById("url-validation-error");
+    if (errEl) {
+        const textSpan = errEl.querySelector("[data-error-text]") || errEl.querySelector("span");
+        if (textSpan) {
+            textSpan.textContent = message;
+        } else {
+            errEl.innerHTML = `<i class="fa-solid fa-circle-exclamation shrink-0"></i><span>${escapeHtml(message)}</span>`;
+        }
+        errEl.classList.remove("hidden");
+    }
+    if (input) {
+        input.classList.add("input-error");
+        input.setAttribute("aria-invalid", "true");
+        input.setAttribute("aria-describedby", "url-validation-error");
+        input.focus();
+    }
+}
+
+function clearUrlValidationError() {
+    const input = document.getElementById("target-url-input");
+    const errEl = document.getElementById("url-validation-error");
+    if (errEl) {
+        errEl.classList.add("hidden");
+    }
+    if (input) {
+        input.classList.remove("input-error");
+        input.removeAttribute("aria-invalid");
+    }
+}
+
+function getDiscoveryButtonLabel() {
+    return activeSession.scope === "single" ? "Capture Single Page" : "Start Discovery";
+}
+
+function onScopeChange() {
+    const scopeRadio = document.querySelector('input[name="scope-selector"]:checked');
+    const scope = scopeRadio ? scopeRadio.value : "all";
+    activeSession.scope = scope;
+
+    const labelEl = document.getElementById("btn-start-discovery-label");
+    if (labelEl && !isStartingDiscovery) {
+        labelEl.textContent = getDiscoveryButtonLabel();
+    }
+
+    const singleNote = document.getElementById("single-page-mode-note");
+    if (singleNote) {
+        singleNote.classList.toggle("hidden", scope !== "single");
     }
 }
 
@@ -201,8 +381,12 @@ function applySystemCpuInfo(systemInfo) {
     const maxLabel = document.getElementById("worker-slider-max-label");
     const cpuHint = document.getElementById("config-cpu-hint");
     const cpuValue = document.getElementById("engine-cpu-value");
+    const mcpCpuEl = document.getElementById("mcp-cpu-cores");
+    const mcpMaxWorkersEl = document.getElementById("mcp-max-workers");
 
     if (cpuValue && hasCpu) cpuValue.textContent = `${cpuCount} CPU cores`;
+    if (mcpCpuEl && hasCpu) mcpCpuEl.textContent = `${cpuCount} cores`;
+    if (mcpMaxWorkersEl) mcpMaxWorkersEl.textContent = `${maxAllowed} workers`;
     if (cpuHint) {
         cpuHint.textContent = hasCpu
             ? `Detected ${cpuCount} CPU cores (default ${resolvedDefault}, max ${maxAllowed} workers)`
@@ -226,9 +410,103 @@ function applySystemCpuInfo(systemInfo) {
 function setSubmitButtonState(buttonId, disabled) {
     const btn = document.getElementById(buttonId);
     if (btn) btn.disabled = Boolean(disabled);
+
+    if (buttonId === "btn-start-discovery") {
+        isStartingDiscovery = Boolean(disabled);
+        const labelEl = document.getElementById("btn-start-discovery-label");
+        const iconEl = btn ? btn.querySelector("i") : null;
+        if (labelEl) {
+            labelEl.textContent = disabled ? "Starting…" : getDiscoveryButtonLabel();
+        }
+        if (iconEl) {
+            iconEl.className = disabled
+                ? "fa-solid fa-spinner fa-spin text-xs"
+                : "fa-solid fa-arrow-right text-xs";
+        }
+    }
+
+    if (buttonId === "btn-start-capture") {
+        isStartingCapture = Boolean(disabled);
+    }
+}
+
+// ─── Elapsed Timers & Terminal Log Helper ─────────────────────────────────────
+
+function formatElapsedTime(ms) {
+    const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    const mm = String(minutes).padStart(2, "0");
+    const ss = String(seconds).padStart(2, "0");
+    return hours > 0 ? `${String(hours).padStart(2, "0")}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+function startElapsedTimer(kind) {
+    stopElapsedTimer(kind);
+    const now = Date.now();
+    const elId = kind === "discover" ? "discover-elapsed-time" : "capture-elapsed-time";
+    const el = document.getElementById(elId);
+    if (el) el.textContent = "00:00";
+
+    if (kind === "discover") {
+        discoverStartedAt = now;
+        discoverElapsedTimer = setInterval(() => {
+            const target = document.getElementById("discover-elapsed-time");
+            if (target) target.textContent = formatElapsedTime(Date.now() - discoverStartedAt);
+        }, 1000);
+    } else {
+        captureStartedAt = now;
+        captureElapsedTimer = setInterval(() => {
+            const target = document.getElementById("capture-elapsed-time");
+            if (target) target.textContent = formatElapsedTime(Date.now() - captureStartedAt);
+        }, 1000);
+    }
+}
+
+function stopElapsedTimer(kind, resetDisplay = false) {
+    if (kind === "discover") {
+        if (discoverElapsedTimer) {
+            clearInterval(discoverElapsedTimer);
+            discoverElapsedTimer = null;
+        }
+        if (resetDisplay) {
+            const el = document.getElementById("discover-elapsed-time");
+            if (el) el.textContent = "00:00";
+        }
+    } else {
+        if (captureElapsedTimer) {
+            clearInterval(captureElapsedTimer);
+            captureElapsedTimer = null;
+        }
+        if (resetDisplay) {
+            const el = document.getElementById("capture-elapsed-time");
+            if (el) el.textContent = "00:00";
+        }
+    }
+}
+
+function appendTerminalLine(feedEl, text, className = "text-emerald-400") {
+    if (!feedEl) return;
+    const line = document.createElement("div");
+    line.className = className;
+    line.textContent = text;
+    feedEl.appendChild(line);
+    feedEl.scrollTop = feedEl.scrollHeight;
+}
+
+function clearTerminalFeed(feedEl) {
+    if (feedEl) feedEl.textContent = "";
 }
 
 // ─── Local Engine Status & MCP Console ────────────────────────────────────────
+
+function setRefreshIconsSpinning(spinning) {
+    ["sidebar-refresh-icon", "mcp-refresh-icon"].forEach((id) => {
+        const icon = document.getElementById(id);
+        if (icon) icon.classList.toggle("fa-spin", Boolean(spinning));
+    });
+}
 
 async function fetchMcpInfo(showFeedback = false) {
     const dot = document.getElementById("engine-status-dot");
@@ -239,6 +517,7 @@ async function fetchMcpInfo(showFeedback = false) {
     const offlineBanner = document.getElementById("mcp-offline-banner");
 
     const currentHost = window.location.host || "127.0.0.1:8000";
+    setRefreshIconsSpinning(true);
 
     try {
         const res = await fetch("/api/mcp/info", { cache: "no-store" });
@@ -283,6 +562,8 @@ async function fetchMcpInfo(showFeedback = false) {
         if (showFeedback) {
             showToast("Could not reach /api/mcp/info on localhost.", "error");
         }
+    } finally {
+        setRefreshIconsSpinning(false);
     }
 }
 
@@ -365,6 +646,14 @@ function buildMcpConfigSnippet(tab, details) {
     );
 }
 
+function formatToolDescriptionHtml(desc) {
+    const escaped = escapeHtml(desc);
+    return escaped
+        .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-zinc-200/70 font-mono text-[10px] text-app-ink">$1</code>')
+        .replace(/\r?\n\r?\n/g, '<br><br>')
+        .replace(/\r?\n/g, '<br>');
+}
+
 function renderMcpConsole(data) {
     const details = getResolvedMcpDetails(data);
 
@@ -407,7 +696,7 @@ function renderMcpConsole(data) {
                         <span class="w-1.5 h-1.5 rounded-full bg-app-accent shrink-0"></span>
                         <code class="text-xs font-mono font-semibold text-app-ink">${escapeHtml(name)}</code>
                     </div>
-                    ${desc ? `<p class="text-[11px] text-app-muted mt-1 leading-relaxed">${escapeHtml(desc)}</p>` : ""}
+                    ${desc ? `<p class="text-[11px] text-app-muted mt-1 leading-relaxed">${formatToolDescriptionHtml(desc)}</p>` : ""}
                 `;
                 toolsListEl.appendChild(item);
             });
@@ -421,7 +710,9 @@ function switchMcpConfigTab(tab) {
     tabs.forEach((t) => {
         const btn = document.getElementById(`mcp-tab-${t}`);
         if (!btn) return;
-        if (t === tab) {
+        const isActive = t === tab;
+        btn.setAttribute("aria-selected", String(isActive));
+        if (isActive) {
             btn.className = "px-3 py-1 rounded-md text-xs font-medium bg-white text-app-ink shadow-sm transition-colors";
         } else {
             btn.className = "px-3 py-1 rounded-md text-xs font-medium text-app-muted hover:text-app-ink transition-colors";
@@ -435,10 +726,30 @@ function switchMcpConfigTab(tab) {
     }
 }
 
-async function copyText(text, label = "Text") {
+function flashCopyButton(triggerBtn) {
+    if (!triggerBtn) return;
+    if (!triggerBtn.dataset.origHtml) {
+        triggerBtn.dataset.origHtml = triggerBtn.innerHTML;
+    }
+    if (triggerBtn._copyResetTimer) {
+        clearTimeout(triggerBtn._copyResetTimer);
+    }
+
+    const isDarkBtn = triggerBtn.className.includes("text-zinc-200") || triggerBtn.className.includes("bg-zinc-800");
+    const checkColor = isDarkBtn ? "text-emerald-400" : "text-emerald-500";
+    triggerBtn.innerHTML = `<i class="fa-solid fa-check ${checkColor} text-[10px]"></i><span>Copied</span>`;
+
+    triggerBtn._copyResetTimer = setTimeout(() => {
+        triggerBtn.innerHTML = triggerBtn.dataset.origHtml;
+        triggerBtn._copyResetTimer = null;
+    }, 1600);
+}
+
+async function copyText(text, label = "Text", triggerBtn = null) {
+    let copied = false;
     try {
         await navigator.clipboard.writeText(text);
-        showToast(`${label} copied to clipboard.`, "success");
+        copied = true;
     } catch (err) {
         // Fallback for restricted clipboard contexts
         const textarea = document.createElement("textarea");
@@ -448,22 +759,28 @@ async function copyText(text, label = "Text") {
         document.body.appendChild(textarea);
         textarea.select();
         try {
-            document.execCommand("copy");
-            showToast(`${label} copied to clipboard.`, "success");
+            copied = document.execCommand("copy");
         } catch (e) {
-            showToast(`Could not copy ${label}.`, "error");
+            copied = false;
         }
         document.body.removeChild(textarea);
     }
+
+    if (copied) {
+        if (triggerBtn) flashCopyButton(triggerBtn);
+        showToast(`${label} copied to clipboard.`, "success");
+    } else {
+        showToast(`Could not copy ${label}.`, "error");
+    }
 }
 
-function copyTextFromEl(elId, label) {
+function copyTextFromEl(elId, label, triggerBtn = null) {
     const el = document.getElementById(elId);
     if (!el) return;
-    copyText(el.textContent.trim(), label);
+    copyText(el.textContent.trim(), label, triggerBtn);
 }
 
-function copyActiveMcpSnippet() {
+function copyActiveMcpSnippet(triggerBtn = null) {
     const el = document.getElementById("mcp-config-snippet");
     if (!el) return;
     const labels = {
@@ -471,7 +788,7 @@ function copyActiveMcpSnippet() {
         cursor: "Cursor config",
         http: "Generic HTTP config",
     };
-    copyText(el.textContent.trim(), labels[activeMcpConfigTab] || "MCP config");
+    copyText(el.textContent.trim(), labels[activeMcpConfigTab] || "MCP config", triggerBtn);
 }
 
 // ─── Toast & Helpers ──────────────────────────────────────────────────────────
@@ -506,18 +823,35 @@ function escapeHtml(str) {
         .replace(/'/g, "&#39;");
 }
 
+function clearToasts(typeFilter = null) {
+    const container = document.getElementById("toast-container");
+    if (!container) return;
+    Array.from(container.children).forEach((toast) => {
+        if (!typeFilter || toast.dataset.toastType === typeFilter) {
+            toast.remove();
+        }
+    });
+}
+
 function showToast(message, type = "info") {
     const container = document.getElementById("toast-container");
     if (!container) return;
 
+    // Cap simultaneous visible toasts to MAX_VISIBLE_TOASTS (3)
+    while (container.children.length >= MAX_VISIBLE_TOASTS) {
+        container.firstElementChild.remove();
+    }
+
     const toast = document.createElement("div");
-    let accent = "border-app-accent";
+    toast.dataset.toastType = type;
+
+    let accent = "border-l-app-accent";
     let icon = "fa-circle-info text-app-accent";
     if (type === "success") {
-        accent = "border-emerald-500";
+        accent = "border-l-emerald-500";
         icon = "fa-circle-check text-emerald-600";
     } else if (type === "error") {
-        accent = "border-rose-500";
+        accent = "border-l-rose-500";
         icon = "fa-circle-exclamation text-rose-600";
     }
 
@@ -525,7 +859,7 @@ function showToast(message, type = "info") {
     toast.innerHTML = `
         <i class="fa-solid ${icon} mt-0.5 shrink-0"></i>
         <div class="flex-1 text-app-ink leading-snug">${escapeHtml(message)}</div>
-        <button onclick="this.parentElement.remove()" class="text-zinc-400 hover:text-app-ink transition-colors">
+        <button type="button" aria-label="Dismiss notification" onclick="this.parentElement.remove()" class="text-zinc-400 hover:text-app-ink transition-colors">
             <i class="fa-solid fa-xmark"></i>
         </button>
     `;
@@ -536,6 +870,7 @@ function showToast(message, type = "info") {
     });
 
     setTimeout(() => {
+        if (!toast.parentElement) return;
         toast.classList.add("opacity-0", "translate-y-2");
         setTimeout(() => toast.remove(), 220);
     }, 4000);
@@ -572,10 +907,7 @@ function switchWorkspacePhase(phaseNum) {
     const sidebarStage = document.getElementById("sidebar-stage-label");
     if (sidebarStage) sidebarStage.textContent = stageNames[phaseNum] || "1. Configure";
 
-    const sidebarReset = document.getElementById("sidebar-reset-btn");
-    const topbarReset = document.getElementById("topbar-reset-btn");
-    if (sidebarReset) sidebarReset.classList.toggle("hidden", phaseNum === 1);
-    if (topbarReset) topbarReset.classList.toggle("hidden", phaseNum === 1);
+    syncTopbarChrome();
 }
 
 function cleanTargetInput(input) {
@@ -603,9 +935,12 @@ function getScopeLabel(scope) {
 // ─── Phase 1 → Phase 2: Discovery ─────────────────────────────────────────────
 
 async function startScraperPhase() {
-    const rawInput = document.getElementById("target-url-input").value;
+    if (isStartingDiscovery) return;
+
+    const urlInput = document.getElementById("target-url-input");
+    const rawInput = urlInput ? urlInput.value : "";
     if (!rawInput.trim()) {
-        showToast("Enter a target URL to start.", "error");
+        showUrlValidationError("Enter a target URL to start.");
         return;
     }
 
@@ -613,11 +948,17 @@ async function startScraperPhase() {
     let domain = "";
     try {
         const parsed = new URL(fullUrl);
+        if ((parsed.protocol !== "http:" && parsed.protocol !== "https:") || !parsed.hostname) {
+            throw new Error("Unsupported protocol");
+        }
         domain = parsed.hostname.replace(/^www\./, "");
     } catch (e) {
-        showToast("Invalid URL format. Example: https://example.com", "error");
+        showUrlValidationError("Invalid URL format. Example: https://example.com");
         return;
     }
+
+    clearUrlValidationError();
+    clearToasts("error");
 
     const scopeRadio = document.querySelector('input[name="scope-selector"]:checked');
     const modeRadio = document.querySelector('input[name="execution-mode"]:checked');
@@ -633,6 +974,8 @@ async function startScraperPhase() {
     activeSession.discoveredUrls = [];
     activeSession.selectedUrls = [];
     activeSession.capturedImages = [];
+    activeSession.failedCount = 0;
+    activeSession.failedPages = [];
 
     if (discoverPollTimer) {
         clearInterval(discoverPollTimer);
@@ -642,6 +985,7 @@ async function startScraperPhase() {
         clearInterval(capturePollTimer);
         capturePollTimer = null;
     }
+    stopElapsedTimer("capture", true);
 
     setSubmitButtonState("btn-start-discovery", true);
     updateExecutionLabels();
@@ -651,13 +995,20 @@ async function startScraperPhase() {
     document.getElementById("sidebar-discovered-count").textContent = "0";
     document.getElementById("sidebar-captured-count").textContent = "0";
 
+    const discoverErrorActions = document.getElementById("discover-error-actions");
+    if (discoverErrorActions) discoverErrorActions.classList.add("hidden");
+
     switchWorkspacePhase(2);
+    startElapsedTimer("discover");
 
     const logFeed = document.getElementById("live-scanning-log-feed");
-    logFeed.innerHTML = `
-        <div class="text-zinc-400">// Connecting to local backend POST /api/discover</div>
-        <div class="text-zinc-400">// Mode: ${escapeHtml(formatExecutionSummary())} · Scope: ${escapeHtml(getScopeLabel(activeSession.scope))}</div>
-    `;
+    clearTerminalFeed(logFeed);
+    appendTerminalLine(logFeed, "// Connecting to local backend POST /api/discover", "text-zinc-400");
+    appendTerminalLine(
+        logFeed,
+        `// Mode: ${formatExecutionSummary()} · Scope: ${getScopeLabel(activeSession.scope)}`,
+        "text-zinc-400"
+    );
 
     try {
         const formData = new FormData();
@@ -680,11 +1031,8 @@ async function startScraperPhase() {
         const jobId = data.job_id;
         activeSession.jobId = jobId;
 
-        logFeed.innerHTML += `
-            <div class="text-zinc-400">// Job initialized: ${escapeHtml(jobId)}</div>
-            <div class="text-zinc-200">&gt; Polling /api/discover/${escapeHtml(jobId)}…</div>
-        `;
-        logFeed.scrollTop = logFeed.scrollHeight;
+        appendTerminalLine(logFeed, `// Job initialized: ${jobId}`, "text-zinc-400");
+        appendTerminalLine(logFeed, `> Polling /api/discover/${jobId}…`, "text-zinc-200");
 
         let printedUrlsCount = 0;
         let lastStatusMessage = "";
@@ -704,16 +1052,16 @@ async function startScraperPhase() {
 
                 if (urls.length > printedUrlsCount) {
                     for (let i = printedUrlsCount; i < urls.length; i++) {
-                        logFeed.innerHTML += `
-                            <div class="text-emerald-400">&gt; [${String(i + 1).padStart(2, "0")}] ${escapeHtml(urls[i])}</div>
-                        `;
+                        appendTerminalLine(
+                            logFeed,
+                            `> [${String(i + 1).padStart(2, "0")}] ${urls[i]}`,
+                            "text-emerald-400"
+                        );
                     }
                     printedUrlsCount = urls.length;
-                    logFeed.scrollTop = logFeed.scrollHeight;
                 } else if (job.message && job.message !== lastStatusMessage) {
-                    logFeed.innerHTML += `<div class="text-zinc-400">&gt; ${escapeHtml(job.message)}</div>`;
+                    appendTerminalLine(logFeed, `> ${job.message}`, "text-zinc-400");
                     lastStatusMessage = job.message;
-                    logFeed.scrollTop = logFeed.scrollHeight;
                 }
 
                 activeSession.discoveredUrls = urls;
@@ -723,11 +1071,13 @@ async function startScraperPhase() {
                 if (job.status === "done") {
                     clearInterval(discoverPollTimer);
                     discoverPollTimer = null;
+                    stopElapsedTimer("discover");
                     setSubmitButtonState("btn-start-discovery", false);
-                    logFeed.innerHTML += `
-                        <div class="text-blue-400 font-semibold mt-2">&gt; Discovery complete (${urls.length} page${urls.length === 1 ? "" : "s"}).</div>
-                    `;
-                    logFeed.scrollTop = logFeed.scrollHeight;
+                    appendTerminalLine(
+                        logFeed,
+                        `> Discovery complete (${urls.length} page${urls.length === 1 ? "" : "s"}).`,
+                        "text-blue-400 font-semibold mt-2"
+                    );
 
                     setTimeout(() => {
                         if (activeSession.jobId !== jobId) return;
@@ -737,35 +1087,41 @@ async function startScraperPhase() {
                 } else if (job.status === "error") {
                     clearInterval(discoverPollTimer);
                     discoverPollTimer = null;
+                    stopElapsedTimer("discover");
                     setSubmitButtonState("btn-start-discovery", false);
-                    logFeed.innerHTML += `
-                        <div class="text-rose-400 font-semibold mt-2">&gt; Error: ${escapeHtml(job.message || "Discovery failed")}</div>
-                    `;
-                    logFeed.scrollTop = logFeed.scrollHeight;
+                    if (discoverErrorActions) discoverErrorActions.classList.remove("hidden");
+                    appendTerminalLine(
+                        logFeed,
+                        `> Error: ${job.message || "Discovery failed"}`,
+                        "text-rose-400 font-semibold mt-2"
+                    );
                     showToast(`Discovery failed: ${job.message || "Unknown error"}`, "error");
                 }
             } catch (err) {
                 consecutiveErrors += 1;
                 if (consecutiveErrors < MAX_CONSECUTIVE_POLL_ERRORS) {
-                    logFeed.innerHTML += `<div class="text-amber-400">&gt; Transient poll error (${consecutiveErrors}/${MAX_CONSECUTIVE_POLL_ERRORS}): ${escapeHtml(err.message)}. Retrying…</div>`;
-                    logFeed.scrollTop = logFeed.scrollHeight;
+                    appendTerminalLine(
+                        logFeed,
+                        `> Transient poll error (${consecutiveErrors}/${MAX_CONSECUTIVE_POLL_ERRORS}): ${err.message}. Retrying…`,
+                        "text-amber-400"
+                    );
                     return;
                 }
                 clearInterval(discoverPollTimer);
                 discoverPollTimer = null;
+                stopElapsedTimer("discover");
                 setSubmitButtonState("btn-start-discovery", false);
-                logFeed.innerHTML += `<div class="text-rose-400 mt-2">&gt; Connection lost: ${escapeHtml(err.message)}</div>`;
-                logFeed.scrollTop = logFeed.scrollHeight;
+                if (discoverErrorActions) discoverErrorActions.classList.remove("hidden");
+                appendTerminalLine(logFeed, `> Connection lost: ${err.message}`, "text-rose-400 mt-2");
                 showToast("Lost connection to local backend.", "error");
             }
         }, 1000);
     } catch (err) {
+        stopElapsedTimer("discover");
         setSubmitButtonState("btn-start-discovery", false);
-        logFeed.innerHTML += `
-            <div class="text-rose-400 font-semibold mt-2">&gt; Request failed: ${escapeHtml(err.message)}</div>
-            <div class="text-zinc-400">Verify the local FastAPI server is running.</div>
-        `;
-        logFeed.scrollTop = logFeed.scrollHeight;
+        if (discoverErrorActions) discoverErrorActions.classList.remove("hidden");
+        appendTerminalLine(logFeed, `> Request failed: ${err.message}`, "text-rose-400 font-semibold mt-2");
+        appendTerminalLine(logFeed, "Verify the local FastAPI server is running.", "text-zinc-400");
         showToast(`Failed to start discovery: ${err.message}`, "error");
     }
 }
@@ -776,6 +1132,11 @@ function buildChecklistUI() {
     const container = document.getElementById("checklist-wrapper");
     container.innerHTML = "";
 
+    const filterInput = document.getElementById("checklist-filter-input");
+    if (filterInput) filterInput.value = "";
+    const clearFilterBtn = document.getElementById("btn-checklist-clear-filter");
+    if (clearFilterBtn) clearFilterBtn.classList.add("hidden");
+
     if (activeSession.discoveredUrls.length === 0) {
         container.innerHTML = `
             <div class="p-6 text-center text-xs text-app-muted bg-app-bg rounded-lg border border-app-border">
@@ -783,6 +1144,7 @@ function buildChecklistUI() {
             </div>
         `;
         updateChecklistMetrics();
+        applyChecklistFilter();
         return;
     }
 
@@ -797,6 +1159,8 @@ function buildChecklistUI() {
 
         const row = document.createElement("div");
         row.className = "checklist-item-row px-3.5 py-2.5 bg-app-bg hover:bg-zinc-100/80 rounded-lg border border-app-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors cursor-pointer";
+        row.dataset.url = url.toLowerCase();
+        row.dataset.filename = predictedFilename.toLowerCase();
         row.addEventListener("click", () => toggleChecklistRow(row));
 
         row.innerHTML = `
@@ -814,8 +1178,47 @@ function buildChecklistUI() {
         container.appendChild(row);
     });
 
+    const emptyFilterEl = document.createElement("div");
+    emptyFilterEl.id = "checklist-filter-empty-state";
+    emptyFilterEl.className = "hidden p-5 text-center text-xs text-app-muted bg-app-bg rounded-lg border border-app-border";
+    emptyFilterEl.textContent = "No discovered URLs match your filter.";
+    container.appendChild(emptyFilterEl);
+
     updateExecutionLabels();
     updateChecklistMetrics();
+    applyChecklistFilter();
+}
+
+function applyChecklistFilter() {
+    const filterInput = document.getElementById("checklist-filter-input");
+    const clearBtn = document.getElementById("btn-checklist-clear-filter");
+    const countEl = document.getElementById("checklist-filter-count");
+    const emptyState = document.getElementById("checklist-filter-empty-state");
+
+    const query = filterInput ? filterInput.value.trim().toLowerCase() : "";
+    if (clearBtn) {
+        clearBtn.classList.toggle("hidden", query.length === 0);
+    }
+
+    const rows = document.querySelectorAll("#checklist-wrapper .checklist-item-row");
+    let visibleCount = 0;
+
+    rows.forEach((row) => {
+        const urlText = row.dataset.url || "";
+        const baseFilename = row.dataset.filename || "";
+        const currentLabel = (row.querySelector(".predicted-filename-label")?.textContent || "").toLowerCase();
+        const matches = !query || urlText.includes(query) || baseFilename.includes(query) || currentLabel.includes(query);
+        row.classList.toggle("hidden", !matches);
+        if (matches) visibleCount += 1;
+    });
+
+    if (countEl) {
+        countEl.textContent = `Showing ${visibleCount} of ${rows.length}`;
+    }
+
+    if (emptyState) {
+        emptyState.classList.toggle("hidden", !(rows.length > 0 && visibleCount === 0));
+    }
 }
 
 function toggleChecklistRow(rowElement) {
@@ -826,24 +1229,40 @@ function toggleChecklistRow(rowElement) {
 }
 
 function toggleChecklistAll(checked) {
-    document.querySelectorAll(".row-checkbox").forEach((cb) => {
-        cb.checked = checked;
+    const rows = document.querySelectorAll("#checklist-wrapper .checklist-item-row");
+    rows.forEach((row) => {
+        if (row.classList.contains("hidden")) return;
+        const cb = row.querySelector(".row-checkbox");
+        if (cb) cb.checked = checked;
     });
     updateChecklistMetrics();
 }
 
 function updateChecklistMetrics() {
+    const allCheckboxes = document.querySelectorAll(".row-checkbox");
     const checkedBoxes = document.querySelectorAll(".row-checkbox:checked");
+    const totalCount = allCheckboxes.length;
+    const checkedCount = checkedBoxes.length;
+
     const countEl = document.getElementById("selected-badge-count");
     if (countEl) {
-        countEl.textContent = `${checkedBoxes.length} page${checkedBoxes.length === 1 ? "" : "s"} selected`;
+        countEl.textContent = `${checkedCount} of ${totalCount} selected`;
     }
 
-    const allCheckboxes = document.querySelectorAll(".row-checkbox");
+    const captureBtn = document.getElementById("btn-start-capture");
+    const captureLabel = document.getElementById("btn-start-capture-label");
+    if (captureLabel) {
+        captureLabel.textContent = `Capture ${checkedCount} Page${checkedCount === 1 ? "" : "s"}`;
+    }
+    if (captureBtn && !isStartingCapture) {
+        captureBtn.disabled = checkedCount === 0;
+    }
+
     let activeIndex = 1;
 
     allCheckboxes.forEach((cb) => {
         const row = cb.closest(".checklist-item-row");
+        if (!row) return;
         const label = row.querySelector(".predicted-filename-label");
         let pathSegment = "/";
         try {
@@ -853,23 +1272,36 @@ function updateChecklistMetrics() {
         if (cb.checked) {
             const prefix = String(activeIndex).padStart(2, "0");
             const slug = slugifyPath(pathSegment, prefix);
-            label.textContent = slug;
-            label.className = "predicted-filename-label text-[11px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded shrink-0 self-start sm:self-auto";
+            if (label) {
+                label.textContent = slug;
+                label.className = "predicted-filename-label text-[11px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded shrink-0 self-start sm:self-auto";
+            }
             cb.setAttribute("data-filename", slug);
-            row.classList.remove("opacity-50");
+            row.classList.remove("opacity-60", "bg-zinc-50");
+            row.classList.add("bg-app-bg");
             activeIndex++;
         } else {
-            label.textContent = "Excluded";
-            label.className = "predicted-filename-label text-[11px] font-mono text-app-muted bg-zinc-100 border border-app-border px-2 py-0.5 rounded shrink-0 self-start sm:self-auto";
+            if (label) {
+                label.textContent = "Excluded";
+                label.className = "predicted-filename-label text-[11px] font-mono text-app-muted bg-zinc-100 border border-app-border px-2 py-0.5 rounded shrink-0 self-start sm:self-auto";
+            }
             cb.removeAttribute("data-filename");
-            row.classList.add("opacity-50");
+            row.classList.remove("bg-app-bg");
+            row.classList.add("opacity-60", "bg-zinc-50");
         }
     });
 }
 
 // ─── Phase 4: Capture Progress ────────────────────────────────────────────────
 
+function formatCaptureProgressText(current, total, pct, failedCount) {
+    const base = `${current} of ${total} pages (${pct}%)`;
+    return failedCount > 0 ? `${base} · ${failedCount} failed` : base;
+}
+
 async function executeCapturePipeline() {
+    if (isStartingCapture) return;
+
     const checkedBoxes = document.querySelectorAll(".row-checkbox:checked");
     if (checkedBoxes.length === 0) {
         showToast("Select at least one page to capture.", "error");
@@ -890,19 +1322,33 @@ async function executeCapturePipeline() {
         });
     });
     activeSession.capturedImages = [];
+    activeSession.failedCount = 0;
+    activeSession.failedPages = [];
 
     updateExecutionLabels();
     document.getElementById("capture-current-rendering-url").textContent = "Starting capture job…";
-    document.getElementById("capture-progress-text").textContent = `0 of ${activeSession.selectedUrls.length} pages`;
-    document.getElementById("capture-progress-bar-indicator").style.width = "0%";
+    document.getElementById("capture-progress-text").textContent = `0 of ${activeSession.selectedUrls.length} pages (0%)`;
+
+    const progressBar = document.getElementById("capture-progress-bar-indicator");
+    if (progressBar) {
+        progressBar.style.width = "0%";
+        progressBar.classList.add("progress-bar-indeterminate");
+    }
+
+    const captureErrorActions = document.getElementById("capture-error-actions");
+    if (captureErrorActions) captureErrorActions.classList.add("hidden");
 
     switchWorkspacePhase(4);
+    startElapsedTimer("capture");
 
     const logFeed = document.getElementById("capture-live-log-feed");
-    logFeed.innerHTML = `
-        <div class="text-zinc-400">// Submitting ${activeSession.selectedUrls.length} URL(s) to POST /api/capture</div>
-        <div class="text-zinc-400">// Mode: ${escapeHtml(formatExecutionSummary())}</div>
-    `;
+    clearTerminalFeed(logFeed);
+    appendTerminalLine(
+        logFeed,
+        `// Submitting ${activeSession.selectedUrls.length} URL(s) to POST /api/capture`,
+        "text-zinc-400"
+    );
+    appendTerminalLine(logFeed, `// Mode: ${formatExecutionSummary()}`, "text-zinc-400");
 
     try {
         const urlsArray = activeSession.selectedUrls.map((u) => u.url);
@@ -925,10 +1371,10 @@ async function executeCapturePipeline() {
         const jobId = data.job_id;
         activeSession.jobId = jobId;
 
-        logFeed.innerHTML += `<div class="text-zinc-200">&gt; Capture job started: ${escapeHtml(jobId)}</div>`;
-        logFeed.scrollTop = logFeed.scrollHeight;
+        appendTerminalLine(logFeed, `> Capture job started: ${jobId}`, "text-zinc-200");
 
         let lastLogKey = "";
+        let loggedFailedCount = 0;
         let consecutiveErrors = 0;
 
         capturePollTimer = setInterval(async () => {
@@ -941,28 +1387,61 @@ async function executeCapturePipeline() {
                 const job = await statusRes.json();
                 if (activeSession.jobId !== jobId) return;
                 consecutiveErrors = 0;
+
                 const current = job.current || 0;
                 const total = job.total || activeSession.selectedUrls.length;
                 const pct = total > 0 ? Math.min(100, Math.round((current / total) * 100)) : 0;
+                const failedPages = Array.isArray(job.failed_pages) ? job.failed_pages : [];
+                const failedCount = Number.isFinite(Number(job.failed_count))
+                    ? Number(job.failed_count)
+                    : failedPages.length;
+
+                activeSession.failedCount = failedCount;
+                activeSession.failedPages = failedPages;
 
                 document.getElementById("capture-current-rendering-url").textContent = job.current_url || job.message || "Working…";
-                document.getElementById("capture-progress-text").textContent = `${current} of ${total} pages (${pct}%)`;
-                document.getElementById("capture-progress-bar-indicator").style.width = `${pct}%`;
+                document.getElementById("capture-progress-text").textContent = formatCaptureProgressText(current, total, pct, failedCount);
                 document.getElementById("sidebar-captured-count").textContent = String(current);
 
-                const logKey = `${current}|${job.message}|${job.current_url}`;
+                if (progressBar) {
+                    if (pct > 0) {
+                        progressBar.classList.remove("progress-bar-indeterminate");
+                        progressBar.style.width = `${pct}%`;
+                    } else if (job.status !== "done" && job.status !== "error") {
+                        progressBar.style.width = "0%";
+                        progressBar.classList.add("progress-bar-indeterminate");
+                    }
+                }
+
+                const logKey = `${current}|${failedCount}|${job.message}|${job.current_url}`;
                 if (logKey !== lastLogKey) {
                     lastLogKey = logKey;
-                    logFeed.innerHTML += `
-                        <div class="text-emerald-400">&gt; ${escapeHtml(job.message || "Processing…")}${job.current_url ? ` — ${escapeHtml(job.current_url)}` : ""}</div>
-                    `;
-                    logFeed.scrollTop = logFeed.scrollHeight;
+                    const msgLine = `> ${job.message || "Processing…"}${job.current_url ? ` — ${job.current_url}` : ""}`;
+                    appendTerminalLine(logFeed, msgLine, "text-emerald-400");
+                }
+
+                if (failedPages.length > loggedFailedCount) {
+                    for (let i = loggedFailedCount; i < failedPages.length; i++) {
+                        const entry = failedPages[i];
+                        const failText = typeof entry === "string"
+                            ? entry
+                            : `${entry?.url || "Unknown URL"}${entry?.error ? `: ${entry.error}` : ""}`;
+                        appendTerminalLine(logFeed, `> [failed] ${failText}`, "text-rose-400");
+                    }
+                    loggedFailedCount = failedPages.length;
                 }
 
                 if (job.status === "done") {
                     clearInterval(capturePollTimer);
                     capturePollTimer = null;
+                    stopElapsedTimer("capture");
                     setSubmitButtonState("btn-start-capture", false);
+                    updateChecklistMetrics();
+
+                    if (progressBar) {
+                        progressBar.classList.remove("progress-bar-indeterminate");
+                        progressBar.style.width = "100%";
+                    }
 
                     const imgListRes = await fetch(`/api/images/${jobId}`, { cache: "no-store" });
                     if (activeSession.jobId !== jobId) return;
@@ -984,7 +1463,14 @@ async function executeCapturePipeline() {
                     });
 
                     document.getElementById("sidebar-captured-count").textContent = String(activeSession.capturedImages.length);
-                    showToast(`Captured ${activeSession.capturedImages.length} screenshot(s).`, "success");
+                    if (failedCount > 0) {
+                        showToast(
+                            `Captured ${activeSession.capturedImages.length} screenshot(s) (${failedCount} failed).`,
+                            activeSession.capturedImages.length > 0 ? "info" : "error"
+                        );
+                    } else {
+                        showToast(`Captured ${activeSession.capturedImages.length} screenshot(s).`, "success");
+                    }
 
                     setTimeout(() => {
                         if (activeSession.jobId !== jobId) return;
@@ -994,35 +1480,55 @@ async function executeCapturePipeline() {
                 } else if (job.status === "error") {
                     clearInterval(capturePollTimer);
                     capturePollTimer = null;
+                    stopElapsedTimer("capture");
                     setSubmitButtonState("btn-start-capture", false);
-                    logFeed.innerHTML += `<div class="text-rose-400 font-semibold mt-2">&gt; Capture failed: ${escapeHtml(job.message || "Unknown error")}</div>`;
-                    logFeed.scrollTop = logFeed.scrollHeight;
+                    updateChecklistMetrics();
+                    if (progressBar) progressBar.classList.remove("progress-bar-indeterminate");
+                    if (captureErrorActions) captureErrorActions.classList.remove("hidden");
+                    appendTerminalLine(
+                        logFeed,
+                        `> Capture failed: ${job.message || "Unknown error"}`,
+                        "text-rose-400 font-semibold mt-2"
+                    );
                     showToast(`Capture failed: ${job.message || "Unknown error"}`, "error");
                 }
             } catch (err) {
                 consecutiveErrors += 1;
                 if (consecutiveErrors < MAX_CONSECUTIVE_POLL_ERRORS) {
-                    logFeed.innerHTML += `<div class="text-amber-400">&gt; Transient poll error (${consecutiveErrors}/${MAX_CONSECUTIVE_POLL_ERRORS}): ${escapeHtml(err.message)}. Retrying…</div>`;
-                    logFeed.scrollTop = logFeed.scrollHeight;
+                    appendTerminalLine(
+                        logFeed,
+                        `> Transient poll error (${consecutiveErrors}/${MAX_CONSECUTIVE_POLL_ERRORS}): ${err.message}. Retrying…`,
+                        "text-amber-400"
+                    );
                     return;
                 }
                 clearInterval(capturePollTimer);
                 capturePollTimer = null;
+                stopElapsedTimer("capture");
                 setSubmitButtonState("btn-start-capture", false);
-                logFeed.innerHTML += `<div class="text-rose-400 mt-2">&gt; Status polling error: ${escapeHtml(err.message)}</div>`;
-                logFeed.scrollTop = logFeed.scrollHeight;
+                updateChecklistMetrics();
+                if (progressBar) progressBar.classList.remove("progress-bar-indeterminate");
+                if (captureErrorActions) captureErrorActions.classList.remove("hidden");
+                appendTerminalLine(logFeed, `> Status polling error: ${err.message}`, "text-rose-400 mt-2");
                 showToast("Lost connection while polling capture status.", "error");
             }
         }, 1000);
     } catch (err) {
+        stopElapsedTimer("capture");
         setSubmitButtonState("btn-start-capture", false);
-        logFeed.innerHTML += `<div class="text-rose-400 font-semibold mt-2">&gt; Request failed: ${escapeHtml(err.message)}</div>`;
-        logFeed.scrollTop = logFeed.scrollHeight;
+        updateChecklistMetrics();
+        if (progressBar) progressBar.classList.remove("progress-bar-indeterminate");
+        if (captureErrorActions) captureErrorActions.classList.remove("hidden");
+        appendTerminalLine(logFeed, `> Request failed: ${err.message}`, "text-rose-400 font-semibold mt-2");
         showToast(`Failed to start capture job: ${err.message}`, "error");
     }
 }
 
 // ─── Phase 5: Results Gallery & Export ────────────────────────────────────────
+
+function formatFilenameWithExt(filename, format) {
+    return filename.replace(/\.(png|jpe?g|webp)$/i, `.${format}`);
+}
 
 function renderResultsGallery() {
     const grid = document.getElementById("results-gallery-grid");
@@ -1030,36 +1536,75 @@ function renderResultsGallery() {
     grid.innerHTML = "";
 
     const format = document.getElementById("export-format-selector").value;
+    const failedNote = activeSession.failedCount > 0 ? ` · ${activeSession.failedCount} failed` : "";
+
+    if (activeSession.capturedImages.length === 0) {
+        if (subtitle) {
+            subtitle.textContent = `No screenshots were saved${failedNote}.`;
+        }
+        const empty = document.createElement("div");
+        empty.className = "col-span-full p-8 text-center rounded-xl border border-app-border bg-app-bg";
+        empty.innerHTML = `
+            <div class="w-10 h-10 rounded-full bg-zinc-100 border border-app-border flex items-center justify-center mx-auto mb-3 text-app-muted">
+                <i class="fa-regular fa-image"></i>
+            </div>
+            <div class="text-sm font-semibold text-app-ink">No screenshots available</div>
+            <p class="text-xs text-app-muted mt-1">
+                ${activeSession.failedCount > 0
+                    ? `${activeSession.failedCount} page(s) failed to render. Return to page selection or start a new capture.`
+                    : "This capture job returned no images. Try selecting different pages or starting a new session."}
+            </p>
+            <div class="mt-4 flex items-center justify-center gap-2">
+                <button type="button" onclick="switchWorkspacePhase(3)"
+                    class="px-3 py-1.5 rounded-lg border border-app-border bg-white hover:bg-zinc-50 text-xs font-medium text-app-ink transition-colors">
+                    Back to Selection
+                </button>
+                <button type="button" onclick="resetWorkspaceSession()"
+                    class="px-3 py-1.5 rounded-lg bg-app-accent hover:bg-app-accentDark text-white text-xs font-medium transition-colors">
+                    New Capture
+                </button>
+            </div>
+        `;
+        grid.appendChild(empty);
+        return;
+    }
+
     if (subtitle) {
-        subtitle.textContent = `${activeSession.capturedImages.length} file${activeSession.capturedImages.length === 1 ? "" : "s"} ready · Click any thumbnail to inspect at full resolution.`;
+        subtitle.textContent = `${activeSession.capturedImages.length} file${activeSession.capturedImages.length === 1 ? "" : "s"} ready${failedNote} · Click any thumbnail to inspect at full resolution.`;
     }
 
     activeSession.capturedImages.forEach((img, idx) => {
         const imageSrc = `${img.dataUrl}?format=${format}`;
+        const displayFilename = formatFilenameWithExt(img.filename, format);
         const card = document.createElement("div");
         card.className = "bg-app-bg rounded-xl border border-app-border p-3 hover:border-zinc-300 transition-all flex flex-col justify-between group";
 
         card.innerHTML = `
-            <div class="relative overflow-hidden rounded-lg border border-app-border bg-white aspect-video mb-3 cursor-zoom-in" data-zoom-idx="${idx}">
-                <img src="${escapeHtml(imageSrc)}" alt="${escapeHtml(img.filename)}" loading="lazy"
+            <button type="button" class="relative overflow-hidden rounded-lg border border-app-border bg-white aspect-video mb-3 cursor-zoom-in block w-full text-left focus:outline-none focus:ring-2 focus:ring-app-accent/40" data-zoom-idx="${idx}" aria-label="Inspect ${escapeHtml(displayFilename)}">
+                <img src="${escapeHtml(imageSrc)}" alt="${escapeHtml(displayFilename)}" loading="lazy"
                     class="object-cover object-top w-full h-full group-hover:scale-[1.02] transition-transform duration-200">
                 <div class="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                     <span class="bg-white text-app-ink px-2.5 py-1 rounded-md text-[11px] font-medium shadow-sm">
                         <i class="fa-solid fa-magnifying-glass-plus mr-1 text-app-accent"></i>Inspect
                     </span>
                 </div>
-            </div>
+            </button>
 
             <div class="min-w-0">
                 <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-mono font-semibold text-app-ink truncate" title="${escapeHtml(img.filename)}">${escapeHtml(img.filename)}</span>
+                    <span class="gallery-card-filename text-xs font-mono font-semibold text-app-ink truncate" title="${escapeHtml(displayFilename)}">${escapeHtml(displayFilename)}</span>
                     <span class="image-format-badge text-[10px] font-mono font-semibold uppercase px-1.5 py-0.5 rounded bg-blue-50 text-app-accent shrink-0">${escapeHtml(format)}</span>
                 </div>
                 <p class="text-[11px] font-mono text-app-muted truncate mt-0.5" title="${escapeHtml(img.path)}">${escapeHtml(img.path)}</p>
             </div>
 
-            <div class="mt-3 pt-2.5 border-t border-app-border flex items-center justify-end">
-                <button data-download-idx="${idx}"
+            <div class="mt-3 pt-2.5 border-t border-app-border flex items-center justify-between gap-2">
+                <button type="button" data-copy-url-idx="${idx}" data-copy-btn
+                    class="inline-flex items-center gap-1.5 text-app-muted hover:text-app-ink font-mono text-[11px] transition-colors">
+                    <i class="fa-regular fa-copy text-[10px]"></i>
+                    <span>Copy URL</span>
+                </button>
+                <button type="button" data-download-idx="${idx}"
                     class="inline-flex items-center gap-1.5 text-app-accent hover:text-app-accentDark font-mono font-medium text-xs transition-colors">
                     <i class="fa-solid fa-download text-[10px]"></i>
                     <span>Download</span>
@@ -1067,9 +1612,16 @@ function renderResultsGallery() {
             </div>
         `;
 
-        card.querySelector(`[data-zoom-idx="${idx}"]`).addEventListener("click", () => {
-            launchZoomModal(idx);
+        const zoomTrigger = card.querySelector(`[data-zoom-idx="${idx}"]`);
+        zoomTrigger.addEventListener("click", () => {
+            launchZoomModal(idx, zoomTrigger);
         });
+
+        const copyUrlBtn = card.querySelector(`[data-copy-url-idx="${idx}"]`);
+        copyUrlBtn.addEventListener("click", () => {
+            copyText(img.path, "Page URL", copyUrlBtn);
+        });
+
         card.querySelector(`[data-download-idx="${idx}"]`).addEventListener("click", () => {
             const fmt = document.getElementById("export-format-selector").value;
             downloadSingleAsset(img.filename, `${img.dataUrl}?format=${fmt}`);
@@ -1077,10 +1629,6 @@ function renderResultsGallery() {
 
         grid.appendChild(card);
     });
-}
-
-function formatFilenameWithExt(filename, format) {
-    return filename.replace(/\.(png|jpe?g|webp)$/i, `.${format}`);
 }
 
 function updateFormatTagDisplay() {
@@ -1093,8 +1641,21 @@ function updateFormatTagDisplay() {
     activeSession.capturedImages.forEach((img, idx) => {
         const card = cards[idx];
         if (!card) return;
+        const displayFilename = formatFilenameWithExt(img.filename, format);
         const imgEl = card.querySelector("img");
-        if (imgEl) imgEl.src = `${img.dataUrl}?format=${format}`;
+        if (imgEl) {
+            imgEl.src = `${img.dataUrl}?format=${format}`;
+            imgEl.alt = displayFilename;
+        }
+        const filenameEl = card.querySelector(".gallery-card-filename");
+        if (filenameEl) {
+            filenameEl.textContent = displayFilename;
+            filenameEl.title = displayFilename;
+        }
+        const zoomTrigger = card.querySelector(`[data-zoom-idx="${idx}"]`);
+        if (zoomTrigger) {
+            zoomTrigger.setAttribute("aria-label", `Inspect ${displayFilename}`);
+        }
     });
 
     const modal = document.getElementById("modal-zoom-container");
@@ -1155,6 +1716,8 @@ function resetWorkspaceSession() {
         clearInterval(capturePollTimer);
         capturePollTimer = null;
     }
+    stopElapsedTimer("discover", true);
+    stopElapsedTimer("capture", true);
 
     setSubmitButtonState("btn-start-discovery", false);
     setSubmitButtonState("btn-start-capture", false);
@@ -1165,12 +1728,28 @@ function resetWorkspaceSession() {
     activeSession.discoveredUrls = [];
     activeSession.selectedUrls = [];
     activeSession.capturedImages = [];
+    activeSession.failedCount = 0;
+    activeSession.failedPages = [];
 
-    document.getElementById("target-url-input").value = "";
+    const urlInput = document.getElementById("target-url-input");
+    if (urlInput) urlInput.value = "";
+    updateUrlClearButton();
+    clearUrlValidationError();
+
+    const discoverErrorActions = document.getElementById("discover-error-actions");
+    if (discoverErrorActions) discoverErrorActions.classList.add("hidden");
+    const captureErrorActions = document.getElementById("capture-error-actions");
+    if (captureErrorActions) captureErrorActions.classList.add("hidden");
+
+    const progressBar = document.getElementById("capture-progress-bar-indicator");
+    if (progressBar) {
+        progressBar.classList.remove("progress-bar-indeterminate");
+        progressBar.style.width = "0%";
+    }
+
     document.getElementById("live-discovered-counter").textContent = "0";
     document.getElementById("sidebar-discovered-count").textContent = "0";
     document.getElementById("sidebar-captured-count").textContent = "0";
-    document.getElementById("capture-progress-bar-indicator").style.width = "0%";
     document.getElementById("capture-progress-text").textContent = "0 of 0 pages";
 
     switchWorkspacePhase(1);
@@ -1180,22 +1759,63 @@ function resetWorkspaceSession() {
 
 // ─── Interactive Zoom Modal ───────────────────────────────────────────────────
 
-function launchZoomModal(index) {
+function launchZoomModal(index, triggerEl = null) {
     if (index < 0 || index >= activeSession.capturedImages.length) return;
+    lastZoomTriggerEl = triggerEl || document.activeElement;
     activeZoomImgIndex = index;
     currentZoomScale = 1.0;
-    translateX = 0;
-    translateY = 0;
     isPanMode = false;
+    isSpacePanHeld = false;
+    isDragging = false;
     currentZoomMode = "fit";
 
+    setZoomShortcutsOpen(false);
     updateZoomModalUI();
-    document.getElementById("modal-zoom-container").classList.remove("hidden");
+
+    const modal = document.getElementById("modal-zoom-container");
+    modal.classList.remove("hidden");
     setupZoomCanvasListeners();
+
+    const canvasWrapper = document.getElementById("zoom-canvas-wrapper");
+    if (canvasWrapper) {
+        canvasWrapper.scrollLeft = 0;
+        canvasWrapper.scrollTop = 0;
+    }
+
+    requestAnimationFrame(() => {
+        updateZoomPercentDisplay();
+        const closeBtn = modal.querySelector('button[aria-label="Close inspector"], button[title^="Close"]');
+        if (closeBtn) closeBtn.focus();
+    });
 }
 
 function closeZoomModal() {
-    document.getElementById("modal-zoom-container").classList.add("hidden");
+    const modal = document.getElementById("modal-zoom-container");
+    if (modal) modal.classList.add("hidden");
+    setZoomShortcutsOpen(false);
+    isPanMode = false;
+    isSpacePanHeld = false;
+    isDragging = false;
+
+    if (lastZoomTriggerEl && document.contains(lastZoomTriggerEl)) {
+        lastZoomTriggerEl.focus();
+    }
+    lastZoomTriggerEl = null;
+}
+
+function setZoomShortcutsOpen(isOpen) {
+    const popover = document.getElementById("zoom-shortcuts-popover");
+    const btn = document.getElementById("zoom-shortcuts-btn");
+    if (popover) popover.classList.toggle("hidden", !isOpen);
+    if (btn) btn.setAttribute("aria-expanded", String(Boolean(isOpen)));
+}
+
+function toggleZoomShortcuts(event) {
+    if (event) event.stopPropagation();
+    const popover = document.getElementById("zoom-shortcuts-popover");
+    if (!popover) return;
+    const willOpen = popover.classList.contains("hidden");
+    setZoomShortcutsOpen(willOpen);
 }
 
 function updateZoomModalUI() {
@@ -1211,6 +1831,7 @@ function updateZoomModalUI() {
 
     const modalImg = document.getElementById("zoom-modal-image");
     modalImg.src = dataUrl;
+    modalImg.alt = displayFilename;
     applyZoomStyles();
 
     const downloadBtn = document.getElementById("zoom-modal-download-btn");
@@ -1223,9 +1844,13 @@ function buildZoomModalSidebar() {
     const list = document.getElementById("zoom-modal-sidebar-list");
     list.innerHTML = "";
 
+    const format = document.getElementById("export-format-selector").value;
+
     activeSession.capturedImages.forEach((img, idx) => {
         const isActive = idx === activeZoomImgIndex;
+        const displayFilename = formatFilenameWithExt(img.filename, format);
         const item = document.createElement("button");
+        item.type = "button";
         item.className = `w-full text-left p-2 rounded-lg border transition-colors flex items-start gap-2 ${
             isActive
                 ? "bg-white border-app-accent/50 shadow-sm"
@@ -1238,7 +1863,7 @@ function buildZoomModalSidebar() {
                 isActive ? "bg-app-accent text-white" : "bg-zinc-200/80 text-app-muted"
             }">${String(idx + 1).padStart(2, "0")}</span>
             <div class="min-w-0 flex-1">
-                <div class="text-[11px] font-mono font-medium text-app-ink truncate" title="${escapeHtml(img.filename)}">${escapeHtml(img.filename)}</div>
+                <div class="text-[11px] font-mono font-medium text-app-ink truncate" title="${escapeHtml(displayFilename)}">${escapeHtml(displayFilename)}</div>
                 <div class="text-[10px] font-mono text-app-muted truncate">${escapeHtml(img.path)}</div>
             </div>
         `;
@@ -1249,51 +1874,87 @@ function buildZoomModalSidebar() {
 function switchZoomImage(idx) {
     if (idx >= 0 && idx < activeSession.capturedImages.length) {
         activeZoomImgIndex = idx;
-        translateX = 0;
-        translateY = 0;
+        const canvasWrapper = document.getElementById("zoom-canvas-wrapper");
+        if (canvasWrapper) {
+            canvasWrapper.scrollLeft = 0;
+            canvasWrapper.scrollTop = 0;
+        }
         updateZoomModalUI();
     }
 }
 
+function getEffectiveZoomScale() {
+    const modalImg = document.getElementById("zoom-modal-image");
+    if (!modalImg) return currentZoomScale;
+    if (currentZoomMode === "fit") {
+        if (modalImg.naturalWidth > 0 && modalImg.clientWidth > 0) {
+            return modalImg.clientWidth / modalImg.naturalWidth;
+        }
+        return 1.0;
+    }
+    if (currentZoomMode === "full") {
+        return 1.0;
+    }
+    return currentZoomScale;
+}
+
+function updateZoomPercentDisplay() {
+    const percentDisplay = document.getElementById("zoom-percent-display");
+    if (!percentDisplay) return;
+    const effective = getEffectiveZoomScale();
+    percentDisplay.textContent = `${Math.round(effective * 100)}%`;
+}
+
 function setZoomMode(mode) {
-    currentZoomMode = mode;
+    currentZoomMode = mode === "full" ? "full" : "fit";
     currentZoomScale = 1.0;
-    translateX = 0;
-    translateY = 0;
+    const canvasWrapper = document.getElementById("zoom-canvas-wrapper");
+    if (canvasWrapper) {
+        canvasWrapper.scrollLeft = 0;
+        canvasWrapper.scrollTop = 0;
+    }
     applyZoomStyles();
 }
 
 function zoomIn(factor = 0.15) {
-    currentZoomScale = Math.min(4.0, currentZoomScale + factor);
+    const base = getEffectiveZoomScale();
+    currentZoomScale = Math.min(4.0, base + factor);
     currentZoomMode = "custom";
     applyZoomStyles();
 }
 
 function zoomOut(factor = 0.15) {
-    currentZoomScale = Math.max(0.2, currentZoomScale - factor);
+    const base = getEffectiveZoomScale();
+    currentZoomScale = Math.max(0.2, base - factor);
     currentZoomMode = "custom";
     applyZoomStyles();
 }
 
 function zoomToLevel(level) {
     if (level === "fit") {
-        currentZoomMode = "fit";
-        currentZoomScale = 1.0;
-    } else {
-        currentZoomMode = "custom";
-        currentZoomScale = Number(level);
+        setZoomMode("fit");
+        return;
     }
-    translateX = 0;
-    translateY = 0;
+    if (Number(level) === 1) {
+        setZoomMode("full");
+        return;
+    }
+    currentZoomMode = "custom";
+    currentZoomScale = Math.max(0.2, Math.min(4.0, Number(level) || 1.0));
+    const canvasWrapper = document.getElementById("zoom-canvas-wrapper");
+    if (canvasWrapper) {
+        canvasWrapper.scrollLeft = 0;
+        canvasWrapper.scrollTop = 0;
+    }
     applyZoomStyles();
 }
 
 function resetView() {
-    currentZoomScale = 1.0;
-    translateX = 0;
-    translateY = 0;
-    currentZoomMode = "fit";
-    applyZoomStyles();
+    setZoomMode("fit");
+}
+
+function isPanActive() {
+    return isPanMode || isSpacePanHeld;
 }
 
 function togglePanMode() {
@@ -1305,49 +1966,55 @@ function applyZoomStyles() {
     const modalImg = document.getElementById("zoom-modal-image");
     const fitBtn = document.getElementById("zoom-btn-fit");
     const fullBtn = document.getElementById("zoom-btn-full");
-    const percentDisplay = document.getElementById("zoom-percent-display");
     const panBtn = document.getElementById("zoom-pan-toggle-btn");
 
     if (!modalImg) return;
-    modalImg.style.transformOrigin = "top center";
+    modalImg.style.transform = "";
+    modalImg.style.transformOrigin = "top left";
 
     const activeBtnClass = "px-2.5 py-1 text-[11px] font-mono font-medium rounded bg-white text-app-accent shadow-sm";
     const idleBtnClass = "px-2.5 py-1 text-[11px] font-mono font-medium rounded text-app-muted hover:text-app-ink";
 
     if (currentZoomMode === "fit") {
-        modalImg.style.transform = `translate(${translateX}px, ${translateY}px) scale(1)`;
-        modalImg.className = "rounded border border-app-border shadow-md transition-transform duration-100 ease-out origin-top max-w-full h-auto";
+        modalImg.className = "block mx-auto rounded border border-app-border shadow-md max-w-full h-auto";
         modalImg.style.width = "";
         currentZoomScale = 1.0;
         if (fitBtn) fitBtn.className = activeBtnClass;
         if (fullBtn) fullBtn.className = idleBtnClass;
     } else if (currentZoomMode === "full") {
-        modalImg.style.transform = `translate(${translateX}px, ${translateY}px) scale(1)`;
-        modalImg.className = "rounded border border-app-border shadow-md transition-transform duration-100 ease-out origin-top max-w-none";
+        modalImg.className = "block mx-auto rounded border border-app-border shadow-md max-w-none h-auto";
         modalImg.style.width = "";
         currentZoomScale = 1.0;
         if (fitBtn) fitBtn.className = idleBtnClass;
         if (fullBtn) fullBtn.className = activeBtnClass;
     } else {
-        modalImg.style.transform = `translate(${translateX}px, ${translateY}px) scale(${currentZoomScale})`;
-        modalImg.className = "rounded border border-app-border shadow-md transition-transform duration-100 ease-out origin-top max-w-none";
-        modalImg.style.width = "";
+        modalImg.className = "block mx-auto rounded border border-app-border shadow-md max-w-none h-auto";
+        if (modalImg.naturalWidth > 0) {
+            modalImg.style.width = `${Math.max(120, Math.round(modalImg.naturalWidth * currentZoomScale))}px`;
+        } else {
+            modalImg.style.width = "";
+        }
         if (fitBtn) fitBtn.className = idleBtnClass;
         if (fullBtn) fullBtn.className = idleBtnClass;
     }
 
-    if (percentDisplay) {
-        percentDisplay.textContent = `${Math.round(currentZoomScale * 100)}%`;
-    }
+    updateZoomPercentDisplay();
+    updatePanCursorUI(panBtn, modalImg);
+}
 
+function updatePanCursorUI(panBtn = document.getElementById("zoom-pan-toggle-btn"), modalImg = document.getElementById("zoom-modal-image")) {
+    const active = isPanActive();
     if (panBtn) {
-        if (isPanMode) {
-            panBtn.className = "w-7 h-7 rounded-full bg-app-accent text-white flex items-center justify-center text-xs";
-            modalImg.style.cursor = isDragging ? "grabbing" : "grab";
+        if (active) {
+            panBtn.className = "w-7 h-7 rounded-md border border-app-accent bg-app-accent text-white shadow-sm flex items-center justify-center text-xs transition-colors";
+            panBtn.setAttribute("aria-pressed", "true");
         } else {
-            panBtn.className = "w-7 h-7 rounded-full hover:bg-white/10 flex items-center justify-center text-zinc-300 hover:text-white text-xs";
-            modalImg.style.cursor = "default";
+            panBtn.className = "w-7 h-7 rounded-md border border-app-border bg-app-bg hover:bg-zinc-100 flex items-center justify-center text-app-muted hover:text-app-ink text-xs transition-colors";
+            panBtn.setAttribute("aria-pressed", "false");
         }
+    }
+    if (modalImg) {
+        modalImg.style.cursor = active ? (isDragging ? "grabbing" : "grab") : "default";
     }
 }
 
@@ -1361,7 +2028,7 @@ function setupZoomCanvasListeners() {
     canvasWrapper.addEventListener(
         "wheel",
         (e) => {
-            if (e.ctrlKey || e.metaKey || isPanMode) {
+            if (e.ctrlKey || e.metaKey) {
                 e.preventDefault();
                 if (e.deltaY < 0) zoomIn(0.08);
                 else zoomOut(0.08);
@@ -1371,31 +2038,38 @@ function setupZoomCanvasListeners() {
     );
 
     canvasWrapper.addEventListener("mousedown", (e) => {
-        if (!isPanMode && e.button !== 1 && !e.shiftKey) return;
+        if (!isPanActive() && e.button !== 1 && !e.shiftKey) return;
         isDragging = true;
-        modalImg.classList.remove("transition-transform");
-        startX = e.clientX - translateX;
-        startY = e.clientY - translateY;
-        modalImg.style.cursor = "grabbing";
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        dragScrollLeft = canvasWrapper.scrollLeft;
+        dragScrollTop = canvasWrapper.scrollTop;
+        updatePanCursorUI();
         e.preventDefault();
     });
 
     window.addEventListener("mousemove", (e) => {
         if (!isDragging) return;
-        translateX = e.clientX - startX;
-        translateY = e.clientY - startY;
-        applyZoomStyles();
+        canvasWrapper.scrollLeft = dragScrollLeft - (e.clientX - dragStartX);
+        canvasWrapper.scrollTop = dragScrollTop - (e.clientY - dragStartY);
     });
 
     window.addEventListener("mouseup", () => {
         if (!isDragging) return;
         isDragging = false;
-        modalImg.classList.add("transition-transform");
-        modalImg.style.cursor = isPanMode ? "grab" : "default";
+        updatePanCursorUI();
     });
 
     canvasWrapper.addEventListener("dblclick", () => resetView());
     window.addEventListener("keydown", handleZoomKeyboardShortcuts);
+    window.addEventListener("keyup", handleZoomKeyUp);
+    window.addEventListener("blur", () => {
+        if (isSpacePanHeld || isDragging) {
+            isSpacePanHeld = false;
+            isDragging = false;
+            updatePanCursorUI();
+        }
+    });
 }
 
 function handleZoomKeyboardShortcuts(e) {
@@ -1403,7 +2077,12 @@ function handleZoomKeyboardShortcuts(e) {
     if (!modal || modal.classList.contains("hidden")) return;
 
     if (e.key === "Escape") {
-        closeZoomModal();
+        const popover = document.getElementById("zoom-shortcuts-popover");
+        if (popover && !popover.classList.contains("hidden")) {
+            setZoomShortcutsOpen(false);
+        } else {
+            closeZoomModal();
+        }
         e.preventDefault();
     } else if (e.key === "+" || e.key === "=") {
         zoomIn();
@@ -1412,16 +2091,29 @@ function handleZoomKeyboardShortcuts(e) {
         zoomOut();
         e.preventDefault();
     } else if (e.key === "0") {
-        zoomToLevel(1);
+        setZoomMode(currentZoomMode === "full" ? "fit" : "full");
         e.preventDefault();
     } else if (e.key === " " || e.code === "Space") {
-        togglePanMode();
         e.preventDefault();
+        if (e.repeat) return;
+        if (!isSpacePanHeld) {
+            isSpacePanHeld = true;
+            updatePanCursorUI();
+        }
     } else if (e.key === "ArrowRight") {
         switchZoomImage(activeZoomImgIndex + 1);
         e.preventDefault();
     } else if (e.key === "ArrowLeft") {
         switchZoomImage(activeZoomImgIndex - 1);
         e.preventDefault();
+    }
+}
+
+function handleZoomKeyUp(e) {
+    if (e.key === " " || e.code === "Space") {
+        if (isSpacePanHeld) {
+            isSpacePanHeld = false;
+            updatePanCursorUI();
+        }
     }
 }
