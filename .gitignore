@@ -1,4 +1,4 @@
-# Python environment and cache
+# Python environment and caches
 .venv/
 venv/
 ENV/
@@ -8,6 +8,10 @@ __pycache__/
 dist/
 build/
 .env
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
 # Temporary assets and screenshots
 screenshots/

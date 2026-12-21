@@ -1,29 +1,18 @@
-"""Thread-safe in-memory job store and temp directory cleanup."""
-
 from __future__ import annotations
 
-import logging
 import os
-import shutil
-import tempfile
 import threading
-import time
 from typing import Any
 
+from backend.cleanup import cleanup_stale_job_dirs as prune_stale_job_dirs
 from backend.config import DEFAULT_WORKERS, STALE_JOB_MAX_AGE_HOURS
-
-logger = logging.getLogger("screenshot-pro.state")
 
 
 class JobStore:
-    """Thread-safe registry for discovery and capture jobs."""
-
     def __init__(self) -> None:
         self._lock = threading.RLock()
         self._discover_jobs: dict[str, dict[str, Any]] = {}
         self._capture_jobs: dict[str, dict[str, Any]] = {}
-
-    # ─── Discovery Jobs ───────────────────────────────────────────────────────
 
     def create_discover_job(
         self,
@@ -105,8 +94,6 @@ class JobStore:
                 return
             job["status"] = "error"
             job["message"] = error_message
-
-    # ─── Capture Jobs ─────────────────────────────────────────────────────────
 
     def create_capture_job(
         self,
@@ -244,49 +231,19 @@ class JobStore:
                 for jid, data in self._capture_jobs.items()
             }
 
-    # ─── Cleanup ──────────────────────────────────────────────────────────────
+    def clear(self) -> None:
+        with self._lock:
+            self._discover_jobs.clear()
+            self._capture_jobs.clear()
 
     def cleanup_stale_job_dirs(self, max_age_hours: float = STALE_JOB_MAX_AGE_HOURS) -> int:
-        """Remove old `screenshots_*` temp directories and ZIP archives."""
-        temp_root = tempfile.gettempdir()
-        cutoff = time.time() - max(0.0, max_age_hours) * 3600.0
-        removed = 0
-
         with self._lock:
             active_dirs = {
                 os.path.abspath(str(data["output_dir"]))
                 for data in self._capture_jobs.values()
                 if data.get("status") in ("starting", "running") and data.get("output_dir")
             }
-
-        try:
-            entries = list(os.scandir(temp_root))
-        except OSError as exc:
-            logger.warning("Unable to scan temp dir %s for cleanup: %s", temp_root, exc)
-            return 0
-
-        for entry in entries:
-            if not entry.name.startswith("screenshots_"):
-                continue
-            try:
-                stat_info = entry.stat(follow_symlinks=False)
-                if stat_info.st_mtime >= cutoff:
-                    continue
-                if entry.is_dir(follow_symlinks=False):
-                    if os.path.abspath(entry.path) in active_dirs:
-                        continue
-                    shutil.rmtree(entry.path, ignore_errors=False)
-                    removed += 1
-                elif entry.is_file(follow_symlinks=False) and entry.name.endswith(".zip"):
-                    os.remove(entry.path)
-                    removed += 1
-            except OSError as exc:
-                logger.warning("Failed to remove stale temp entry %s: %s", entry.path, exc)
-                continue
-
-        if removed:
-            logger.info("Cleaned up %d stale temp screenshot artifact(s).", removed)
-        return removed
+        return prune_stale_job_dirs(active_dirs=active_dirs, max_age_hours=max_age_hours)
 
 
 job_store = JobStore()

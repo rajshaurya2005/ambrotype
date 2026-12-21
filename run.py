@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-"""Single-command launcher for Screenshot Pro (Capture Studio UI + REST API + MCP Server)."""
-
 from __future__ import annotations
 
 import argparse
@@ -15,10 +12,14 @@ REPO_ROOT = Path(__file__).resolve().parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from backend.config import APP_NAME, APP_SLUG
+
 
 def _wait_and_open_browser(host: str, port: int, timeout: float = 15.0) -> None:
     connect_host = "127.0.0.1" if host in ("0.0.0.0", "::", "") else host
-    url_host = f"[{connect_host}]" if ":" in connect_host and not connect_host.startswith("[") else connect_host
+    url_host = (
+        f"[{connect_host}]" if ":" in connect_host and not connect_host.startswith("[") else connect_host
+    )
     url = f"http://{url_host}:{port}"
     deadline = time.time() + timeout
     while time.time() < deadline:
@@ -32,8 +33,8 @@ def _wait_and_open_browser(host: str, port: int, timeout: float = 15.0) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="screenshot-pro",
-        description="Launch the local Screenshot Pro Capture Studio web UI and MCP server.",
+        prog=APP_SLUG,
+        description=f"Launch the local {APP_NAME} Capture Studio web UI and MCP server.",
     )
     parser.add_argument(
         "--host",
@@ -70,9 +71,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.mcp_stdio:
         from backend.mcp_server import main as mcp_main
 
-        # Run MCP server strictly over stdio
-        sys.argv = [sys.argv[0], "--transport", "stdio"]
-        mcp_main()
+        mcp_main(["--transport", "stdio"])
         return
 
     import uvicorn

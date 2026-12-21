@@ -1,99 +1,142 @@
-# Screenshot Pro
+<p align="center">
+  <img src="assets/logo.png" alt="Ambrotype Logo" width="120" />
+</p>
 
-Local desktop Capture Studio and MCP Server for headless-Chrome website discovery and full-page screenshot capture.
+<h1 align="center">Ambrotype</h1>
 
-## Features
+<p align="center">
+  <strong>Local glass-plate web capture &amp; MCP server.</strong><br />
+  Headless-Chrome website discovery, full-page screenshot studio, and Model Context Protocol server running 100% locally.
+</p>
 
-- **5-Step Capture Studio UI** (`frontend/`): Configure URL/scope/threading, watch live BFS link discovery, pick pages with filename previews, monitor parallel capture progress, and export in **PNG**, **JPG**, or **WebP** (single files or ZIP archive).
-- **Zoom Inspector Modal**: Fit-to-width and true `1:1` natural-resolution inspection with pan, zoom controls, and keyboard shortcuts (`←`, `→`, `+`, `-`, `0`, `Space`, `Esc`).
-- **Single & Multi-Threaded Execution**: Run 1 browser deterministically or up to 8 parallel headless Chrome workers for faster multi-page crawls and captures.
-- **Built-in MCP Server** (`backend/mcp_server.py`): Official Python MCP SDK server supporting both **Streamable HTTP** (`/mcp`) and **stdio** transports.
-- **Localhost & IP Friendly**: Discovers internal links on public domains as well as `localhost`, `127.0.0.1`, and LAN IP dev servers while skipping non-HTML assets.
+<p align="center">
+  <a href="https://github.com/rajshaurya2005/ss-website/actions/workflows/ci.yml">
+    <img src="https://github.com/rajshaurya2005/ss-website/actions/workflows/ci.yml/badge.svg" alt="CI Status" />
+  </a>
+  <img src="https://img.shields.io/badge/python-%3E%3D3.10-blue" alt="Python 3.10+" />
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License" />
+  </a>
+  <img src="https://img.shields.io/badge/MCP-Streamable%20HTTP%20%2B%20stdio-2563EB" alt="MCP Ready" />
+</p>
 
-## Directory Layout
+---
 
-```text
-ss_website/
-├── pyproject.toml              # Package metadata, dependencies, `screenshot-pro` CLI
-├── run.py                      # Single-command launcher (`--host`, `--port`, `--open`, `--reload`, `--mcp-stdio`)
-├── README.md
-├── .gitignore
-├── backend/
-│   ├── __init__.py
-│   ├── config.py               # Shared constants, validation, format & worker helpers
-│   ├── state.py                # Thread-safe `JobStore` + stale temp directory cleanup
-│   ├── crawler.py              # Headless Chrome/Selenium BFS discovery & capture engine
-│   ├── mcp_server.py           # Official MCP SDK server (Streamable HTTP + stdio)
-│   └── api.py                  # FastAPI REST API, image conversion/ZIP, `/api/mcp/info`, `/mcp`, static UI
-└── frontend/
-    ├── index.html
-    ├── styles.css
-    └── app.js
-```
+## Key Features
 
-## Requirements
+- **5-Step Local Capture Studio** — Configure scope and concurrency, stream live BFS link discovery, filter & select pages, track bounded capture progress, and export PNG, WebP, or JPG files (individually or as a ZIP archive).
+- **Interactive Zoom Inspector** — Inspect full-height captures with Fit / 1:1 modes, smooth zoom controls, hold-Space drag panning, keyboard navigation, and zero left-edge clipping.
+- **Resilient Headless Chrome Engine** — Hard-bounded multi-signal page readiness (DOM quiet, network idle, fonts, lazy-image promotion, sticky flattening), fail-fast HTTP/browser/blank detection, and automatic Chrome worker self-healing across 1–8 parallel workers.
+- **Built-in MCP Server** — Exposes discovery and full-page capture directly to Claude Desktop, Cursor, and any MCP client over **Streamable HTTP** (`/mcp`) and **stdio** with zero stdout pollution.
+- **Public & Localhost Ready** — Captures public domains, `localhost`, loopback (`127.0.0.1`), and LAN dev servers with zero external telemetry.
 
-- Python `>=3.10`
-- Google Chrome installed locally (ChromeDriver is resolved automatically by `webdriver-manager`)
-
-## Install & Run
+## Quick Start
 
 ```bash
-# Install in editable mode (using uv or pip)
-uv venv
-source .venv/bin/activate
+uv venv && source .venv/bin/activate
 uv pip install -e .
-
-# Start Capture Studio + REST API + Streamable HTTP MCP server
 python run.py --open
 ```
 
-Options for `run.py`:
-
-| Flag | Default | Description |
-| --- | --- | --- |
-| `--host` | `127.0.0.1` | Host interface to bind |
-| `--port` | `8000` | Port to listen on |
-| `--open` | `false` | Open browser once server binds |
-| `--reload` | `false` | Enable auto-reload for development |
-| `--mcp-stdio` | `false` | Run MCP server over stdio only |
-
-You can also run the installed script entrypoint directly:
+Or run via the installed CLI entrypoint:
 
 ```bash
-screenshot-pro --open
+ambrotype --open
 ```
 
-## REST API
+### CLI Options
 
-| Method & Path | Purpose |
-| --- | --- |
-| `POST /api/discover` | Start BFS page discovery (`url`, `scope`, `execution_mode`, `max_workers`) |
-| `GET /api/discover/{job_id}` | Poll discovery progress and discovered URLs |
-| `POST /api/capture` | Start full-page screenshot capture (`urls`, `execution_mode`, `max_workers`) |
-| `GET /api/status/{job_id}` | Poll capture progress |
-| `GET /api/images/{job_id}` | List captured image filenames |
-| `GET /api/image/{job_id}/{filename}?format=png\|jpg\|webp` | Fetch or convert a single screenshot (path-traversal protected) |
-| `GET /api/download_all/{job_id}?format=png\|jpg\|webp` | Download all captured screenshots as a ZIP |
-| `GET /api/mcp/info` | Dynamic MCP URLs, stdio paths, client config snippets, tools, and system CPU info |
-| `POST /mcp` | Streamable HTTP MCP endpoint |
+| Flag | Default | Description |
+| :--- | :--- | :--- |
+| `--host` | `127.0.0.1` | Host interface to bind |
+| `--port` | `8000` | Port to listen on |
+| `--open` | `false` | Open the Capture Studio UI in your default browser once ready |
+| `--reload` | `false` | Enable auto-reload for development |
+| `--mcp-stdio` | `false` | Run the MCP server directly over stdio instead of starting HTTP |
 
 ## MCP Integration
 
-Open the **MCP Console** tab inside the web UI to copy live, dynamically resolved configuration snippets for:
+Open the **MCP Console** tab in the web UI (or visit `http://127.0.0.1:8000/#mcp`) to copy live environment-resolved configs.
 
-- **Claude Desktop** (stdio): runs `python /abs/path/to/backend/mcp_server.py` (or `python -m backend.mcp_server`)
-- **Cursor** (Streamable HTTP): connects to `http://127.0.0.1:8000/mcp`
-- **Generic HTTP clients**: Streamable HTTP endpoint at `/mcp`
+### Claude Desktop (stdio)
 
-Available MCP tools:
+```json
+{
+  "mcpServers": {
+    "ambrotype": {
+      "command": "/path/to/.venv/bin/python",
+      "args": ["/path/to/ss-website/backend/mcp_server.py"]
+    }
+  }
+}
+```
 
-- `discover_site_pages` — BFS internal link discovery (`single`, `top50`, `all`)
-- `capture_page_screenshots` — Full-page captures in `png`, `jpg`, or `webp`
-- `list_capture_jobs` — Inspect active in-memory and recent temp capture jobs
-- `get_engine_status` — Inspect local CPU capacity, worker limits, and threading guidance
+### Cursor / Streamable HTTP Clients
 
-## Notes
+```json
+{
+  "mcpServers": {
+    "ambrotype": {
+      "url": "http://127.0.0.1:8000/mcp"
+    }
+  }
+}
+```
 
-- Stale temporary job directories (`screenshots_*`) older than 24 hours are cleaned up automatically on server startup.
-- Set `MAX_WORKERS` in the environment to override the default worker count (clamped to `1..8`).
+### Available MCP Tools
+
+| Tool | Description |
+| :--- | :--- |
+| `discover_site_pages` | Crawl a website breadth-first to discover internal page URLs (`single`, `top50`, `all`). |
+| `capture_page_screenshots` | Capture full-page screenshots for a list of URLs in `png`, `jpg`, or `webp` with 1–8 workers. |
+| `list_capture_jobs` | Inspect active and recent capture jobs along with saved output file paths. |
+| `get_engine_status` | Return local CPU capacity, worker limits, supported formats, and threading guidance. |
+
+## Architecture
+
+Ambrotype is structured into small, single-responsibility modules (`<= 300` lines each) with strict unidirectional imports and a zero-build native ES Module frontend. See [AGENTS.md](AGENTS.md) for the complete module map and engineering guardrails.
+
+```text
+├── run.py                  # CLI entrypoint (HTTP studio + --mcp-stdio)
+├── assets/                 # Ambrotype vector (logo.svg) & raster (logo.png) marks
+├── backend/
+│   ├── config.py           # Brand constants, paths, timeouts, validators
+│   ├── state.py            # Thread-safe JobStore
+│   ├── cleanup.py          # Stale temp artifact pruner
+│   ├── crawler/            # Headless Chrome driver, readiness, BFS discovery & capture
+│   ├── services/           # Safe path resolution, Pillow encoding, ZIP export
+│   ├── routes/             # FastAPI REST routers (/api/discover, /capture, /media, /mcp/info)
+│   ├── mcp_service/        # MCP server, formatting, and 4 registered tools
+│   └── app.py              # FastAPI app factory, /mcp mount, /assets & static UI
+├── frontend/
+│   ├── index.html          # Declarative UI shell (zero inline event handlers)
+│   ├── styles.css          # Custom styling
+│   └── js/                 # Native ES modules (state, api, setup, mcp, studio phases, zoom)
+└── tests/                  # Offline unit, API, MCP HTTP/stdio, and hygiene suites
+```
+
+## Development & Testing
+
+```bash
+uv pip install -e ".[dev]"
+ruff check .
+ruff format --check .
+python -W error::SyntaxWarning -m compileall -q run.py backend tests
+pytest -v
+```
+
+Validate frontend ES modules with Node.js:
+
+```bash
+node --check frontend/js/tailwind-config.js
+for f in frontend/js/*.js; do
+  [ "$f" = "frontend/js/tailwind-config.js" ] && continue
+  node --input-type=module --check < "$f"
+done
+```
+
+## Contributing & License
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a pull request.
+- Report security issues privately via [SECURITY.md](SECURITY.md).
+- Released under the [MIT License](LICENSE).

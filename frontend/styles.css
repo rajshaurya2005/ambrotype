@@ -1,4 +1,3 @@
-/* Desktop App Shell & Typography */
 :root {
     --app-bg: #f8f9fb;
     --sidebar-bg: #f3f4f6;
@@ -24,7 +23,6 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-/* Progress bar subtle animated stripe */
 .progress-bar-animated {
     background-size: 24px 24px;
     background-image: linear-gradient(
@@ -49,7 +47,6 @@ body {
     }
 }
 
-/* Indeterminate active progress bar (shown while page 1 is rendering) */
 .progress-bar-indeterminate {
     width: 35% !important;
     background-image: linear-gradient(
@@ -70,7 +67,6 @@ body {
     }
 }
 
-/* Custom thin scrollbars for native desktop feel */
 ::-webkit-scrollbar {
     width: 7px;
     height: 7px;
@@ -89,7 +85,6 @@ body {
     background: #9ca3af;
 }
 
-/* Dark terminal scrollbar */
 .terminal-scroll::-webkit-scrollbar-thumb {
     background: #3f3f46;
 }
@@ -98,7 +93,6 @@ body {
     background: #52525b;
 }
 
-/* Inline validation error state */
 .input-error {
     border-color: #e11d48 !important;
     background-color: #fff1f2 !important;
@@ -109,7 +103,6 @@ body {
     box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.14);
 }
 
-/* Range slider styling */
 input[type="range"].worker-slider {
     -webkit-appearance: none;
     appearance: none;
@@ -147,12 +140,10 @@ input[type="range"].worker-slider:focus-visible {
     outline-offset: 4px;
 }
 
-/* Tabular numbers for counters & percentages */
 .tabular-nums {
     font-variant-numeric: tabular-nums;
 }
 
-/* Radio card selected highlight & keyboard focus ring */
 .option-card:has(input:checked) {
     border-color: #2563eb;
     background-color: rgba(37, 99, 235, 0.04);
@@ -164,7 +155,6 @@ input[type="range"].worker-slider:focus-visible {
     outline-offset: 2px;
 }
 
-/* Crisp keyboard focus-visible rings */
 button:focus-visible,
 a:focus-visible,
 input[type="checkbox"]:focus-visible {
@@ -179,7 +169,6 @@ select:focus-visible {
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
 }
 
-/* Zoom modal scrollable canvas — prevents flexbox left-edge clipping on 1:1 / zoomed images */
 .zoom-canvas-scroll {
     display: block;
     overflow: auto;
