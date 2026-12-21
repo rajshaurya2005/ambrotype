@@ -12,8 +12,8 @@ Thank you for contributing to **Ambrotype**! This project is organized for both 
 ## Local Development Setup
 
 ```bash
-git clone https://github.com/rajshaurya2005/ss-website.git
-cd ss-website
+git clone https://github.com/rajshaurya2005/ambrotype.git
+cd ambrotype
 uv venv && source .venv/bin/activate
 uv pip install -e ".[dev]"
 ```

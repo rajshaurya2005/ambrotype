@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rajshaurya2005/ss-website/actions/workflows/ci.yml">
-    <img src="https://github.com/rajshaurya2005/ss-website/actions/workflows/ci.yml/badge.svg" alt="CI Status" />
+  <a href="https://github.com/rajshaurya2005/ambrotype/actions/workflows/ci.yml">
+    <img src="https://github.com/rajshaurya2005/ambrotype/actions/workflows/ci.yml/badge.svg" alt="CI Status" />
   </a>
   <img src="https://img.shields.io/badge/python-%3E%3D3.10-blue" alt="Python 3.10+" />
   <a href="LICENSE">
@@ -65,7 +65,7 @@ Open the **MCP Console** tab in the web UI (or visit `http://127.0.0.1:8000/#mcp
   "mcpServers": {
     "ambrotype": {
       "command": "/path/to/.venv/bin/python",
-      "args": ["/path/to/ss-website/backend/mcp_server.py"]
+      "args": ["/path/to/ambrotype/backend/mcp_server.py"]
     }
   }
 }

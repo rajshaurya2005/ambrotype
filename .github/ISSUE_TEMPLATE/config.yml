@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security Vulnerability Report
-    url: https://github.com/rajshaurya2005/ss-website/security/advisories/new
+    url: https://github.com/rajshaurya2005/ambrotype/security/advisories/new
     about: Please report security issues privately instead of opening a public issue.
   - name: Contributing Guide
-    url: https://github.com/rajshaurya2005/ss-website/blob/main/CONTRIBUTING.md
+    url: https://github.com/rajshaurya2005/ambrotype/blob/main/CONTRIBUTING.md
     about: Read architecture guidelines and local testing instructions.

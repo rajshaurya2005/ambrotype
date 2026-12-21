@@ -20,7 +20,7 @@ Ambrotype is designed as a **local-first desktop utility**:
 
 Please **do not** report security vulnerabilities through public GitHub issues.
 
-Instead, report them privately via [GitHub Security Advisories](https://github.com/rajshaurya2005/ss-website/security/advisories/new) with:
+Instead, report them privately via [GitHub Security Advisories](https://github.com/rajshaurya2005/ambrotype/security/advisories/new) with:
 
 - A clear description of the vulnerability and potential impact
 - Minimal reproduction steps or proof-of-concept request
