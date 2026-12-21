@@ -92,47 +92,13 @@ Open the **MCP Console** tab in the web UI (or visit `http://127.0.0.1:8000/#mcp
 | `list_capture_jobs` | Inspect active and recent capture jobs along with saved output file paths. |
 | `get_engine_status` | Return local CPU capacity, worker limits, supported formats, and threading guidance. |
 
-## Architecture
+## Development
 
-Ambrotype is structured into small, single-responsibility modules (`<= 300` lines each) with strict unidirectional imports and a zero-build native ES Module frontend. See [AGENTS.md](AGENTS.md) for the complete module map and engineering guardrails.
-
-```text
-├── run.py                  # CLI entrypoint (HTTP studio + --mcp-stdio)
-├── assets/                 # Ambrotype vector (logo.svg) & raster (logo.png) marks
-├── backend/
-│   ├── config.py           # Brand constants, paths, timeouts, validators
-│   ├── state.py            # Thread-safe JobStore
-│   ├── cleanup.py          # Stale temp artifact pruner
-│   ├── crawler/            # Headless Chrome driver, readiness, BFS discovery & capture
-│   ├── services/           # Safe path resolution, Pillow encoding, ZIP export
-│   ├── routes/             # FastAPI REST routers (/api/discover, /capture, /media, /mcp/info)
-│   ├── mcp_service/        # MCP server, formatting, and 4 registered tools
-│   └── app.py              # FastAPI app factory, /mcp mount, /assets & static UI
-├── frontend/
-│   ├── index.html          # Declarative UI shell (zero inline event handlers)
-│   ├── styles.css          # Custom styling
-│   └── js/                 # Native ES modules (state, api, setup, mcp, studio phases, zoom)
-└── tests/                  # Offline unit, API, MCP HTTP/stdio, and hygiene suites
-```
-
-## Development & Testing
+See [AGENTS.md](AGENTS.md) for module structure, architecture rules, and guardrails, and [CONTRIBUTING.md](CONTRIBUTING.md) for local setup and PR requirements.
 
 ```bash
 uv pip install -e ".[dev]"
-ruff check .
-ruff format --check .
-python -W error::SyntaxWarning -m compileall -q run.py backend tests
-pytest -v
-```
-
-Validate frontend ES modules with Node.js:
-
-```bash
-node --check frontend/js/tailwind-config.js
-for f in frontend/js/*.js; do
-  [ "$f" = "frontend/js/tailwind-config.js" ] && continue
-  node --input-type=module --check < "$f"
-done
+ruff check . && ruff format --check . && pytest -v
 ```
 
 ## Contributing & License

@@ -1,52 +1,36 @@
 name: Bug Report
-description: Report a bug or unexpected behavior in Ambrotype.
+description: Report a bug or unexpected behavior.
 title: "[Bug]: "
 labels: ["bug"]
 body:
-  - type: markdown
-    attributes:
-      value: Thanks for taking the time to report a bug in Ambrotype!
   - type: textarea
-    id: what-happened
+    id: description
     attributes:
-      label: What happened?
-      description: Clear and concise description of the bug.
-      placeholder: Describe what went wrong...
+      label: Description
+      description: What happened vs. what you expected.
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
       label: Steps to Reproduce
-      description: Provide exact steps, CLI flags, or MCP tool arguments.
-      placeholder: |
-        1. Run `python run.py`
-        2. Enter target URL...
-        3. Observe error...
-    validations:
-      required: true
-  - type: textarea
-    id: expected
-    attributes:
-      label: Expected Behavior
-      description: What did you expect to happen?
+      description: Exact steps, CLI flags, or MCP tool arguments.
     validations:
       required: true
   - type: textarea
     id: environment
     attributes:
       label: Environment
-      description: OS, Python version, Chrome version, and transport (Web UI / Streamable HTTP / stdio).
       placeholder: |
-        - OS: macOS 15 / Ubuntu 24.04 / Windows 11
-        - Python: 3.12
-        - Chrome: 132
+        - OS:
+        - Python:
+        - Chrome:
         - Surface: Web UI / MCP HTTP / MCP stdio
     validations:
       required: true
   - type: textarea
     id: logs
     attributes:
-      label: Relevant Logs
-      description: Paste stderr logs or browser console output.
+      label: Logs
+      description: Relevant stderr or browser console output.
       render: shell

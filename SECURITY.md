@@ -1,29 +1,17 @@
 # Security Policy
 
-## Supported Versions
-
-| Version | Supported |
-| :--- | :--- |
-| `1.x` | Yes |
-
 ## Security Model
 
-Ambrotype is designed as a **local-first desktop utility**:
+Ambrotype is a **local-first utility**:
 
-- **Loopback Binding by Default:** `run.py` binds to `127.0.0.1:8000` by default. Avoid exposing the server directly to untrusted public networks without authentication and a reverse proxy.
-- **Path-Traversal Guards:** All `/api/image/{job_id}/{filename}` requests are strictly validated against path traversal (`..`, path separators, and symlink escapes outside the job directory) in `backend/services/imaging.py`.
-- **URL Validation:** Discovery and capture endpoints accept only `http://` and `https://` URLs with valid hostnames (`backend/config.py`).
-- **Local Browser Execution:** Headless Chrome renders user-supplied URLs locally on your machine. Treat untrusted URLs with the same care as opening them in a local browser.
-- **No External Telemetry:** Ambrotype does not transmit captured screenshots, URLs, or usage analytics to any third-party service.
+- **Loopback by default:** `run.py` binds to `127.0.0.1:8000`. Do not expose it directly to untrusted networks without authentication and a reverse proxy.
+- **Path-traversal protection:** `/api/image/{job_id}/{filename}` rejects traversal sequences, path separators, and symlink escapes outside the job directory (`backend/services/imaging.py`).
+- **URL validation:** Only `http://` and `https://` URLs with valid hostnames are accepted (`backend/config.py`).
+- **Local browser execution:** Headless Chrome renders user-supplied URLs locally; treat untrusted URLs as you would in a normal browser.
+- **Zero telemetry:** No screenshots, URLs, or usage data leave your machine.
 
 ## Reporting a Vulnerability
 
-Please **do not** report security vulnerabilities through public GitHub issues.
+Do **not** open a public GitHub issue for security vulnerabilities.
 
-Instead, report them privately via [GitHub Security Advisories](https://github.com/rajshaurya2005/ambrotype/security/advisories/new) with:
-
-- A clear description of the vulnerability and potential impact
-- Minimal reproduction steps or proof-of-concept request
-- Affected version and environment details
-
-Maintainers will acknowledge receipt promptly and coordinate a fix and disclosure timeline with you.
+Report privately via [GitHub Security Advisories](https://github.com/rajshaurya2005/ambrotype/security/advisories/new) with reproduction steps, impact, and environment details.
