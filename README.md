@@ -1,125 +1,99 @@
-# 📸 Screenshot Pro — Bulk Visual Auditing & Mapping Engine
+# Screenshot Pro
 
-Screenshot Pro is an asynchronous, high-fidelity bulk visual QA and sitemap crawling suite. Built with a modern responsive frontend and a robust asynchronous Selenium worker backend powered by FastAPI, it automates site layouts mapping, schedules visual checkpoint audits, and delivers pixel-perfect viewport rendering at scale.
+Local desktop Capture Studio and MCP Server for headless-Chrome website discovery and full-page screenshot capture.
 
----
+## Features
 
-## 📁 Repository Architecture & Folder Structure
+- **5-Step Capture Studio UI** (`frontend/`): Configure URL/scope/threading, watch live BFS link discovery, pick pages with filename previews, monitor parallel capture progress, and export in **PNG**, **JPG**, or **WebP** (single files or ZIP archive).
+- **Zoom Inspector Modal**: Fit-to-width and true `1:1` natural-resolution inspection with pan, zoom controls, and keyboard shortcuts (`←`, `→`, `+`, `-`, `0`, `Space`, `Esc`).
+- **Single & Multi-Threaded Execution**: Run 1 browser deterministically or up to 8 parallel headless Chrome workers for faster multi-page crawls and captures.
+- **Built-in MCP Server** (`backend/mcp_server.py`): Official Python MCP SDK server supporting both **Streamable HTTP** (`/mcp`) and **stdio** transports.
+- **Localhost & IP Friendly**: Discovers internal links on public domains as well as `localhost`, `127.0.0.1`, and LAN IP dev servers while skipping non-HTML assets.
 
-The repository is structured following a highly clean, decoupled paradigm to separate layout components (Frontend SPA) from engine microservices (Backend API).
+## Directory Layout
 
+```text
+ss_website/
+├── pyproject.toml              # Package metadata, dependencies, `screenshot-pro` CLI
+├── run.py                      # Single-command launcher (`--host`, `--port`, `--open`, `--reload`, `--mcp-stdio`)
+├── README.md
+├── .gitignore
+├── backend/
+│   ├── __init__.py
+│   ├── config.py               # Shared constants, validation, format & worker helpers
+│   ├── state.py                # Thread-safe `JobStore` + stale temp directory cleanup
+│   ├── crawler.py              # Headless Chrome/Selenium BFS discovery & capture engine
+│   ├── mcp_server.py           # Official MCP SDK server (Streamable HTTP + stdio)
+│   └── api.py                  # FastAPI REST API, image conversion/ZIP, `/api/mcp/info`, `/mcp`, static UI
+└── frontend/
+    ├── index.html
+    ├── styles.css
+    └── app.js
 ```
-ss-website/
-├── .gitignore                   # Standard files and cache excludes
-├── README.md                    # Technical alignment & setup blueprint
-├── frontend/                    # User interface layer (HTML5, CSS3, ES6)
-│   ├── index.html               # Main SPA portal layout with hash-change panels
-│   ├── styles.css               # Curated premium design system & canvas animations
-│   └── app.js                   # Client-side canvas calculations & API polling controllers
-└── backend/                     # High-performance crawler microservices
-    ├── api.py                   # FastAPI server, routing configurations & Pillow ZIP compiler
-    └── app.py                   # Selenium headless Chrome crawler & BFS recursive sitemap engine
-```
 
----
+## Requirements
 
-## 🖥️ Frontend Structure & Layout Pages
+- Python `>=3.10`
+- Google Chrome installed locally (ChromeDriver is resolved automatically by `webdriver-manager`)
 
-The user interface operates as an ultra-smooth **Single-Page Application (SPA)** using native location hash change routing (`window.addEventListener('hashchange')`). This guarantees client-side state persistence (e.g., preserving Selenium background crawl sessions in memory) while providing the feel of multi-page transitions.
+## Install & Run
 
-### 1. 🏠 Product Hub (Landing Page — `view-home`)
-* **Aesthetic**: Rich dark/cream modern grid layouts decorated with rotating ambient radial background glows and interactive canvas badge elements.
-* **Marquee Brand Track**: Continuous infinite horizontal scrolling banner showcasing client logos with scaling active hover transitions.
-* **Timeline Auditor Pipeline**: Equal-height, horizontally connected step panels that animate and expand dynamically. Adjacent SVG connector arrows auto-illuminate on card hover via custom DOM sibling cascades.
-* **FAQ Accordion Accordance**: Sleek responsive accordions displaying detailed platform capabilities.
-
-### 2. 🎛️ Sandbox Workspace (Interactive Console — `view-workspace`)
-* **Workspace Setup Panel (Phase 1)**: User inputs domain, targets discovery depth (Single page, Top 50, or Full site), and starts crawler workers.
-* **Checklist Sitemap Filter (Phase 2)**: Visual list of recursively discovered URLs with individual toggle checkboxes, select-all switches, and real-time BFS search progress streams.
-* **Audited Screenshots Grid (Phase 3)**: Serves captured assets inside interactive responsive frames with download buttons, asset format selections (PNG, JPEG, WebP), and individual file actions.
-
-### 3. 🔍 High-Fidelity Figma-Style Zoom Canvas Modal (`modal-zoom-container`)
-* Floating modern glassmorphic dock offering zoom in (`+`), zoom out (`-`), `1:1` scale matching, and `Fit Width` presets.
-* Grab-and-drag smooth panning around vertical web screenshot canvases.
-* Dynamic mouse scroll wheel zooming (triggered with `Ctrl + Scroll`).
-* Active keyboard bindings (Arrow keys navigation, Escape dismissal, and Spacebar pan toggle).
-
----
-
-## ⚙️ Backend Endpoints & API Blueprint
-
-The backend is built as a lightweight FastAPI server, exposing asynchronous, non-blocking endpoints that delegate long-running Selenium crawlers to Python background threads via `run_in_threadpool`.
-
-### 🔗 1. Page Discovery Endpoint (`POST /api/discover`)
-Initiates a BFS links traversal of the target domain in a background browser worker.
-* **Payload**: `url` (string), `scope` (string: `"single" | "top50" | "all"`)
-* **Response**: `{"job_id": "<uuid>"}`
-
-### 🔗 2. Discovery Status Endpoint (`GET /api/discover/{job_id}`)
-Retrieves progress logs, discovered URL checklist arrays, and queue status metrics.
-* **Response**:
-  ```json
-  {
-    "status": "running | done | error",
-    "current": 12,
-    "total": 50,
-    "current_url": "https://example.com/about",
-    "message": "Found page 12...",
-    "urls": ["https://example.com/", "https://example.com/about"]
-  }
-  ```
-
-### 🔗 3. Screen Capture Endpoint (`POST /api/capture`)
-Spawns background parallel Selenium Chrome nodes to capture full-page viewports.
-* **Payload**: `{"urls": ["https://example.com/", "https://example.com/about"]}`
-* **Response**: `{"job_id": "<uuid>"}`
-
-### 🔗 4. Capture Status Endpoint (`GET /api/status/{job_id}`)
-Monitors page screenshot compilation queues.
-* **Response**: `{"status": "running | done", "current": 2, "total": 10, "current_url": "..."}`
-
-### 🔗 5. Discovered Images List (`GET /api/images/{job_id}`)
-Fetches list of successfully written high-fidelity PNG filenames for the job session.
-* **Response**: `{"images": ["01_index.png", "02_about.png"]}`
-
-### 🔗 6. Dynamic Format Converter Response (`GET /api/image/{job_id}/{filename}`)
-Returns requested screenshot in standard format (PNG, JPG, WebP) converted dynamically in-memory using Python PIL/Pillow.
-* **Parameters**: `format` (Query parameter: `"png" | "jpg" | "webp"`)
-
-### 🔗 7. Pillow ZIP Compiler (`GET /api/download_all/{job_id}`)
-Packages all captured images in a single ZIP container converted to the user's selected format (PNG, JPEG, WebP) on-the-fly and downloads it.
-
----
-
-## 🚀 Setup & Launch Manual
-
-### 1. Prerequisites
-* **Python**: Python 3.10+
-* **Google Chrome**: Google Chrome browser must be installed (Selenium headless worker requires it).
-* **Package Manager**: UV or standard pip.
-
-### 2. Environment Setup & Installs
-Navigate to the repository folder:
 ```bash
-# Set up a clean virtual environment and install standard dependencies
+# Install in editable mode (using uv or pip)
 uv venv
 source .venv/bin/activate
-uv pip install fastapi uvicorn selenium webdriver-manager Pillow pydantic tldextract
+uv pip install -e .
+
+# Start Capture Studio + REST API + Streamable HTTP MCP server
+python run.py --open
 ```
 
-### 3. Running the Server
-Launch the FastAPI backend engine:
+Options for `run.py`:
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `--host` | `127.0.0.1` | Host interface to bind |
+| `--port` | `8000` | Port to listen on |
+| `--open` | `false` | Open browser once server binds |
+| `--reload` | `false` | Enable auto-reload for development |
+| `--mcp-stdio` | `false` | Run MCP server over stdio only |
+
+You can also run the installed script entrypoint directly:
+
 ```bash
-cd backend
-python3 api.py
+screenshot-pro --open
 ```
-The server will boot up locally at **`http://127.0.0.1:8000`**.
 
-Visiting `http://127.0.0.1:8000/` in any browser will load the beautiful, fully operational Single-Page Application interface served directly from the mounted `frontend` directory!
+## REST API
 
----
+| Method & Path | Purpose |
+| --- | --- |
+| `POST /api/discover` | Start BFS page discovery (`url`, `scope`, `execution_mode`, `max_workers`) |
+| `GET /api/discover/{job_id}` | Poll discovery progress and discovered URLs |
+| `POST /api/capture` | Start full-page screenshot capture (`urls`, `execution_mode`, `max_workers`) |
+| `GET /api/status/{job_id}` | Poll capture progress |
+| `GET /api/images/{job_id}` | List captured image filenames |
+| `GET /api/image/{job_id}/{filename}?format=png\|jpg\|webp` | Fetch or convert a single screenshot (path-traversal protected) |
+| `GET /api/download_all/{job_id}?format=png\|jpg\|webp` | Download all captured screenshots as a ZIP |
+| `GET /api/mcp/info` | Dynamic MCP URLs, stdio paths, client config snippets, tools, and system CPU info |
+| `POST /mcp` | Streamable HTTP MCP endpoint |
 
-## 🎨 Design Systems & UI Layout Specifications
-The frontend UI incorporates a meticulously curated modern design system detailed in **`frontend/styles.css`**:
-* **Theme Colors**: Royal Electric Blue (`#0F52FF`), Contrast Gold (`#FFA500`), Soft Charcoal (`#111111`), Cream-Gold background (`#F7F6F0`), and Soft Card elements (`#FCFCFB`).
-* **Micro-Animations**: Elastic hover translations, continuous smooth banner tickers, custom vertical and horizontal chevron nudges, left-side glowing indicator lines, and smooth modal fade overlays.
+## MCP Integration
+
+Open the **MCP Console** tab inside the web UI to copy live, dynamically resolved configuration snippets for:
+
+- **Claude Desktop** (stdio): runs `python /abs/path/to/backend/mcp_server.py` (or `python -m backend.mcp_server`)
+- **Cursor** (Streamable HTTP): connects to `http://127.0.0.1:8000/mcp`
+- **Generic HTTP clients**: Streamable HTTP endpoint at `/mcp`
+
+Available MCP tools:
+
+- `discover_site_pages` — BFS internal link discovery (`single`, `top50`, `all`)
+- `capture_page_screenshots` — Full-page captures in `png`, `jpg`, or `webp`
+- `list_capture_jobs` — Inspect active in-memory and recent temp capture jobs
+- `get_engine_status` — Inspect local CPU capacity, worker limits, and threading guidance
+
+## Notes
+
+- Stale temporary job directories (`screenshots_*`) older than 24 hours are cleaned up automatically on server startup.
+- Set `MAX_WORKERS` in the environment to override the default worker count (clamped to `1..8`).

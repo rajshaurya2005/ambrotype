@@ -3,9 +3,10 @@
 venv/
 ENV/
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
+*.py[cod]
+*.egg-info/
+dist/
+build/
 .env
 
 # Temporary assets and screenshots
