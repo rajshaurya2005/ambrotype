@@ -8,6 +8,7 @@ version = "1.0.0"
 description = "Local glass-plate web capture & MCP server."
 readme = "README.md"
 license = { text = "MIT" }
+authors = [{ name = "Shaurya Raj" }]
 requires-python = ">=3.10"
 keywords = ["screenshot", "crawler", "mcp", "chrome", "fastapi", "local-first"]
 classifiers = [
@@ -42,6 +43,11 @@ dev = [
 
 [project.scripts]
 ambrotype = "run:main"
+
+[project.urls]
+Homepage = "https://github.com/rajshaurya2005/ambrotype"
+Repository = "https://github.com/rajshaurya2005/ambrotype"
+Issues = "https://github.com/rajshaurya2005/ambrotype/issues"
 
 [tool.setuptools]
 py-modules = ["run"]
