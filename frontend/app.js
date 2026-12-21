@@ -24,6 +24,7 @@ let activeSession = {
     discoveredUrls: [],
     selectedUrls: [],
     capturedImages: [],
+    failedPages: [],
 };
 
 // Zoom Modal State
@@ -516,6 +517,9 @@ function showToast(message, type = "info") {
     if (type === "success") {
         accent = "border-emerald-500";
         icon = "fa-circle-check text-emerald-600";
+    } else if (type === "warning") {
+        accent = "border-amber-500";
+        icon = "fa-triangle-exclamation text-amber-600";
     } else if (type === "error") {
         accent = "border-rose-500";
         icon = "fa-circle-exclamation text-rose-600";
@@ -633,6 +637,7 @@ async function startScraperPhase() {
     activeSession.discoveredUrls = [];
     activeSession.selectedUrls = [];
     activeSession.capturedImages = [];
+    activeSession.failedPages = [];
 
     if (discoverPollTimer) {
         clearInterval(discoverPollTimer);
@@ -890,6 +895,7 @@ async function executeCapturePipeline() {
         });
     });
     activeSession.capturedImages = [];
+    activeSession.failedPages = [];
 
     updateExecutionLabels();
     document.getElementById("capture-current-rendering-url").textContent = "Starting capture job…";
@@ -983,8 +989,26 @@ async function executeCapturePipeline() {
                         };
                     });
 
+                    const failedPages = Array.isArray(job.failed_pages) ? job.failed_pages : [];
+                    const failedCount = Number.isInteger(job.failed_count) ? job.failed_count : failedPages.length;
+                    activeSession.failedPages = failedPages;
+
+                    if (failedCount > 0) {
+                        logFeed.innerHTML += `<div class="text-amber-400 font-semibold mt-2">&gt; Skipped ${failedCount} page(s) that failed to load:</div>`;
+                        failedPages.forEach((fp) => {
+                            logFeed.innerHTML += `<div class="text-amber-300/90 pl-3">&bull; ${escapeHtml(fp.url || "")} — ${escapeHtml(fp.reason || fp.category || "Load failed")}</div>`;
+                        });
+                        logFeed.scrollTop = logFeed.scrollHeight;
+                    }
+
                     document.getElementById("sidebar-captured-count").textContent = String(activeSession.capturedImages.length);
-                    showToast(`Captured ${activeSession.capturedImages.length} screenshot(s).`, "success");
+                    if (failedCount === 0) {
+                        showToast(`Captured ${activeSession.capturedImages.length} screenshot(s).`, "success");
+                    } else if (activeSession.capturedImages.length === 0) {
+                        showToast(`No screenshots captured — ${failedCount} page(s) failed to load.`, "error");
+                    } else {
+                        showToast(`Captured ${activeSession.capturedImages.length} screenshot(s); ${failedCount} skipped.`, "warning");
+                    }
 
                     setTimeout(() => {
                         if (activeSession.jobId !== jobId) return;
@@ -1030,8 +1054,43 @@ function renderResultsGallery() {
     grid.innerHTML = "";
 
     const format = document.getElementById("export-format-selector").value;
+    const failedPages = Array.isArray(activeSession.failedPages) ? activeSession.failedPages : [];
+    const capturedCount = activeSession.capturedImages.length;
+
     if (subtitle) {
-        subtitle.textContent = `${activeSession.capturedImages.length} file${activeSession.capturedImages.length === 1 ? "" : "s"} ready · Click any thumbnail to inspect at full resolution.`;
+        const base = `${capturedCount} file${capturedCount === 1 ? "" : "s"} ready`;
+        const skipped = failedPages.length > 0 ? ` · ${failedPages.length} skipped` : "";
+        subtitle.textContent = `${base}${skipped} · Click any thumbnail to inspect at full resolution.`;
+    }
+
+    let failedBanner = document.getElementById("results-failed-pages-banner");
+    if (failedPages.length > 0) {
+        if (!failedBanner && grid.parentElement) {
+            failedBanner = document.createElement("div");
+            failedBanner.id = "results-failed-pages-banner";
+            grid.parentElement.insertBefore(failedBanner, grid);
+        }
+        if (failedBanner) {
+            const itemsHtml = failedPages
+                .map((fp) => {
+                    const reason = fp.reason || fp.category || "Failed to load";
+                    return `<li class="font-mono text-[11px] break-all"><span class="font-semibold">${escapeHtml(fp.url || "Unknown URL")}</span> — ${escapeHtml(reason)}</li>`;
+                })
+                .join("");
+            failedBanner.className = "mb-5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-amber-900";
+            failedBanner.innerHTML = `
+                <div class="flex items-start gap-2.5">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 shrink-0"></i>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-semibold">${failedPages.length} page${failedPages.length === 1 ? "" : "s"} skipped (failed to load or remained blank)</p>
+                        <ul class="mt-1.5 space-y-1 text-amber-800/90">${itemsHtml}</ul>
+                    </div>
+                </div>
+            `;
+        }
+    } else if (failedBanner) {
+        failedBanner.className = "hidden";
+        failedBanner.innerHTML = "";
     }
 
     activeSession.capturedImages.forEach((img, idx) => {
@@ -1165,6 +1224,7 @@ function resetWorkspaceSession() {
     activeSession.discoveredUrls = [];
     activeSession.selectedUrls = [];
     activeSession.capturedImages = [];
+    activeSession.failedPages = [];
 
     document.getElementById("target-url-input").value = "";
     document.getElementById("live-discovered-counter").textContent = "0";

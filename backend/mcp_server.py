@@ -225,7 +225,11 @@ async def capture_page_screenshots(
         source="mcp",
     )
 
+    failed_pages: list[dict[str, str]] = []
+
     def progress_cb(current: int, total: int, current_url: str, status_msg: str) -> None:
+        if status_msg == "done":
+            return
         job_store.update_capture_progress(job_id, current, total, current_url, status_msg)
 
     started = time.perf_counter()
@@ -236,6 +240,7 @@ async def capture_page_screenshots(
                 output_dir=target_dir,
                 progress_callback=progress_cb,
                 max_workers=effective_workers,
+                failed_pages=failed_pages,
             )
         )
         saved_files = await anyio.to_thread.run_sync(
@@ -250,10 +255,17 @@ async def capture_page_screenshots(
         ) from exc
 
     elapsed = round(time.perf_counter() - started, 2)
+    failed_count = len(failed_pages)
+    summary_msg = (
+        f"Captured {len(saved_files)} screenshots via MCP."
+        if failed_count == 0
+        else f"Captured {len(saved_files)} screenshots via MCP; {failed_count} failed to load."
+    )
     job_store.complete_capture_job(
         job_id,
         captured_count=len(saved_files),
-        message=f"Captured {len(saved_files)} screenshots via MCP.",
+        failed_pages=failed_pages,
+        message=summary_msg,
     )
 
     return {
@@ -265,6 +277,8 @@ async def capture_page_screenshots(
         "output_dir": target_dir,
         "requested_count": len(validated_urls),
         "captured_count": len(saved_files),
+        "failed_count": failed_count,
+        "failed_pages": failed_pages,
         "elapsed_seconds": elapsed,
         "files": saved_files,
     }

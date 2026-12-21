@@ -131,15 +131,23 @@ class JobStore:
             "execution_mode": execution_mode,
             "max_workers": max_workers,
             "source": source,
+            "captured_count": 0,
+            "failed_count": 0,
+            "failed_pages": [],
         }
         with self._lock:
             self._capture_jobs[job_id] = record
-            return dict(record)
+            return {**record, "failed_pages": []}
 
     def get_capture_job(self, job_id: str) -> dict[str, Any] | None:
         with self._lock:
             job = self._capture_jobs.get(job_id)
-            return dict(job) if job is not None else None
+            if job is None:
+                return None
+            return {
+                **job,
+                "failed_pages": [dict(item) for item in job.get("failed_pages", [])],
+            }
 
     def get_capture_output_dir(self, job_id: str) -> str | None:
         with self._lock:
@@ -182,18 +190,40 @@ class JobStore:
         job_id: str,
         *,
         captured_count: int | None = None,
-        message: str = "All screenshots captured!",
+        failed_pages: list[dict[str, str]] | None = None,
+        message: str | None = None,
     ) -> None:
         with self._lock:
             job = self._capture_jobs.get(job_id)
             if job is None:
                 return
             if job["status"] != "error":
+                failures = [dict(item) for item in (failed_pages or [])]
+                failed_count = len(failures)
+                effective_captured = (
+                    int(captured_count) if captured_count is not None else int(job.get("current", 0))
+                )
+                if message is None:
+                    if failed_count == 0:
+                        final_message = "All screenshots captured!"
+                    elif effective_captured == 0:
+                        final_message = f"No screenshots captured — {failed_count} page(s) failed to load."
+                    else:
+                        final_message = (
+                            f"Captured {effective_captured} screenshot(s); "
+                            f"{failed_count} page(s) failed to load."
+                        )
+                else:
+                    final_message = message
+
                 job["status"] = "done"
                 job["current_url"] = ""
-                job["message"] = message
+                job["message"] = final_message
+                job["captured_count"] = effective_captured
+                job["failed_pages"] = failures
+                job["failed_count"] = failed_count
                 if captured_count is not None:
-                    job["current"] = captured_count
+                    job["current"] = effective_captured
 
     def fail_capture_job(self, job_id: str, error_message: str) -> None:
         with self._lock:
@@ -206,7 +236,13 @@ class JobStore:
 
     def list_capture_jobs(self) -> dict[str, dict[str, Any]]:
         with self._lock:
-            return {jid: dict(data) for jid, data in self._capture_jobs.items()}
+            return {
+                jid: {
+                    **data,
+                    "failed_pages": [dict(item) for item in data.get("failed_pages", [])],
+                }
+                for jid, data in self._capture_jobs.items()
+            }
 
     # ─── Cleanup ──────────────────────────────────────────────────────────────
 

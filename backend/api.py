@@ -230,7 +230,12 @@ async def run_capture_job(
     execution_mode: str = "multi",
     max_workers: int = DEFAULT_WORKERS,
 ) -> None:
+    failed_pages: list[dict[str, str]] = []
+
     def progress_cb(current: int, total: int, current_url: str, status_msg: str) -> None:
+        # Defer flipping status to "done" until complete_capture_job records failed_pages atomically.
+        if status_msg == "done":
+            return
         job_store.update_capture_progress(job_id, current, total, current_url, status_msg)
 
     try:
@@ -240,8 +245,13 @@ async def run_capture_job(
             output_dir,
             progress_cb,
             max_workers,
+            failed_pages=failed_pages,
         )
-        job_store.complete_capture_job(job_id, captured_count=len(saved))
+        job_store.complete_capture_job(
+            job_id,
+            captured_count=len(saved),
+            failed_pages=failed_pages,
+        )
     except Exception as exc:
         job_store.fail_capture_job(job_id, str(exc))
 
