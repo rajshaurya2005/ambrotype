@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Local glass-plate web capture &amp; MCP server.</strong><br />
-  Headless-Chrome website discovery, full-page screenshot studio, and Model Context Protocol server running 100% locally.
+  Headless-Chrome website discovery, full-page screenshot studio, and Model Context Protocol server that run locally.
 </p>
 
 <p align="center">
@@ -24,11 +24,11 @@
 
 ## Key Features
 
-- **5-Step Local Capture Studio** — Configure scope and concurrency, stream live BFS link discovery, filter & select pages, track bounded capture progress, and export PNG, WebP, or JPG files (individually or as a ZIP archive).
+- **5-Step Local Capture Studio** — Configure scope and concurrency, stream live BFS link discovery, filter & select pages, track bounded capture progress, and export PNG, WebP, or JPG files (individually or as a ZIP archive), plus page-by-page or contact-sheet PDFs.
 - **Interactive Zoom Inspector** — Inspect full-height captures with Fit / 1:1 modes, smooth zoom controls, hold-Space drag panning, keyboard navigation, and zero left-edge clipping.
 - **Resilient Headless Chrome Engine** — Hard-bounded multi-signal page readiness (DOM quiet, network idle, fonts, lazy-image promotion, sticky flattening), fail-fast HTTP/browser/blank detection, and automatic Chrome worker self-healing across 1–8 parallel workers.
 - **Built-in MCP Server** — Exposes discovery and full-page capture directly to Claude Desktop, Cursor, and any MCP client over **Streamable HTTP** (`/mcp`) and **stdio** with zero stdout pollution.
-- **Public & Localhost Ready** — Captures public domains, `localhost`, loopback (`127.0.0.1`), and LAN dev servers with zero external telemetry.
+- **Public & Localhost Ready** — Captures public domains, `localhost`, loopback (`127.0.0.1`), and LAN dev servers. Ambrotype does not send captured URLs, screenshots, or usage data to a telemetry service. The UI loads Tailwind, fonts, and icons from external CDNs, which receive standard browser connection metadata.
 
 ## Quick Start
 
