@@ -19,6 +19,7 @@ from backend.config import (
     DEFAULT_WORKERS,
     MAX_WORKERS_CAP,
     SCOPE_TO_MAX_PAGES,
+    normalize_color_schemes,
     normalize_format,
     resolve_execution_settings,
     validate_http_url,
@@ -151,6 +152,12 @@ def register_tools(mcp: MCPServer) -> None:
                 description="Optional absolute/relative directory path to save screenshots. Defaults to a new temp job folder."
             ),
         ] = None,
+        color_schemes: Annotated[
+            list[Literal["light", "dark"]] | None,
+            Field(
+                description="Emulated prefers-color-scheme values to capture per URL: ['light'], ['dark'], or ['light', 'dark']."
+            ),
+        ] = None,
     ) -> dict[str, Any]:
         if not urls:
             raise ValueError(
@@ -159,42 +166,44 @@ def register_tools(mcp: MCPServer) -> None:
 
         validated_urls = [validate_http_url(u) for u in urls]
         normalized_fmt = normalize_format(format)
+        schemes = normalize_color_schemes(color_schemes)
         mode, effective_workers = resolve_execution_settings(execution_mode, max_workers)
         job_id = str(uuid.uuid4())
-
-        if output_dir:
-            target_dir = os.path.abspath(os.path.expanduser(output_dir))
-        else:
-            target_dir = os.path.join(tempfile.gettempdir(), f"screenshots_{job_id}")
-
+        target_dir = (
+            os.path.abspath(os.path.expanduser(output_dir))
+            if output_dir
+            else os.path.join(tempfile.gettempdir(), f"screenshots_{job_id}")
+        )
         job_store.create_capture_job(
             job_id,
-            total=len(validated_urls),
+            total=len(validated_urls) * len(schemes),
             output_dir=target_dir,
             execution_mode=mode,
             max_workers=effective_workers,
+            color_schemes=schemes,
             current_url=validated_urls[0],
             message="Capturing via MCP...",
             status="running",
             source="mcp",
         )
-
         failed_pages: list[dict[str, str]] = []
 
         def progress_cb(current: int, total: int, current_url: str, status_msg: str) -> None:
-            if status_msg == "done":
-                return
-            job_store.update_capture_progress(job_id, current, total, current_url, status_msg)
+            if status_msg != "done":
+                job_store.update_capture_progress(job_id, current, total, current_url, status_msg)
 
         started = time.perf_counter()
         try:
+            kwargs: dict[str, Any] = {"failed_pages": failed_pages}
+            if schemes != ["light"]:
+                kwargs["color_schemes"] = schemes
             png_files = await anyio.to_thread.run_sync(
                 lambda: crawler_app.crawl_and_capture(
                     validated_urls,
                     output_dir=target_dir,
                     progress_callback=progress_cb,
                     max_workers=effective_workers,
-                    failed_pages=failed_pages,
+                    **kwargs,
                 )
             )
             saved_files = await anyio.to_thread.run_sync(
@@ -221,17 +230,17 @@ def register_tools(mcp: MCPServer) -> None:
             failed_pages=failed_pages,
             message=summary_msg,
         )
-
         return build_capture_response(
             job_id=job_id,
             execution_mode=mode,
             max_workers=effective_workers,
             fmt=normalized_fmt,
             output_dir=target_dir,
-            requested_count=len(validated_urls),
+            requested_count=len(validated_urls) * len(schemes),
             saved_files=saved_files,
             failed_pages=failed_pages,
             elapsed_seconds=elapsed,
+            color_schemes=schemes,
         )
 
     @mcp.tool(

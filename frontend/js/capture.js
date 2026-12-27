@@ -49,9 +49,14 @@ export async function executeCapturePipeline({ onCaptureComplete } = {}) {
     activeSession.failedCount = 0;
     activeSession.failedPages = [];
 
+    const schemes = Array.isArray(activeSession.colorSchemes) && activeSession.colorSchemes.length > 0
+        ? activeSession.colorSchemes
+        : ["light"];
+    const plannedTotal = activeSession.selectedUrls.length * schemes.length;
+
     updateExecutionLabels();
     byId("capture-current-rendering-url").textContent = "Starting capture job…";
-    byId("capture-progress-text").textContent = `0 of ${activeSession.selectedUrls.length} pages (0%)`;
+    byId("capture-progress-text").textContent = `0 of ${plannedTotal} pages (0%)`;
 
     const progressBar = byId("capture-progress-bar-indicator");
     if (progressBar) {
@@ -80,6 +85,7 @@ export async function executeCapturePipeline({ onCaptureComplete } = {}) {
             urls: urlsArray,
             executionMode: activeSession.executionMode,
             maxWorkers: activeSession.maxWorkers,
+            colorSchemes: schemes,
         });
         const jobId = data.job_id;
         activeSession.jobId = jobId;
@@ -168,8 +174,10 @@ export async function executeCapturePipeline({ onCaptureComplete } = {}) {
                             Number.isInteger(idx) && idx >= 0 && idx < activeSession.selectedUrls.length
                                 ? activeSession.selectedUrls[idx]
                                 : null;
+                        const schemeMatch = filename.match(/_(light|dark)\.[^.]+$/i);
                         return {
                             filename,
+                            colorScheme: schemeMatch ? schemeMatch[1].toLowerCase() : null,
                             path: matched ? matched.url : activeSession.targetUrl,
                             dataUrl: `/api/image/${jobId}/${encodeURIComponent(filename)}`,
                         };

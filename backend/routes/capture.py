@@ -9,7 +9,12 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from backend import crawler as crawler_app
-from backend.config import DEFAULT_WORKERS, resolve_execution_settings, validate_http_url
+from backend.config import (
+    DEFAULT_WORKERS,
+    normalize_color_schemes,
+    resolve_execution_settings,
+    validate_http_url,
+)
 from backend.state import job_store
 
 router = APIRouter(prefix="/api", tags=["capture"])
@@ -19,6 +24,7 @@ class CaptureRequest(BaseModel):
     urls: list[str] = Field(min_length=1)
     execution_mode: str = "multi"
     max_workers: int = DEFAULT_WORKERS
+    color_schemes: list[str] = Field(default_factory=lambda: ["light"])
 
 
 async def run_capture_job(
@@ -27,8 +33,10 @@ async def run_capture_job(
     output_dir: str,
     execution_mode: str = "multi",
     max_workers: int = DEFAULT_WORKERS,
+    color_schemes: list[str] | None = None,
 ) -> None:
     failed_pages: list[dict[str, str]] = []
+    schemes = normalize_color_schemes(color_schemes)
 
     def progress_cb(current: int, total: int, current_url: str, status_msg: str) -> None:
         if status_msg == "done":
@@ -36,13 +44,16 @@ async def run_capture_job(
         job_store.update_capture_progress(job_id, current, total, current_url, status_msg)
 
     try:
+        kwargs = {"failed_pages": failed_pages}
+        if schemes != ["light"]:
+            kwargs["color_schemes"] = schemes
         saved = await run_in_threadpool(
             crawler_app.crawl_and_capture,
             urls,
             output_dir,
             progress_cb,
             max_workers,
-            failed_pages=failed_pages,
+            **kwargs,
         )
         job_store.complete_capture_job(
             job_id,
@@ -60,6 +71,7 @@ async def start_capture(background_tasks: BackgroundTasks, req: CaptureRequest):
 
     try:
         validated_urls = [validate_http_url(u) for u in req.urls]
+        schemes = normalize_color_schemes(req.color_schemes)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -69,10 +81,11 @@ async def start_capture(background_tasks: BackgroundTasks, req: CaptureRequest):
 
     job_store.create_capture_job(
         job_id,
-        total=len(validated_urls),
+        total=len(validated_urls) * len(schemes),
         output_dir=output_dir,
         execution_mode=mode,
         max_workers=effective_workers,
+        color_schemes=schemes,
         source="web",
     )
 
@@ -83,8 +96,14 @@ async def start_capture(background_tasks: BackgroundTasks, req: CaptureRequest):
         output_dir,
         mode,
         effective_workers,
+        schemes,
     )
-    return {"job_id": job_id, "execution_mode": mode, "max_workers": effective_workers}
+    return {
+        "job_id": job_id,
+        "execution_mode": mode,
+        "max_workers": effective_workers,
+        "color_schemes": schemes,
+    }
 
 
 @router.get("/status/{job_id}")

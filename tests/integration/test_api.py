@@ -155,3 +155,70 @@ def test_capture_and_media_endpoints(api_client, monkeypatch, tmp_path: Path):
         for child in Path(out_dir).iterdir():
             child.unlink(missing_ok=True)
         Path(out_dir).rmdir()
+
+
+def test_capture_color_schemes_and_pdf_export_endpoints(api_client, monkeypatch):
+    bad_scheme = api_client.post(
+        "/api/capture",
+        json={"urls": ["https://example.com"], "color_schemes": ["neon"]},
+    )
+    assert bad_scheme.status_code == 400
+
+    captured_kwargs: dict = {}
+
+    def fake_capture(
+        urls,
+        output_dir,
+        progress_callback=None,
+        max_workers=4,
+        failed_pages=None,
+        color_schemes=None,
+    ):
+        captured_kwargs["color_schemes"] = color_schemes
+        out = Path(output_dir)
+        saved = []
+        schemes = color_schemes or ["light"]
+        for idx, _url in enumerate(urls, start=1):
+            for scheme in schemes:
+                fp = make_sample_png(out / f"{idx:02d}_page_{scheme}.png")
+                saved.append(str(fp))
+        return saved
+
+    monkeypatch.setattr(crawler_app, "crawl_and_capture", fake_capture)
+
+    start = api_client.post(
+        "/api/capture",
+        json={
+            "urls": ["https://example.com"],
+            "execution_mode": "single",
+            "max_workers": 1,
+            "color_schemes": ["light", "dark"],
+        },
+    )
+    assert start.status_code == 200
+    body = start.json()
+    assert body["color_schemes"] == ["light", "dark"]
+    assert captured_kwargs["color_schemes"] == ["light", "dark"]
+
+    job_id = body["job_id"]
+    pdf_pages = api_client.get(f"/api/download_pdf/{job_id}?layout=pages")
+    assert pdf_pages.status_code == 200
+    assert pdf_pages.headers["content-type"].startswith("application/pdf")
+    assert pdf_pages.content.startswith(b"%PDF-")
+
+    pdf_contact = api_client.get(f"/api/download_pdf/{job_id}?layout=contact")
+    assert pdf_contact.status_code == 200
+    assert pdf_contact.headers["content-type"].startswith("application/pdf")
+    assert pdf_contact.content.startswith(b"%PDF-")
+
+    bad_layout = api_client.get(f"/api/download_pdf/{job_id}?layout=invalid")
+    assert bad_layout.status_code == 400
+
+    missing_job = api_client.get("/api/download_pdf/nonexistent-id?layout=pages")
+    assert missing_job.status_code == 404
+
+    out_dir = job_store.get_capture_output_dir(job_id)
+    if out_dir and Path(out_dir).exists():
+        for child in Path(out_dir).iterdir():
+            child.unlink(missing_ok=True)
+        Path(out_dir).rmdir()

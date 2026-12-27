@@ -4,6 +4,7 @@ import { startScraperPhase } from "./discovery.js";
 import { byId } from "./dom.js";
 import {
     downloadAllZip,
+    downloadPdf,
     renderResultsGallery,
     resetWorkspaceSession,
     updateFormatTagDisplay,
@@ -98,6 +99,9 @@ function handleActionClick(event) {
             break;
         case "download-zip":
             downloadAllZip();
+            break;
+        case "download-pdf":
+            downloadPdf(actionEl.dataset.layout || "pages");
             break;
         case "mcp-tab":
             switchMcpConfigTab(actionEl.dataset.tab || "claude");

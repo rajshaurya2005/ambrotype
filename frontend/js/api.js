@@ -53,7 +53,7 @@ export async function pollDiscoverRequest(jobId) {
     return response.json();
 }
 
-export async function startCaptureRequest({ urls, executionMode, maxWorkers }) {
+export async function startCaptureRequest({ urls, executionMode, maxWorkers, colorSchemes = ["light"] }) {
     const response = await fetch("/api/capture", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -61,6 +61,7 @@ export async function startCaptureRequest({ urls, executionMode, maxWorkers }) {
             urls,
             execution_mode: executionMode,
             max_workers: maxWorkers,
+            color_schemes: colorSchemes,
         }),
     });
     return parseJsonOrThrow(response);

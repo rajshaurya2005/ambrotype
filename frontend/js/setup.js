@@ -60,6 +60,18 @@ export function onScopeChange() {
     }
 }
 
+export function onColorSchemeChange() {
+    const selected = document.querySelector('input[name="color-scheme"]:checked');
+    const value = selected ? selected.value : "light";
+    if (value === "both") {
+        activeSession.colorSchemes = ["light", "dark"];
+    } else if (value === "dark") {
+        activeSession.colorSchemes = ["dark"];
+    } else {
+        activeSession.colorSchemes = ["light"];
+    }
+}
+
 export function onExecutionModeChange() {
     const selected = document.querySelector('input[name="execution-mode"]:checked');
     const mode = selected ? selected.value : "multi";
@@ -211,6 +223,10 @@ export function initSetupControls({ onEnterSubmit }) {
         radio.addEventListener("change", onExecutionModeChange);
     });
 
+    document.querySelectorAll('input[name="color-scheme"]').forEach((radio) => {
+        radio.addEventListener("change", onColorSchemeChange);
+    });
+
     const slider = byId("worker-count-slider");
     if (slider) {
         slider.addEventListener("input", (e) => onWorkerSliderChange(e.target.value, true));
@@ -218,4 +234,5 @@ export function initSetupControls({ onEnterSubmit }) {
 
     onScopeChange();
     onExecutionModeChange();
+    onColorSchemeChange();
 }

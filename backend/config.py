@@ -34,6 +34,8 @@ SCOPE_TO_MAX_PAGES: dict[str, int] = {
 }
 
 ALLOWED_FORMATS: tuple[Literal["png", "jpg", "webp"], ...] = ("png", "jpg", "webp")
+ALLOWED_COLOR_SCHEMES: tuple[Literal["light", "dark"], ...] = ("light", "dark")
+ALLOWED_PDF_LAYOUTS: tuple[Literal["pages", "contact"], ...] = ("pages", "contact")
 IMAGE_EXTENSIONS: tuple[str, ...] = (".png", ".jpg", ".jpeg", ".webp")
 
 SKIP_ASSET_EXTENSIONS: frozenset[str] = frozenset(
@@ -167,3 +169,31 @@ def extension_to_format(filename: str) -> Literal["png", "jpg", "webp"] | None:
     if ext == ".webp":
         return "webp"
     return None
+
+
+def normalize_color_schemes(schemes: list[str] | tuple[str, ...] | None) -> list[Literal["light", "dark"]]:
+    if not schemes:
+        return ["light"]
+    result: list[Literal["light", "dark"]] = []
+    for raw in schemes:
+        normalized = str(raw or "").strip().lower()
+        if normalized == "light":
+            value: Literal["light", "dark"] = "light"
+        elif normalized == "dark":
+            value = "dark"
+        else:
+            raise ValueError(
+                f"Unsupported color scheme '{raw}'. Allowed schemes: {', '.join(ALLOWED_COLOR_SCHEMES)}."
+            )
+        if value not in result:
+            result.append(value)
+    return result or ["light"]
+
+
+def normalize_pdf_layout(layout: str) -> Literal["pages", "contact"]:
+    normalized = str(layout or "").strip().lower()
+    if normalized == "pages":
+        return "pages"
+    if normalized == "contact":
+        return "contact"
+    raise ValueError(f"Unsupported PDF layout '{layout}'. Allowed layouts: {', '.join(ALLOWED_PDF_LAYOUTS)}.")

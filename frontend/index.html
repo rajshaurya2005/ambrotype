@@ -285,6 +285,32 @@
                                 </span>
                             </div>
                         </div>
+
+                        <div class="border-t border-app-border pt-4">
+                            <div class="text-xs font-medium text-app-ink mb-2">Color Scheme</div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                                <label class="option-card relative flex flex-col p-3 rounded-lg border border-app-border cursor-pointer hover:border-zinc-300 dark:hover:border-zinc-600 transition-all">
+                                    <input type="radio" name="color-scheme" value="light" checked
+                                        class="absolute right-3 top-3 accent-blue-600">
+                                    <span class="text-xs font-semibold text-app-ink pr-5">Light Only</span>
+                                    <span class="text-[11px] text-app-muted mt-1 leading-snug">Emulates prefers-color-scheme: light (default).</span>
+                                </label>
+
+                                <label class="option-card relative flex flex-col p-3 rounded-lg border border-app-border cursor-pointer hover:border-zinc-300 dark:hover:border-zinc-600 transition-all">
+                                    <input type="radio" name="color-scheme" value="dark"
+                                        class="absolute right-3 top-3 accent-blue-600">
+                                    <span class="text-xs font-semibold text-app-ink pr-5">Dark Only</span>
+                                    <span class="text-[11px] text-app-muted mt-1 leading-snug">Emulates prefers-color-scheme: dark for every URL.</span>
+                                </label>
+
+                                <label class="option-card relative flex flex-col p-3 rounded-lg border border-app-border cursor-pointer hover:border-zinc-300 dark:hover:border-zinc-600 transition-all">
+                                    <input type="radio" name="color-scheme" value="both"
+                                        class="absolute right-3 top-3 accent-blue-600">
+                                    <span class="text-xs font-semibold text-app-ink pr-5">Light + Dark Matrix</span>
+                                    <span class="text-[11px] text-app-muted mt-1 leading-snug">Captures both light and dark variants for each URL.</span>
+                                </label>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -503,6 +529,18 @@
                                 class="inline-flex items-center gap-1.5 bg-app-accent hover:bg-app-accentDark text-white text-xs font-medium px-3.5 py-2 rounded-lg shadow-sm transition-colors">
                                 <i class="fa-solid fa-file-zipper"></i>
                                 <span>Download ZIP</span>
+                            </button>
+
+                            <button type="button" data-action="download-pdf" data-layout="pages"
+                                class="inline-flex items-center gap-1.5 bg-app-surface hover:bg-zinc-50 dark:bg-zinc-900/50 dark:hover:bg-white/5 border border-app-border text-app-ink text-xs font-medium px-3.5 py-2 rounded-lg transition-colors">
+                                <i class="fa-solid fa-file-pdf text-rose-500"></i>
+                                <span>Pages PDF</span>
+                            </button>
+
+                            <button type="button" data-action="download-pdf" data-layout="contact"
+                                class="inline-flex items-center gap-1.5 bg-app-surface hover:bg-zinc-50 dark:bg-zinc-900/50 dark:hover:bg-white/5 border border-app-border text-app-ink text-xs font-medium px-3.5 py-2 rounded-lg transition-colors">
+                                <i class="fa-solid fa-table-cells text-app-accent"></i>
+                                <span>Contact Sheet</span>
                             </button>
 
                             <button type="button" data-action="reset-session"

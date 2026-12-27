@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import threading
 import time
+from typing import Literal
 
 from selenium import webdriver
 from selenium.common.exceptions import TimeoutException, WebDriverException
@@ -31,7 +32,23 @@ def get_chromedriver_path() -> str:
         return _driver_path
 
 
-def setup_driver(driver_path: str | None = None) -> webdriver.Chrome:
+def set_emulated_color_scheme(
+    driver: webdriver.Chrome,
+    color_scheme: Literal["light", "dark"] = "light",
+) -> None:
+    try:
+        driver.execute_cdp_cmd(
+            "Emulation.setEmulatedMedia",
+            {"features": [{"name": "prefers-color-scheme", "value": color_scheme}]},
+        )
+    except Exception as exc:
+        log_stderr(f"Warning: could not set emulated color scheme: {exc}")
+
+
+def setup_driver(
+    driver_path: str | None = None,
+    color_scheme: Literal["light", "dark"] = "light",
+) -> webdriver.Chrome:
     options = Options()
     options.page_load_strategy = "none"
     options.add_argument("--headless=new")
@@ -47,13 +64,7 @@ def setup_driver(driver_path: str | None = None) -> webdriver.Chrome:
     driver.set_page_load_timeout(PAGE_LOAD_TIMEOUT)
     driver.set_script_timeout(5)
 
-    try:
-        driver.execute_cdp_cmd(
-            "Emulation.setEmulatedMedia",
-            {"features": [{"name": "prefers-color-scheme", "value": "light"}]},
-        )
-    except Exception as exc:
-        log_stderr(f"Warning: could not set emulated color scheme: {exc}")
+    set_emulated_color_scheme(driver, color_scheme)
 
     try:
         driver.execute_cdp_cmd(
@@ -94,10 +105,11 @@ def is_driver_healthy(driver: webdriver.Chrome) -> bool:
 def recycle_driver(
     driver: webdriver.Chrome | None,
     driver_path: str,
+    color_scheme: Literal["light", "dark"] = "light",
 ) -> webdriver.Chrome:
     log_stderr("Recreating Chrome worker driver after hang/error...")
     safe_quit(driver)
-    return setup_driver(driver_path)
+    return setup_driver(driver_path, color_scheme=color_scheme)
 
 
 def reset_to_blank(driver: webdriver.Chrome, timeout: float = 3.0) -> None:
