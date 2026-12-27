@@ -8,7 +8,7 @@ Ambrotype is a **local-first utility**:
 - **Path-traversal protection:** `/api/image/{job_id}/{filename}` rejects traversal sequences, path separators, and symlink escapes outside the job directory (`backend/services/imaging.py`).
 - **URL validation:** Only `http://` and `https://` URLs with valid hostnames are accepted (`backend/config.py`).
 - **Local browser execution:** Headless Chrome renders user-supplied URLs locally; treat untrusted URLs as you would in a normal browser.
-- **Zero telemetry:** No screenshots, URLs, or usage data leave your machine.
+- **No app telemetry:** Ambrotype does not send screenshots or usage data to a telemetry service. URLs are opened by your local Chrome instance and therefore sent to the websites you choose to capture. The UI loads Tailwind, fonts, and icons from external CDNs; those providers receive standard browser connection metadata, but Ambrotype does not send them captured screenshots or usage data.
 
 ## Reporting a Vulnerability
 
