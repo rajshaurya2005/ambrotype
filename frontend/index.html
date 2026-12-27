@@ -47,6 +47,11 @@
                 <i class="fa-solid fa-plug w-4 text-center"></i>
                 <span>MCP Console</span>
             </button>
+            <button type="button" id="nav-btn-settings" data-action="switch-view" data-view="settings"
+                class="flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2 px-3 py-1.5 md:py-2 rounded-lg text-xs font-medium transition-colors text-app-muted hover:text-app-ink hover:bg-white/60 border border-transparent">
+                <i class="fa-solid fa-sliders w-4 text-center"></i>
+                <span>Settings</span>
+            </button>
         </nav>
 
         <div class="hidden md:flex flex-col gap-3 px-3 py-2 flex-grow overflow-y-auto">
@@ -649,6 +654,191 @@
                                     <span id="mcp-max-workers" class="text-app-ink tabular-nums">—</span>
                                 </div>
                             </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <section id="view-settings" class="hidden max-w-5xl mx-auto space-y-5">
+
+                <div class="bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-app-border">
+                        <div>
+                            <h2 class="text-base font-semibold text-app-ink">Settings</h2>
+                            <p class="text-xs text-app-muted mt-0.5">Configure default capture behavior and local preset preferences saved in your browser.</p>
+                        </div>
+                        <span id="settings-status-badge"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-mono font-medium">
+                            <span id="settings-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            <span id="settings-status-text">Saved locally</span>
+                        </span>
+                    </div>
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                        <p id="settings-validation-summary" class="text-xs text-app-muted">
+                            Capture Defaults apply directly to Capture Studio. Readiness, network, and storage fields are stored locally as a reusable preset.
+                        </p>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="file" id="settings-import-input" accept="application/json,.json" class="hidden">
+                            <button type="button" data-action="settings-import"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-app-border bg-white hover:bg-zinc-50 text-xs font-medium text-app-ink transition-colors">
+                                <i class="fa-solid fa-file-import text-[11px] text-app-muted"></i>
+                                <span>Import JSON</span>
+                            </button>
+                            <button type="button" data-action="settings-export"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-app-border bg-white hover:bg-zinc-50 text-xs font-medium text-app-ink transition-colors">
+                                <i class="fa-solid fa-file-export text-[11px] text-app-muted"></i>
+                                <span>Export JSON</span>
+                            </button>
+                            <button type="button" data-action="settings-reset"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-app-border bg-white hover:bg-zinc-50 text-xs font-medium text-app-muted hover:text-app-ink transition-colors">
+                                <i class="fa-solid fa-rotate-left text-[10px]"></i>
+                                <span>Reset Defaults</span>
+                            </button>
+                            <button type="button" id="btn-save-settings" data-action="settings-save"
+                                class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-app-accent hover:bg-app-accentDark disabled:opacity-60 disabled:cursor-not-allowed text-xs font-medium text-white shadow-sm transition-colors">
+                                <i class="fa-solid fa-check text-[11px]"></i>
+                                <span>Save Settings</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div class="bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
+                        <div class="border-b border-app-border pb-3 mb-4">
+                            <h3 class="text-sm font-semibold text-app-ink">Capture Defaults</h3>
+                            <p class="text-xs text-app-muted mt-0.5">Initial values pre-selected in Capture Studio and Export.</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="setting-default-scope" class="block text-xs font-medium text-app-ink mb-1.5">Default Crawl Scope</label>
+                                <select id="setting-default-scope"
+                                    class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
+                                    <option value="all">All Links Found (100)</option>
+                                    <option value="top50">Top 50 Pages</option>
+                                    <option value="single">This URL Only</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="setting-default-mode" class="block text-xs font-medium text-app-ink mb-1.5">Default Execution Mode</label>
+                                <select id="setting-default-mode"
+                                    class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
+                                    <option value="multi">Multi-Threaded</option>
+                                    <option value="single">Single-Threaded</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="setting-default-workers" class="block text-xs font-medium text-app-ink mb-1.5">Default Workers (1–8)</label>
+                                <input type="number" id="setting-default-workers" min="1" max="8" step="1"
+                                    class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
+                                <p id="err-setting-default-workers" class="hidden text-[11px] text-rose-600 mt-1"></p>
+                            </div>
+                            <div>
+                                <label for="setting-default-format" class="block text-xs font-medium text-app-ink mb-1.5">Default Export Format</label>
+                                <select id="setting-default-format"
+                                    class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
+                                    <option value="png">PNG</option>
+                                    <option value="webp">WebP</option>
+                                    <option value="jpg">JPG (Compressed)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
+                        <div class="border-b border-app-border pb-3 mb-4">
+                            <h3 class="text-sm font-semibold text-app-ink">Network &amp; Discovery</h3>
+                            <p class="text-xs text-app-muted mt-0.5">Filter non-page assets and tune network idle detection.</p>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <label for="setting-ignored-extensions" class="block text-xs font-medium text-app-ink mb-1.5">Ignored Asset Extensions</label>
+                                <textarea id="setting-ignored-extensions" rows="3" spellcheck="false"
+                                    class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white resize-y"></textarea>
+                                <p id="err-setting-ignored-extensions" class="hidden text-[11px] text-rose-600 mt-1"></p>
+                                <p class="text-[11px] text-app-muted mt-1">Comma-separated extensions (e.g. <span class="font-mono">.pdf, .zip, .png</span>).</p>
+                            </div>
+                            <div>
+                                <label for="setting-inflight-threshold" class="block text-xs font-medium text-app-ink mb-1.5">Inflight Idle Threshold (0–10)</label>
+                                <input type="number" id="setting-inflight-threshold" min="0" max="10" step="1"
+                                    class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
+                                <p id="err-setting-inflight-threshold" class="hidden text-[11px] text-rose-600 mt-1"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
+                    <div class="border-b border-app-border pb-3 mb-4">
+                        <h3 class="text-sm font-semibold text-app-ink">Browser &amp; Readiness</h3>
+                        <p class="text-xs text-app-muted mt-0.5">Timeouts, SPA hydration grace window, scrolling cadence, and height ceiling.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div>
+                            <label for="setting-page-load-timeout" class="block text-xs font-medium text-app-ink mb-1.5">Page Load Timeout (s)</label>
+                            <input type="number" id="setting-page-load-timeout" min="5" max="120" step="1"
+                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
+                            <p id="err-setting-page-load-timeout" class="hidden text-[11px] text-rose-600 mt-1"></p>
+                        </div>
+                        <div>
+                            <label for="setting-page-settle-timeout" class="block text-xs font-medium text-app-ink mb-1.5">Page Settle Timeout (s)</label>
+                            <input type="number" id="setting-page-settle-timeout" min="1" max="60" step="0.5"
+                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
+                            <p id="err-setting-page-settle-timeout" class="hidden text-[11px] text-rose-600 mt-1"></p>
+                        </div>
+                        <div>
+                            <label for="setting-image-load-timeout" class="block text-xs font-medium text-app-ink mb-1.5">Image Load Timeout (s)</label>
+                            <input type="number" id="setting-image-load-timeout" min="1" max="30" step="0.5"
+                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
+                            <p id="err-setting-image-load-timeout" class="hidden text-[11px] text-rose-600 mt-1"></p>
+                        </div>
+                        <div>
+                            <label for="setting-hydration-grace" class="block text-xs font-medium text-app-ink mb-1.5">Hydration Grace Period (s)</label>
+                            <input type="number" id="setting-hydration-grace" min="0" max="30" step="0.5"
+                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
+                            <p id="err-setting-hydration-grace" class="hidden text-[11px] text-rose-600 mt-1"></p>
+                        </div>
+                        <div>
+                            <label for="setting-scroll-step" class="block text-xs font-medium text-app-ink mb-1.5">Scroll Step (px)</label>
+                            <input type="number" id="setting-scroll-step" min="100" max="4000" step="50"
+                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
+                            <p id="err-setting-scroll-step" class="hidden text-[11px] text-rose-600 mt-1"></p>
+                        </div>
+                        <div>
+                            <label for="setting-max-capture-height" class="block text-xs font-medium text-app-ink mb-1.5">Max Capture Height (px)</label>
+                            <input type="number" id="setting-max-capture-height" min="1024" max="32768" step="256"
+                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
+                            <p id="err-setting-max-capture-height" class="hidden text-[11px] text-rose-600 mt-1"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
+                    <div class="border-b border-app-border pb-3 mb-4">
+                        <h3 class="text-sm font-semibold text-app-ink">Storage &amp; Cleanup</h3>
+                        <p class="text-xs text-app-muted mt-0.5">Manage retention policy preferences, output folder name, and local browser cache.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-end">
+                        <div>
+                            <label for="setting-stale-retention-hours" class="block text-xs font-medium text-app-ink mb-1.5">Stale Job Retention (hours)</label>
+                            <input type="number" id="setting-stale-retention-hours" min="1" max="720" step="1"
+                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
+                            <p id="err-setting-stale-retention-hours" class="hidden text-[11px] text-rose-600 mt-1"></p>
+                        </div>
+                        <div>
+                            <label for="setting-output-dir" class="block text-xs font-medium text-app-ink mb-1.5">Output Directory</label>
+                            <input type="text" id="setting-output-dir" spellcheck="false" placeholder="captures"
+                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
+                            <p id="err-setting-output-dir" class="hidden text-[11px] text-rose-600 mt-1"></p>
+                        </div>
+                        <div class="flex flex-col">
+                            <button type="button" data-action="settings-purge-cache"
+                                class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-medium text-rose-700 transition-colors">
+                                <i class="fa-solid fa-trash-can text-[11px]"></i>
+                                <span>Purge Local Cache</span>
+                            </button>
+                            <p class="text-[11px] text-app-muted mt-1">Clears stored settings from this browser.</p>
                         </div>
                     </div>
                 </div>
