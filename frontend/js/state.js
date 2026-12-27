@@ -39,6 +39,7 @@ export const activeSession = {
     scope: "all",
     executionMode: "multi",
     maxWorkers: 4,
+    colorSchemes: ["light"],
     cpuCount: null,
     maxWorkersCap: 8,
     defaultWorkers: 4,
@@ -67,6 +68,7 @@ export const zoomState = {
 export function resetSessionState() {
     activeSession.targetUrl = "";
     activeSession.cleanDomain = "";
+    activeSession.colorSchemes = ["light"];
     activeSession.jobId = null;
     activeSession.discoveredUrls = [];
     activeSession.selectedUrls = [];

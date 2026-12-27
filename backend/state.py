@@ -107,7 +107,9 @@ class JobStore:
         message: str = "Initializing browser...",
         status: str = "starting",
         source: str = "web",
+        color_schemes: list[str] | None = None,
     ) -> dict[str, Any]:
+        schemes = list(color_schemes) if color_schemes else ["light"]
         record: dict[str, Any] = {
             "status": status,
             "current": 0,
@@ -117,6 +119,7 @@ class JobStore:
             "output_dir": output_dir,
             "execution_mode": execution_mode,
             "max_workers": max_workers,
+            "color_schemes": schemes,
             "source": source,
             "captured_count": 0,
             "failed_count": 0,
@@ -124,7 +127,7 @@ class JobStore:
         }
         with self._lock:
             self._capture_jobs[job_id] = record
-            return {**record, "failed_pages": []}
+            return {**record, "color_schemes": list(schemes), "failed_pages": []}
 
     def get_capture_job(self, job_id: str) -> dict[str, Any] | None:
         with self._lock:

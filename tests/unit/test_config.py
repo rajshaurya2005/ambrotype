@@ -10,7 +10,9 @@ from backend.config import (
     extension_to_format,
     format_to_media_type,
     format_to_pillow,
+    normalize_color_schemes,
     normalize_format,
+    normalize_pdf_layout,
     resolve_execution_settings,
     validate_http_url,
 )
@@ -100,3 +102,41 @@ def test_format_helpers():
     assert extension_to_format("01_home.JPEG") == "jpg"
     assert extension_to_format("01_home.webp") == "webp"
     assert extension_to_format("notes.txt") is None
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        (None, ["light"]),
+        ([], ["light"]),
+        (["light"], ["light"]),
+        (["DARK"], ["dark"]),
+        (["light", "dark", "light"], ["light", "dark"]),
+        (["dark", "light"], ["dark", "light"]),
+    ],
+)
+def test_normalize_color_schemes_valid(raw, expected):
+    assert normalize_color_schemes(raw) == expected
+
+
+def test_normalize_color_schemes_invalid():
+    with pytest.raises(ValueError):
+        normalize_color_schemes(["sepia"])
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("pages", "pages"),
+        ("PAGES", "pages"),
+        ("contact", "contact"),
+        (" Contact ", "contact"),
+    ],
+)
+def test_normalize_pdf_layout_valid(raw, expected):
+    assert normalize_pdf_layout(raw) == expected
+
+
+def test_normalize_pdf_layout_invalid():
+    with pytest.raises(ValueError):
+        normalize_pdf_layout("grid")

@@ -14,6 +14,7 @@ from backend.config import (
     extension_to_format,
     format_to_media_type,
     normalize_format,
+    normalize_pdf_layout,
 )
 from backend.services.imaging import (
     build_zip_archive,
@@ -21,6 +22,7 @@ from backend.services.imaging import (
     image_sort_key,
     validate_filename_and_resolve,
 )
+from backend.services.pdf_export import build_pdf_export
 from backend.state import job_store
 
 router = APIRouter(prefix="/api", tags=["media"])
@@ -125,4 +127,58 @@ async def download_all(
         zip_path,
         media_type="application/zip",
         filename=f"screenshots_{target_fmt}.zip",
+    )
+
+
+@router.get("/download_pdf/{job_id}")
+async def download_pdf(
+    background_tasks: BackgroundTasks,
+    job_id: str,
+    layout: str = Query("pages"),
+):
+    output_dir = job_store.get_capture_output_dir(job_id)
+    if output_dir is None:
+        raise HTTPException(status_code=404, detail="Job not found")
+    if not os.path.isdir(output_dir):
+        raise HTTPException(status_code=404, detail="Directory not found")
+
+    try:
+        target_layout = normalize_pdf_layout(layout)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    pdf_path = os.path.join(
+        tempfile.gettempdir(),
+        f"screenshots_{job_id}_{target_layout}_{uuid.uuid4().hex[:8]}.pdf",
+    )
+    try:
+        await run_in_threadpool(build_pdf_export, output_dir, pdf_path, target_layout)
+    except ValueError as exc:
+        if os.path.exists(pdf_path):
+            try:
+                os.remove(pdf_path)
+            except OSError:
+                pass
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        if os.path.exists(pdf_path):
+            try:
+                os.remove(pdf_path)
+            except OSError:
+                pass
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+    def cleanup_pdf() -> None:
+        try:
+            if os.path.exists(pdf_path):
+                os.remove(pdf_path)
+        except OSError:
+            pass
+
+    background_tasks.add_task(cleanup_pdf)
+
+    return FileResponse(
+        pdf_path,
+        media_type="application/pdf",
+        filename=f"screenshots_{target_layout}.pdf",
     )

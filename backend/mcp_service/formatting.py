@@ -6,6 +6,7 @@ import tempfile
 from typing import Any
 
 from backend.config import (
+    ALLOWED_COLOR_SCHEMES,
     ALLOWED_FORMATS,
     APP_SLUG,
     DEFAULT_WORKERS,
@@ -51,12 +52,14 @@ def build_capture_response(
     saved_files: list[str],
     failed_pages: list[dict[str, str]],
     elapsed_seconds: float,
+    color_schemes: list[str] | None = None,
 ) -> dict[str, Any]:
     return {
         "job_id": job_id,
         "status": "done",
         "execution_mode": execution_mode,
         "max_workers": max_workers,
+        "color_schemes": list(color_schemes) if color_schemes else ["light"],
         "format": fmt,
         "output_dir": output_dir,
         "requested_count": requested_count,
@@ -159,6 +162,7 @@ def build_engine_status_payload() -> dict[str, Any]:
         "recommended_multi_workers": recommended_multi,
         "supported_scopes": list(SCOPE_TO_MAX_PAGES.keys()),
         "supported_formats": list(ALLOWED_FORMATS),
+        "supported_color_schemes": list(ALLOWED_COLOR_SCHEMES),
         "transports": ["streamable-http", "stdio"],
         "threading_guidance": {
             "single": (

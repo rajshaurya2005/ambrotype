@@ -48,6 +48,26 @@ export function downloadAllZip() {
     showToast(`Exporting ZIP archive (${format.toUpperCase()})…`, "info");
 }
 
+export function downloadPdf(layout = "pages") {
+    if (!activeSession.jobId || activeSession.capturedImages.length === 0) {
+        showToast("No screenshots available to export.", "error");
+        return;
+    }
+
+    const safeLayout = layout === "contact" ? "contact" : "pages";
+    const pdfUrl = `/api/download_pdf/${activeSession.jobId}?layout=${safeLayout}`;
+    const label = safeLayout === "contact" ? "contact sheet" : "pages";
+
+    const a = document.createElement("a");
+    a.href = pdfUrl;
+    a.download = `screenshots_${activeSession.cleanDomain || "export"}_${safeLayout}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+
+    showToast(`Exporting PDF (${label})…`, "info");
+}
+
 export function resetWorkspaceSession() {
     stopDiscoveryPolling();
     stopCapturePolling();
@@ -188,7 +208,10 @@ export function renderResultsGallery({ onOpenZoom } = {}) {
             <div class="min-w-0">
                 <div class="flex items-center justify-between gap-2">
                     <span class="gallery-card-filename text-xs font-mono font-semibold text-app-ink truncate" title="${escapeHtml(displayFilename)}">${escapeHtml(displayFilename)}</span>
-                    <span class="image-format-badge text-[10px] font-mono font-semibold uppercase px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-app-accent shrink-0">${escapeHtml(format)}</span>
+                    <div class="flex items-center gap-1 shrink-0">
+                        ${img.colorScheme ? `<span class="text-[10px] font-mono font-semibold uppercase px-1.5 py-0.5 rounded bg-zinc-200/80 dark:bg-zinc-800 text-app-ink">${escapeHtml(img.colorScheme)}</span>` : ""}
+                        <span class="image-format-badge text-[10px] font-mono font-semibold uppercase px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-app-accent">${escapeHtml(format)}</span>
+                    </div>
                 </div>
                 <p class="text-[11px] font-mono text-app-muted truncate mt-0.5" title="${escapeHtml(img.path)}">${escapeHtml(img.path)}</p>
             </div>
