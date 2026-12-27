@@ -26,20 +26,20 @@ export function showToast(message, type = "info") {
     let icon = "fa-circle-info text-app-accent";
     if (type === "success") {
         accent = "border-l-emerald-500";
-        icon = "fa-circle-check text-emerald-600";
+        icon = "fa-circle-check text-emerald-600 dark:text-emerald-400";
     } else if (type === "warning") {
         accent = "border-l-amber-500";
-        icon = "fa-triangle-exclamation text-amber-600";
+        icon = "fa-triangle-exclamation text-amber-600 dark:text-amber-400";
     } else if (type === "error") {
         accent = "border-l-rose-500";
-        icon = "fa-circle-exclamation text-rose-600";
+        icon = "fa-circle-exclamation text-rose-600 dark:text-rose-400";
     }
 
-    toast.className = `pointer-events-auto p-3.5 rounded-lg bg-white border border-app-border border-l-4 ${accent} shadow-lg transition-all duration-200 transform translate-y-2 opacity-0 flex items-start gap-2.5 text-xs`;
+    toast.className = `pointer-events-auto p-3.5 rounded-lg bg-app-surface border border-app-border border-l-4 ${accent} shadow-lg transition-all duration-200 transform translate-y-2 opacity-0 flex items-start gap-2.5 text-xs`;
     toast.innerHTML = `
         <i class="fa-solid ${icon} mt-0.5 shrink-0"></i>
         <div class="flex-1 text-app-ink leading-snug">${escapeHtml(message)}</div>
-        <button type="button" aria-label="Dismiss notification" class="toast-dismiss-btn text-zinc-400 hover:text-app-ink transition-colors">
+        <button type="button" aria-label="Dismiss notification" class="toast-dismiss-btn text-zinc-400 dark:text-zinc-500 hover:text-app-ink transition-colors">
             <i class="fa-solid fa-xmark"></i>
         </button>
     `;

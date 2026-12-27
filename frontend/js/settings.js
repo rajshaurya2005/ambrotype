@@ -10,6 +10,7 @@ import {
 } from "./settings_schema.js";
 import { onExecutionModeChange, onScopeChange, onWorkerSliderChange } from "./setup.js";
 import { activeSession, appState } from "./state.js";
+import { getThemePreference, setThemePreference } from "./theme.js";
 import { showToast } from "./toast.js";
 
 let savedSettings = { ...DEFAULT_SETTINGS };
@@ -39,15 +40,15 @@ function setStatusBadge(kind, text) {
 
     const styles = {
         saved: {
-            badge: "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-mono font-medium",
+            badge: "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 text-[11px] font-mono font-medium",
             dot: "w-1.5 h-1.5 rounded-full bg-emerald-500",
         },
         dirty: {
-            badge: "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-mono font-medium",
+            badge: "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70 text-[11px] font-mono font-medium",
             dot: "w-1.5 h-1.5 rounded-full bg-amber-500",
         },
         error: {
-            badge: "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-mono font-medium",
+            badge: "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/70 text-[11px] font-mono font-medium",
             dot: "w-1.5 h-1.5 rounded-full bg-rose-500",
         },
     };
@@ -140,7 +141,11 @@ function readAndValidateForm() {
     return { candidate, errorCount };
 }
 
-export function applySettingsToStudio(settings) {
+export function applySettingsToStudio(settings, { syncTheme = true } = {}) {
+    if (syncTheme && settings.theme) {
+        setThemePreference(settings.theme, { persist: true });
+    }
+
     const scopeRadio = document.querySelector(`input[name="scope-selector"][value="${settings.defaultScope}"]`);
     if (scopeRadio) {
         scopeRadio.checked = true;
@@ -253,8 +258,9 @@ function handleImportFile(event) {
 
 export function initSettingsControls() {
     savedSettings = readSettingsFromStorage();
+    savedSettings.theme = getThemePreference();
     populateForm(savedSettings);
-    applySettingsToStudio(savedSettings);
+    applySettingsToStudio(savedSettings, { syncTheme: false });
 
     const view = byId("view-settings");
     if (view) {

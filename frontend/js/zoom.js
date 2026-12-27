@@ -37,7 +37,7 @@ export function updatePanCursorUI(panBtn = byId("zoom-pan-toggle-btn"), modalImg
             panBtn.setAttribute("aria-pressed", "true");
         } else {
             panBtn.className =
-                "w-7 h-7 rounded-md border border-app-border bg-app-bg hover:bg-zinc-100 flex items-center justify-center text-app-muted hover:text-app-ink text-xs transition-colors";
+                "w-7 h-7 rounded-md border border-app-border bg-app-bg hover:bg-zinc-100 dark:hover:bg-white/10 flex items-center justify-center text-app-muted hover:text-app-ink text-xs transition-colors";
             panBtn.setAttribute("aria-pressed", "false");
         }
     }
@@ -56,7 +56,7 @@ export function applyZoomStyles() {
     modalImg.style.transform = "";
     modalImg.style.transformOrigin = "top left";
 
-    const activeBtnClass = "px-2.5 py-1 text-[11px] font-mono font-medium rounded bg-white text-app-accent shadow-sm";
+    const activeBtnClass = "px-2.5 py-1 text-[11px] font-mono font-medium rounded bg-app-surface text-app-accent shadow-sm";
     const idleBtnClass = "px-2.5 py-1 text-[11px] font-mono font-medium rounded text-app-muted hover:text-app-ink";
 
     if (zoomState.mode === "fit") {
@@ -114,14 +114,14 @@ export function buildZoomModalSidebar() {
         item.type = "button";
         item.className = `w-full text-left p-2 rounded-lg border transition-colors flex items-start gap-2 ${
             isActive
-                ? "bg-white border-app-accent/50 shadow-sm"
-                : "bg-transparent border-transparent hover:bg-white/70"
+                ? "bg-app-surface border-app-accent/50 shadow-sm"
+                : "bg-transparent border-transparent hover:bg-white/70 dark:hover:bg-white/5"
         }`;
         item.addEventListener("click", () => switchZoomImage(idx));
 
         item.innerHTML = `
             <span class="w-5 h-5 rounded flex items-center justify-center text-[10px] font-mono font-semibold shrink-0 mt-0.5 ${
-                isActive ? "bg-app-accent text-white" : "bg-zinc-200/80 text-app-muted"
+                isActive ? "bg-app-accent text-white" : "bg-zinc-200/80 dark:bg-zinc-700/70 text-app-muted"
             }">${String(idx + 1).padStart(2, "0")}</span>
             <div class="min-w-0 flex-1">
                 <div class="text-[11px] font-mono font-medium text-app-ink truncate" title="${escapeHtml(displayFilename)}">${escapeHtml(displayFilename)}</div>

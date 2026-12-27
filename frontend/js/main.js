@@ -25,6 +25,7 @@ import {
 } from "./settings.js";
 import { initSetupControls } from "./setup.js";
 import { zoomState } from "./state.js";
+import { initThemeControls, toggleTheme } from "./theme.js";
 import { copyTextFromEl } from "./toast.js";
 import {
     applyZoomStyles,
@@ -140,6 +141,9 @@ function handleActionClick(event) {
         case "settings-purge-cache":
             purgeLocalSettingsCache();
             break;
+        case "toggle-theme":
+            toggleTheme();
+            break;
         default:
             break;
     }
@@ -184,6 +188,7 @@ function bootstrap() {
         }
     });
 
+    initThemeControls();
     initSetupControls({ onEnterSubmit: triggerDiscovery });
     initChecklistControls();
     initSettingsControls();

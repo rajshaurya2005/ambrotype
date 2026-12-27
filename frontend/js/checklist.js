@@ -40,21 +40,21 @@ export function updateChecklistMetrics() {
             if (label) {
                 label.textContent = slug;
                 label.className =
-                    "predicted-filename-label text-[11px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded shrink-0 self-start sm:self-auto";
+                    "predicted-filename-label text-[11px] font-mono text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/70 dark:border-emerald-800/70 px-2 py-0.5 rounded shrink-0 self-start sm:self-auto";
             }
             cb.setAttribute("data-filename", slug);
-            row.classList.remove("opacity-60", "bg-zinc-50");
+            row.classList.remove("opacity-60", "bg-zinc-50", "dark:bg-zinc-900/40");
             row.classList.add("bg-app-bg");
             activeIndex++;
         } else {
             if (label) {
                 label.textContent = "Excluded";
                 label.className =
-                    "predicted-filename-label text-[11px] font-mono text-app-muted bg-zinc-100 border border-app-border px-2 py-0.5 rounded shrink-0 self-start sm:self-auto";
+                    "predicted-filename-label text-[11px] font-mono text-app-muted bg-zinc-100 dark:bg-zinc-800/80 border border-app-border px-2 py-0.5 rounded shrink-0 self-start sm:self-auto";
             }
             cb.removeAttribute("data-filename");
             row.classList.remove("bg-app-bg");
-            row.classList.add("opacity-60", "bg-zinc-50");
+            row.classList.add("opacity-60", "bg-zinc-50", "dark:bg-zinc-900/40");
         }
     });
 }
@@ -142,7 +142,7 @@ export function buildChecklistUI() {
 
         const row = document.createElement("div");
         row.className =
-            "checklist-item-row px-3.5 py-2.5 bg-app-bg hover:bg-zinc-100/80 rounded-lg border border-app-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors cursor-pointer";
+            "checklist-item-row px-3.5 py-2.5 bg-app-bg hover:bg-zinc-100/80 dark:hover:bg-white/5 rounded-lg border border-app-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors cursor-pointer";
         row.dataset.url = url.toLowerCase();
         row.dataset.filename = predictedFilename.toLowerCase();
         row.addEventListener("click", () => toggleChecklistRow(row));
@@ -153,7 +153,7 @@ export function buildChecklistUI() {
                     class="row-checkbox w-4 h-4 accent-blue-600 rounded shrink-0">
                 <span class="text-xs font-mono text-app-ink truncate" title="${escapeHtml(url)}">${escapeHtml(url)}</span>
             </div>
-            <span class="predicted-filename-label text-[11px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded shrink-0 self-start sm:self-auto">
+            <span class="predicted-filename-label text-[11px] font-mono text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/70 dark:border-emerald-800/70 px-2 py-0.5 rounded shrink-0 self-start sm:self-auto">
                 ${escapeHtml(predictedFilename)}
             </span>
         `;

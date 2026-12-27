@@ -112,13 +112,13 @@ export function renderResultsGallery({ onOpenZoom } = {}) {
                     return `<li class="font-mono text-[11px] break-words"><span class="font-semibold">${escapeHtml(urlText)}</span> — ${escapeHtml(reasonText)}</li>`;
                 })
                 .join("");
-            failedBanner.className = "mb-5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-amber-900";
+            failedBanner.className = "mb-5 rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50 dark:bg-amber-950/40 p-3.5 text-amber-900 dark:text-amber-200";
             failedBanner.innerHTML = `
                 <div class="flex items-start gap-2.5">
-                    <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 shrink-0"></i>
+                    <i class="fa-solid fa-triangle-exclamation text-amber-600 dark:text-amber-400 mt-0.5 shrink-0"></i>
                     <div class="min-w-0 flex-1">
                         <p class="text-xs font-semibold">${failedPages.length} page${failedPages.length === 1 ? "" : "s"} skipped (failed to load or remained blank)</p>
-                        <ul class="mt-1.5 space-y-1 text-amber-800/90">${itemsHtml}</ul>
+                        <ul class="mt-1.5 space-y-1 text-amber-800/90 dark:text-amber-200/90">${itemsHtml}</ul>
                     </div>
                 </div>
             `;
@@ -135,7 +135,7 @@ export function renderResultsGallery({ onOpenZoom } = {}) {
         const empty = document.createElement("div");
         empty.className = "col-span-full p-8 text-center rounded-xl border border-app-border bg-app-bg";
         empty.innerHTML = `
-            <div class="w-10 h-10 rounded-full bg-zinc-100 border border-app-border flex items-center justify-center mx-auto mb-3 text-app-muted">
+            <div class="w-10 h-10 rounded-full bg-zinc-100 dark:bg-zinc-800 border border-app-border flex items-center justify-center mx-auto mb-3 text-app-muted">
                 <i class="fa-regular fa-image"></i>
             </div>
             <div class="text-sm font-semibold text-app-ink">No screenshots available</div>
@@ -148,7 +148,7 @@ export function renderResultsGallery({ onOpenZoom } = {}) {
             </p>
             <div class="mt-4 flex items-center justify-center gap-2">
                 <button type="button" data-empty-back
-                    class="px-3 py-1.5 rounded-lg border border-app-border bg-white hover:bg-zinc-50 text-xs font-medium text-app-ink transition-colors">
+                    class="px-3 py-1.5 rounded-lg border border-app-border bg-app-surface hover:bg-zinc-50 dark:hover:bg-white/5 text-xs font-medium text-app-ink transition-colors">
                     Back to Selection
                 </button>
                 <button type="button" data-empty-reset
@@ -172,14 +172,14 @@ export function renderResultsGallery({ onOpenZoom } = {}) {
         const displayFilename = formatFilenameWithExt(img.filename, format);
         const card = document.createElement("div");
         card.className =
-            "bg-app-bg rounded-xl border border-app-border p-3 hover:border-zinc-300 transition-all flex flex-col justify-between group";
+            "bg-app-bg rounded-xl border border-app-border p-3 hover:border-zinc-300 dark:hover:border-zinc-600 transition-all flex flex-col justify-between group";
 
         card.innerHTML = `
-            <button type="button" class="relative overflow-hidden rounded-lg border border-app-border bg-white aspect-video mb-3 cursor-zoom-in block w-full text-left focus:outline-none focus:ring-2 focus:ring-app-accent/40" data-zoom-idx="${idx}" aria-label="Inspect ${escapeHtml(displayFilename)}">
+            <button type="button" class="relative overflow-hidden rounded-lg border border-app-border bg-app-surface aspect-video mb-3 cursor-zoom-in block w-full text-left focus:outline-none focus:ring-2 focus:ring-app-accent/40" data-zoom-idx="${idx}" aria-label="Inspect ${escapeHtml(displayFilename)}">
                 <img src="${escapeHtml(imageSrc)}" alt="${escapeHtml(displayFilename)}" loading="lazy"
                     class="object-cover object-top w-full h-full group-hover:scale-[1.02] transition-transform duration-200">
                 <div class="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <span class="bg-white text-app-ink px-2.5 py-1 rounded-md text-[11px] font-medium shadow-sm">
+                    <span class="bg-app-surface text-app-ink px-2.5 py-1 rounded-md text-[11px] font-medium shadow-sm border border-app-border">
                         <i class="fa-solid fa-magnifying-glass-plus mr-1 text-app-accent"></i>Inspect
                     </span>
                 </div>
@@ -188,7 +188,7 @@ export function renderResultsGallery({ onOpenZoom } = {}) {
             <div class="min-w-0">
                 <div class="flex items-center justify-between gap-2">
                     <span class="gallery-card-filename text-xs font-mono font-semibold text-app-ink truncate" title="${escapeHtml(displayFilename)}">${escapeHtml(displayFilename)}</span>
-                    <span class="image-format-badge text-[10px] font-mono font-semibold uppercase px-1.5 py-0.5 rounded bg-blue-50 text-app-accent shrink-0">${escapeHtml(format)}</span>
+                    <span class="image-format-badge text-[10px] font-mono font-semibold uppercase px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-app-accent shrink-0">${escapeHtml(format)}</span>
                 </div>
                 <p class="text-[11px] font-mono text-app-muted truncate mt-0.5" title="${escapeHtml(img.path)}">${escapeHtml(img.path)}</p>
             </div>
