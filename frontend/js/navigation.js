@@ -2,9 +2,9 @@ import { byId } from "./dom.js";
 import { SHORT_STAGE_NAMES, STAGE_NAMES, activeSession, appState } from "./state.js";
 
 const ACTIVE_NAV_CLASS =
-    "flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2 px-3 py-1.5 md:py-2 rounded-lg text-xs font-medium transition-colors bg-white text-app-ink shadow-sm border border-app-border";
+    "flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2 px-3 py-1.5 md:py-2 rounded-lg text-xs font-medium transition-colors bg-app-surface text-app-ink shadow-sm border border-app-border";
 const IDLE_NAV_CLASS =
-    "flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2 px-3 py-1.5 md:py-2 rounded-lg text-xs font-medium transition-colors text-app-muted hover:text-app-ink hover:bg-white/60 border border-transparent";
+    "flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2 px-3 py-1.5 md:py-2 rounded-lg text-xs font-medium transition-colors text-app-muted hover:text-app-ink hover:bg-white/60 dark:hover:bg-white/5 border border-transparent";
 
 let mcpActivatedHandler = null;
 
@@ -64,7 +64,7 @@ export function switchWorkspacePhase(phaseNum) {
         const badge = byId(`step-badge-${i}`);
         if (badge) {
             if (i < phaseNum) {
-                badge.className = "px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-medium";
+                badge.className = "px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 font-medium";
             } else if (i === phaseNum) {
                 badge.className = "px-2 py-0.5 rounded-md bg-app-accent text-white font-medium";
             } else {

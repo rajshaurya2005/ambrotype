@@ -98,7 +98,7 @@ function formatToolDescriptionHtml(desc) {
     return escaped
         .replace(
             /`([^`]+)`/g,
-            '<code class="px-1 py-0.5 rounded bg-zinc-200/70 font-mono text-[10px] text-app-ink">$1</code>'
+            '<code class="px-1 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-700/70 font-mono text-[10px] text-app-ink">$1</code>'
         )
         .replace(/\r?\n\r?\n/g, "<br><br>")
         .replace(/\r?\n/g, "<br>");
@@ -163,7 +163,7 @@ export function switchMcpConfigTab(tab) {
         const isActive = t === tab;
         btn.setAttribute("aria-selected", String(isActive));
         if (isActive) {
-            btn.className = "px-3 py-1 rounded-md text-xs font-medium bg-white text-app-ink shadow-sm transition-colors";
+            btn.className = "px-3 py-1 rounded-md text-xs font-medium bg-app-surface text-app-ink shadow-sm transition-colors";
         } else {
             btn.className = "px-3 py-1 rounded-md text-xs font-medium text-app-muted hover:text-app-ink transition-colors";
         }

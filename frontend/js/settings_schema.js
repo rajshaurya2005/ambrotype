@@ -1,6 +1,7 @@
 export const SETTINGS_STORAGE_KEY = "ambrotype.settings.v1";
 
 export const DEFAULT_SETTINGS = {
+    theme: "system",
     defaultScope: "all",
     defaultExecutionMode: "multi",
     defaultWorkers: 4,
@@ -31,6 +32,7 @@ export const NUMERIC_RULES = [
 ];
 
 export const SELECT_FIELDS = [
+    { key: "theme", id: "setting-theme", allowed: ["system", "light", "dark"] },
     { key: "defaultScope", id: "setting-default-scope", allowed: ["all", "top50", "single"] },
     { key: "defaultExecutionMode", id: "setting-default-mode", allowed: ["multi", "single"] },
     { key: "defaultExportFormat", id: "setting-default-format", allowed: ["png", "webp", "jpg"] },

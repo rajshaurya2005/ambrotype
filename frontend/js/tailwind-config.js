@@ -1,4 +1,5 @@
 tailwind.config = {
+    darkMode: "class",
     theme: {
         extend: {
             fontFamily: {
@@ -7,14 +8,14 @@ tailwind.config = {
             },
             colors: {
                 app: {
-                    bg: "#F8F9FB",
-                    sidebar: "#F3F4F6",
-                    surface: "#FFFFFF",
-                    border: "#E4E6EB",
-                    ink: "#111318",
-                    muted: "#5C6370",
-                    accent: "#2563EB",
-                    accentDark: "#1D4ED8",
+                    bg: "var(--app-bg)",
+                    sidebar: "var(--sidebar-bg)",
+                    surface: "var(--surface)",
+                    border: "var(--border)",
+                    ink: "var(--text-primary)",
+                    muted: "var(--text-secondary)",
+                    accent: "var(--accent)",
+                    accentDark: "var(--accent-hover)",
                 },
             },
         },

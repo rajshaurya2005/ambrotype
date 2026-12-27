@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <script src="js/tailwind-config.js"></script>
+    <script src="js/theme-init.js"></script>
 
     <link rel="stylesheet" href="styles.css">
 </head>
@@ -33,22 +34,28 @@
                     <div class="hidden sm:block text-[10px] font-mono text-app-muted truncate">Glass-Plate Capture</div>
                 </div>
             </div>
-            <span class="md:hidden lg:inline-block text-[10px] font-mono font-medium px-1.5 py-0.5 rounded bg-white border border-app-border text-app-muted shrink-0">LOCAL</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-action="toggle-theme" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false"
+                    class="w-7 h-7 rounded-md border border-app-border bg-app-surface hover:bg-zinc-100 dark:bg-zinc-800/80 dark:hover:bg-white/10 dark:hover:bg-app-surface/10 text-app-muted hover:text-app-ink flex items-center justify-center transition-colors shrink-0">
+                    <i class="fa-solid fa-moon text-xs"></i>
+                </button>
+                <span class="md:hidden lg:inline-block text-[10px] font-mono font-medium px-1.5 py-0.5 rounded bg-app-surface border border-app-border text-app-muted shrink-0">LOCAL</span>
+            </div>
         </div>
 
         <nav class="px-3 py-1.5 md:p-3 flex md:flex-col gap-1.5" aria-label="Workspace Navigation">
             <button type="button" id="nav-btn-studio" data-action="switch-view" data-view="studio" aria-current="page"
-                class="flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2 px-3 py-1.5 md:py-2 rounded-lg text-xs font-medium transition-colors bg-white text-app-ink shadow-sm border border-app-border">
+                class="flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2 px-3 py-1.5 md:py-2 rounded-lg text-xs font-medium transition-colors bg-app-surface text-app-ink shadow-sm border border-app-border">
                 <i class="fa-solid fa-layer-group w-4 text-center text-app-accent"></i>
                 <span>Capture Studio</span>
             </button>
             <button type="button" id="nav-btn-mcp" data-action="switch-view" data-view="mcp"
-                class="flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2 px-3 py-1.5 md:py-2 rounded-lg text-xs font-medium transition-colors text-app-muted hover:text-app-ink hover:bg-white/60 border border-transparent">
+                class="flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2 px-3 py-1.5 md:py-2 rounded-lg text-xs font-medium transition-colors text-app-muted hover:text-app-ink hover:bg-app-surface/60 dark:bg-app-surface/5 border border-transparent">
                 <i class="fa-solid fa-plug w-4 text-center"></i>
                 <span>MCP Console</span>
             </button>
             <button type="button" id="nav-btn-settings" data-action="switch-view" data-view="settings"
-                class="flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2 px-3 py-1.5 md:py-2 rounded-lg text-xs font-medium transition-colors text-app-muted hover:text-app-ink hover:bg-white/60 border border-transparent">
+                class="flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2 px-3 py-1.5 md:py-2 rounded-lg text-xs font-medium transition-colors text-app-muted hover:text-app-ink hover:bg-app-surface/60 dark:bg-app-surface/5 border border-transparent">
                 <i class="fa-solid fa-sliders w-4 text-center"></i>
                 <span>Settings</span>
             </button>
@@ -57,7 +64,7 @@
         <div class="hidden md:flex flex-col gap-3 px-3 py-2 flex-grow overflow-y-auto">
             <div class="border-t border-app-border pt-3">
                 <div class="px-1 text-[10px] font-mono uppercase tracking-wider text-app-muted mb-2">Current Session</div>
-                <div class="bg-white border border-app-border rounded-lg p-3 space-y-2 text-xs">
+                <div class="bg-app-surface border border-app-border rounded-lg p-3 space-y-2 text-xs">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-app-muted">Stage</span>
                         <span id="sidebar-stage-label" class="font-mono font-medium text-app-ink truncate">1. Configure</span>
@@ -78,13 +85,13 @@
             </div>
 
             <button type="button" id="sidebar-reset-btn" data-action="reset-session"
-                class="hidden w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-app-border bg-white hover:bg-zinc-50 text-xs font-medium text-app-muted hover:text-app-ink transition-colors">
+                class="hidden w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-app-border bg-app-surface hover:bg-zinc-50 dark:bg-zinc-900/50 dark:hover:bg-white/5 text-xs font-medium text-app-muted hover:text-app-ink transition-colors">
                 <i class="fa-solid fa-rotate-left text-[11px]"></i>
                 <span>New Capture Session</span>
             </button>
         </div>
 
-        <div class="hidden md:block p-3 border-t border-app-border bg-white/50">
+        <div class="hidden md:block p-3 border-t border-app-border bg-app-surface/60">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
                     <span id="engine-status-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
@@ -95,7 +102,7 @@
                 </div>
                 <button type="button" data-action="refresh-mcp" title="Refresh local server status"
                     aria-label="Refresh local server status"
-                    class="w-7 h-7 rounded-md border border-app-border bg-white hover:bg-zinc-50 text-app-muted hover:text-app-ink flex items-center justify-center transition-colors shrink-0">
+                    class="w-7 h-7 rounded-md border border-app-border bg-app-surface hover:bg-zinc-50 dark:bg-zinc-900/50 dark:hover:bg-white/5 text-app-muted hover:text-app-ink flex items-center justify-center transition-colors shrink-0">
                     <i id="sidebar-refresh-icon" class="fa-solid fa-arrows-rotate text-[10px]"></i>
                 </button>
             </div>
@@ -108,23 +115,23 @@
 
     <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
 
-        <header class="h-10 md:h-14 bg-white border-b border-app-border px-3 md:px-4 lg:px-6 flex items-center justify-between gap-3 shrink-0">
+        <header class="h-10 md:h-14 bg-app-surface border-b border-app-border px-3 md:px-4 lg:px-6 flex items-center justify-between gap-3 shrink-0">
             <div class="flex items-center gap-2.5 lg:gap-3 min-w-0">
                 <h1 id="topbar-view-title" class="hidden md:block text-sm font-semibold text-app-ink shrink-0 whitespace-nowrap">Capture Studio</h1>
-                <span id="topbar-title-divider" class="hidden xl:inline-block text-zinc-300 shrink-0">|</span>
+                <span id="topbar-title-divider" class="hidden xl:inline-block text-zinc-300 dark:text-zinc-600 shrink-0">|</span>
                 <span id="studio-step-compact"
-                    class="inline-flex xl:hidden items-center px-2 py-0.5 rounded-md bg-blue-50 text-app-accent text-[11px] font-mono font-medium shrink-0 whitespace-nowrap">
+                    class="inline-flex xl:hidden items-center px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-app-accent text-[11px] font-mono font-medium shrink-0 whitespace-nowrap">
                     Step 1/5 · Configure
                 </span>
                 <div id="studio-stepper" class="hidden xl:flex items-center gap-1 text-[11px] font-mono whitespace-nowrap shrink-0">
                     <span id="step-badge-1" class="px-2 py-0.5 rounded-md bg-app-accent text-white font-medium">1. Configure</span>
-                    <span class="text-zinc-300">/</span>
+                    <span class="text-zinc-300 dark:text-zinc-600">/</span>
                     <span id="step-badge-2" class="px-2 py-0.5 rounded-md text-app-muted">2. Discover</span>
-                    <span class="text-zinc-300">/</span>
+                    <span class="text-zinc-300 dark:text-zinc-600">/</span>
                     <span id="step-badge-3" class="px-2 py-0.5 rounded-md text-app-muted">3. Select</span>
-                    <span class="text-zinc-300">/</span>
+                    <span class="text-zinc-300 dark:text-zinc-600">/</span>
                     <span id="step-badge-4" class="px-2 py-0.5 rounded-md text-app-muted">4. Capture</span>
-                    <span class="text-zinc-300">/</span>
+                    <span class="text-zinc-300 dark:text-zinc-600">/</span>
                     <span id="step-badge-5" class="px-2 py-0.5 rounded-md text-app-muted">5. Export</span>
                 </div>
             </div>
@@ -132,12 +139,12 @@
             <div class="flex items-center gap-2 shrink-0 md:hidden">
                 <button type="button" id="topbar-status-pill" data-action="refresh-mcp"
                     title="Refresh local server status" aria-label="Refresh local server status"
-                    class="inline-flex md:hidden items-center gap-1.5 px-2.5 py-1 rounded-full border border-app-border bg-app-bg hover:bg-zinc-100 text-[11px] font-mono text-app-muted transition-colors">
+                    class="inline-flex md:hidden items-center gap-1.5 px-2.5 py-1 rounded-full border border-app-border bg-app-bg hover:bg-zinc-100 dark:bg-zinc-800/80 dark:hover:bg-white/10 text-[11px] font-mono text-app-muted transition-colors">
                     <span id="topbar-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
                     <span id="topbar-status-text" class="truncate max-w-[160px]">127.0.0.1:8000</span>
                 </button>
                 <button type="button" id="topbar-reset-btn" data-action="reset-session"
-                    class="hidden md:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-app-border bg-white hover:bg-zinc-50 text-xs font-medium text-app-muted hover:text-app-ink transition-colors">
+                    class="hidden md:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-app-border bg-app-surface hover:bg-zinc-50 dark:bg-zinc-900/50 dark:hover:bg-white/5 text-xs font-medium text-app-muted hover:text-app-ink transition-colors">
                     <i class="fa-solid fa-rotate-left text-[10px]"></i>
                     <span>Reset</span>
                 </button>
@@ -148,7 +155,7 @@
 
             <section id="view-studio" class="max-w-5xl mx-auto space-y-4">
 
-                <div id="phase-1-container" class="bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
+                <div id="phase-1-container" class="bg-app-surface border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
                     <div class="border-b border-app-border pb-3.5 mb-4">
                         <h2 class="text-base font-semibold text-app-ink">New Capture Job</h2>
                         <p class="text-xs text-app-muted mt-0.5">Enter a URL, choose how many pages to scan, and pick how many browser windows run at once.</p>
@@ -166,9 +173,9 @@
                                     </span>
                                     <input type="text" id="target-url-input" placeholder="https://example.com"
                                         autocomplete="off" spellcheck="false" aria-describedby="url-validation-error"
-                                        class="w-full pl-9 pr-9 py-2 bg-app-bg border border-app-border rounded-lg text-sm font-mono text-app-ink placeholder:text-zinc-400 focus:outline-none focus:border-app-accent focus:bg-white transition-colors">
+                                        class="w-full pl-9 pr-9 py-2 bg-app-bg border border-app-border rounded-lg text-sm font-mono text-app-ink placeholder:text-zinc-400 dark:placeholder:text-zinc-500 dark:text-zinc-500 focus:outline-none focus:border-app-accent focus:bg-app-surface transition-colors">
                                     <button type="button" id="btn-clear-url" aria-label="Clear URL" title="Clear URL"
-                                        class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md text-zinc-400 hover:text-app-ink hover:bg-zinc-200/70 flex items-center justify-center transition-colors">
+                                        class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md text-zinc-400 dark:text-zinc-500 hover:text-app-ink hover:bg-zinc-200/70 dark:hover:bg-white/10 flex items-center justify-center transition-colors">
                                         <i class="fa-solid fa-xmark text-xs"></i>
                                     </button>
                                 </div>
@@ -179,7 +186,7 @@
                                 </button>
                             </div>
                             <p id="url-validation-error" role="alert"
-                                class="hidden text-xs text-rose-600 mt-1.5 flex items-center gap-1.5"></p>
+                                class="hidden text-xs text-rose-600 dark:text-rose-400 mt-1.5 flex items-center gap-1.5"></p>
                             <p class="text-[11px] text-app-muted mt-1.5">
                                 Runs locally via headless Chrome on your machine. Supports public websites and local dev servers (e.g., <span class="font-mono text-app-ink">http://localhost:3000</span>).
                             </p>
@@ -188,21 +195,21 @@
                         <div>
                             <div class="text-xs font-medium text-app-ink mb-2">Crawl Scope</div>
                             <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-                                <label class="option-card relative flex flex-col p-3 rounded-lg border border-app-border cursor-pointer hover:border-zinc-300 transition-all">
+                                <label class="option-card relative flex flex-col p-3 rounded-lg border border-app-border cursor-pointer hover:border-zinc-300 dark:hover:border-zinc-600 transition-all">
                                     <input type="radio" name="scope-selector" value="all" checked
                                         class="absolute right-3 top-3 accent-blue-600">
                                     <span class="text-xs font-semibold text-app-ink pr-5">All Links Found</span>
                                     <span class="text-[11px] text-app-muted mt-1 leading-snug">Recursively discovers internal links across the site (up to 100 pages).</span>
                                 </label>
 
-                                <label class="option-card relative flex flex-col p-3 rounded-lg border border-app-border cursor-pointer hover:border-zinc-300 transition-all">
+                                <label class="option-card relative flex flex-col p-3 rounded-lg border border-app-border cursor-pointer hover:border-zinc-300 dark:hover:border-zinc-600 transition-all">
                                     <input type="radio" name="scope-selector" value="top50"
                                         class="absolute right-3 top-3 accent-blue-600">
                                     <span class="text-xs font-semibold text-app-ink pr-5">Top 50 Pages</span>
                                     <span class="text-[11px] text-app-muted mt-1 leading-snug">Stops link discovery once the first 50 internal pages are mapped.</span>
                                 </label>
 
-                                <label class="option-card relative flex flex-col p-3 rounded-lg border border-app-border cursor-pointer hover:border-zinc-300 transition-all">
+                                <label class="option-card relative flex flex-col p-3 rounded-lg border border-app-border cursor-pointer hover:border-zinc-300 dark:hover:border-zinc-600 transition-all">
                                     <input type="radio" name="scope-selector" value="single"
                                         class="absolute right-3 top-3 accent-blue-600">
                                     <span class="text-xs font-semibold text-app-ink pr-5">This URL Only</span>
@@ -218,26 +225,26 @@
                             </div>
 
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                                <label class="option-card relative flex flex-col p-3.5 rounded-lg border border-app-border cursor-pointer hover:border-zinc-300 transition-all">
+                                <label class="option-card relative flex flex-col p-3.5 rounded-lg border border-app-border cursor-pointer hover:border-zinc-300 dark:hover:border-zinc-600 transition-all">
                                     <input type="radio" name="execution-mode" value="single"
                                         class="absolute right-3 top-3.5 accent-blue-600">
                                     <div class="flex items-center gap-2 pr-5">
                                         <i class="fa-solid fa-window-maximize text-app-muted text-xs"></i>
                                         <span class="text-xs font-semibold text-app-ink">Single-Threaded</span>
-                                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 text-app-muted">1 browser</span>
+                                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800/80 text-app-muted">1 browser</span>
                                     </div>
                                     <p class="text-[11px] text-app-muted mt-1 leading-snug">
                                         Opens one browser window after another. Uses very little CPU &amp; memory, and is gentlest on older laptops or rate-limited sites.
                                     </p>
                                 </label>
 
-                                <label class="option-card relative flex flex-col p-3.5 rounded-lg border border-app-border cursor-pointer hover:border-zinc-300 transition-all">
+                                <label class="option-card relative flex flex-col p-3.5 rounded-lg border border-app-border cursor-pointer hover:border-zinc-300 dark:hover:border-zinc-600 transition-all">
                                     <input type="radio" name="execution-mode" value="multi" checked
                                         class="absolute right-3 top-3.5 accent-blue-600">
                                     <div class="flex items-center gap-2 pr-5">
                                         <i class="fa-solid fa-table-columns text-app-accent text-xs"></i>
                                         <span class="text-xs font-semibold text-app-ink">Multi-Threaded</span>
-                                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-50 text-app-accent font-medium">2x–4x faster</span>
+                                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-950/60 text-app-accent font-medium">2x–4x faster</span>
                                     </div>
                                     <p class="text-[11px] text-app-muted mt-1 leading-snug">
                                         Opens several browser windows side-by-side at once. Greatly speeds up multi-page sites, while using more CPU &amp; RAM.
@@ -264,12 +271,12 @@
                             </div>
 
                             <div id="single-page-mode-note"
-                                class="hidden mt-2 flex items-center gap-2 px-3 py-2 rounded-lg bg-zinc-50 border border-app-border text-[11px] font-mono text-app-muted">
+                                class="hidden mt-2 flex items-center gap-2 px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-900/50 border border-app-border text-[11px] font-mono text-app-muted">
                                 <i class="fa-solid fa-circle-info text-app-accent shrink-0"></i>
                                 <span>Single-page capture uses 1 browser automatically — multi-threading only speeds up multi-page crawls.</span>
                             </div>
 
-                            <div class="mt-2.5 flex items-start gap-2 px-3 py-2 rounded-lg bg-blue-50/60 border border-blue-100 text-[11px] text-slate-700 leading-snug">
+                            <div class="mt-2.5 flex items-start gap-2 px-3 py-2 rounded-lg bg-blue-50 dark:bg-blue-950/60/60 dark:bg-blue-950/35 border border-blue-100 dark:border-blue-900/60 text-[11px] text-slate-700 dark:text-slate-300 leading-snug">
                                 <i class="fa-solid fa-circle-info text-app-accent mt-0.5 shrink-0"></i>
                                 <span>
                                     <strong class="font-semibold text-app-ink">Does multi-threading always make it faster?</strong>
@@ -281,7 +288,7 @@
                     </div>
                 </div>
 
-                <div id="phase-2-container" class="hidden bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
+                <div id="phase-2-container" class="hidden bg-app-surface border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
                     <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-app-border mb-5">
                         <div class="min-w-0">
                             <h2 class="text-base font-semibold text-app-ink">Discovering Pages</h2>
@@ -291,7 +298,7 @@
                             <span id="discover-mode-pill" class="px-2.5 py-1 rounded-md bg-app-bg border border-app-border text-[11px] font-mono text-app-ink">
                                 Multi-Threaded · 4 workers
                             </span>
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-50 text-app-accent text-[11px] font-mono font-medium">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-50 dark:bg-blue-950/60 text-app-accent text-[11px] font-mono font-medium">
                                 <span class="w-1.5 h-1.5 rounded-full bg-app-accent animate-ping"></span>
                                 <span>Scanning</span>
                             </span>
@@ -301,7 +308,7 @@
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
                         <div class="lg:col-span-4 bg-app-bg border border-app-border rounded-lg p-5 flex flex-col justify-between">
                             <div class="flex flex-col items-center justify-center py-4">
-                                <div class="relative w-24 h-24 rounded-full border border-blue-200 flex items-center justify-center">
+                                <div class="relative w-24 h-24 rounded-full border border-blue-200 dark:border-blue-800/70 flex items-center justify-center">
                                     <div class="absolute inset-0 rounded-full border-2 border-transparent border-t-app-accent animate-spin"></div>
                                     <div class="text-center">
                                         <div id="live-discovered-counter" class="text-3xl font-bold font-mono tabular-nums text-app-ink">0</div>
@@ -329,7 +336,7 @@
                             <div class="flex items-center justify-between gap-2 mb-2">
                                 <div class="text-[11px] font-mono uppercase tracking-wider text-app-muted">Discovery Stream</div>
                                 <button type="button" data-copy-btn data-action="copy-el" data-copy-target="live-scanning-log-feed" data-copy-label="Discovery log"
-                                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-app-bg hover:bg-zinc-200/70 border border-app-border text-[10px] font-mono text-app-muted hover:text-app-ink transition-colors">
+                                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-app-bg hover:bg-zinc-200/70 dark:hover:bg-white/10 border border-app-border text-[10px] font-mono text-app-muted hover:text-app-ink transition-colors">
                                     <i class="fa-regular fa-copy text-[9px]"></i>
                                     <span>Copy Log</span>
                                 </button>
@@ -342,7 +349,7 @@
 
                     <div id="discover-error-actions" class="hidden mt-4 pt-4 border-t border-app-border flex flex-wrap items-center justify-end gap-2">
                         <button type="button" data-action="switch-phase" data-phase="1"
-                            class="px-3.5 py-1.5 rounded-lg border border-app-border bg-white hover:bg-zinc-50 text-xs font-medium text-app-ink transition-colors">
+                            class="px-3.5 py-1.5 rounded-lg border border-app-border bg-app-surface hover:bg-zinc-50 dark:bg-zinc-900/50 dark:hover:bg-white/5 text-xs font-medium text-app-ink transition-colors">
                             <i class="fa-solid fa-arrow-left text-[10px] mr-1.5"></i>Back to Setup
                         </button>
                         <button type="button" data-action="start-discovery"
@@ -352,7 +359,7 @@
                     </div>
                 </div>
 
-                <div id="phase-3-container" class="hidden bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
+                <div id="phase-3-container" class="hidden bg-app-surface border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
                     <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-app-border mb-4">
                         <div>
                             <h2 class="text-base font-semibold text-app-ink">Select Pages to Capture</h2>
@@ -360,15 +367,15 @@
                         </div>
                         <div class="flex items-center gap-2">
                             <button type="button" data-action="switch-phase" data-phase="1"
-                                class="px-3 py-1.5 rounded-md border border-app-border bg-white hover:bg-zinc-50 text-xs font-medium text-app-muted hover:text-app-ink transition-colors">
+                                class="px-3 py-1.5 rounded-md border border-app-border bg-app-surface hover:bg-zinc-50 dark:bg-zinc-900/50 dark:hover:bg-white/5 text-xs font-medium text-app-muted hover:text-app-ink transition-colors">
                                 <i class="fa-solid fa-arrow-left text-[10px] mr-1"></i>Back
                             </button>
                             <button type="button" data-action="checklist-select-all"
-                                class="px-3 py-1.5 rounded-md border border-app-border bg-app-bg hover:bg-zinc-200/70 text-xs font-medium text-app-ink transition-colors">
+                                class="px-3 py-1.5 rounded-md border border-app-border bg-app-bg hover:bg-zinc-200/70 dark:hover:bg-white/10 text-xs font-medium text-app-ink transition-colors">
                                 Select All
                             </button>
                             <button type="button" data-action="checklist-clear-all"
-                                class="px-3 py-1.5 rounded-md border border-app-border bg-app-bg hover:bg-zinc-200/70 text-xs font-medium text-app-ink transition-colors">
+                                class="px-3 py-1.5 rounded-md border border-app-border bg-app-bg hover:bg-zinc-200/70 dark:hover:bg-white/10 text-xs font-medium text-app-ink transition-colors">
                                 Clear All
                             </button>
                         </div>
@@ -381,9 +388,9 @@
                             </span>
                             <input type="search" id="checklist-filter-input" placeholder="Filter discovered URLs…"
                                 autocomplete="off" spellcheck="false" aria-label="Filter discovered URLs"
-                                class="w-full pl-8 pr-8 py-1.5 bg-app-bg border border-app-border rounded-lg text-xs font-mono text-app-ink placeholder:text-zinc-400 focus:outline-none focus:border-app-accent focus:bg-white transition-colors">
+                                class="w-full pl-8 pr-8 py-1.5 bg-app-bg border border-app-border rounded-lg text-xs font-mono text-app-ink placeholder:text-zinc-400 dark:placeholder:text-zinc-500 dark:text-zinc-500 focus:outline-none focus:border-app-accent focus:bg-app-surface transition-colors">
                             <button type="button" id="btn-checklist-clear-filter" aria-label="Clear filter" title="Clear filter"
-                                class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded text-zinc-400 hover:text-app-ink hover:bg-zinc-200/70 flex items-center justify-center transition-colors">
+                                class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded text-zinc-400 dark:text-zinc-500 hover:text-app-ink hover:bg-zinc-200/70 dark:hover:bg-white/10 flex items-center justify-center transition-colors">
                                 <i class="fa-solid fa-xmark text-[10px]"></i>
                             </button>
                         </div>
@@ -394,7 +401,7 @@
 
                     <div class="mt-5 pt-4 border-t border-app-border flex flex-col sm:flex-row items-center justify-between gap-3">
                         <div class="flex flex-wrap items-center gap-2.5 text-xs">
-                            <span id="selected-badge-count" class="px-2.5 py-1 rounded-md bg-blue-50 text-app-accent font-mono font-semibold tabular-nums">0 of 0 selected</span>
+                            <span id="selected-badge-count" class="px-2.5 py-1 rounded-md bg-blue-50 dark:bg-blue-950/60 text-app-accent font-mono font-semibold tabular-nums">0 of 0 selected</span>
                             <span id="checklist-mode-summary" class="text-app-muted font-mono text-[11px]">Multi-Threaded · 4 workers</span>
                         </div>
                         <button type="button" id="btn-start-capture" data-action="start-capture"
@@ -405,13 +412,13 @@
                     </div>
                 </div>
 
-                <div id="phase-4-container" class="hidden bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
+                <div id="phase-4-container" class="hidden bg-app-surface border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
                     <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-app-border mb-5">
                         <div>
                             <h2 class="text-base font-semibold text-app-ink">Capturing Screenshots</h2>
                             <p class="text-xs text-app-muted mt-0.5">Rendering full-page layouts and scrolling lazy-loaded elements.</p>
                         </div>
-                        <span id="capture-mode-pill" class="px-2.5 py-1 rounded-md bg-blue-50 text-app-accent text-[11px] font-mono font-medium">
+                        <span id="capture-mode-pill" class="px-2.5 py-1 rounded-md bg-blue-50 dark:bg-blue-950/60 text-app-accent text-[11px] font-mono font-medium">
                             Multi-Threaded · 4 workers
                         </span>
                     </div>
@@ -437,7 +444,7 @@
                                 <span class="text-app-muted">Progress</span>
                                 <span id="capture-progress-text" class="font-semibold text-app-ink tabular-nums">0 of 0 pages</span>
                             </div>
-                            <div class="w-full h-3 bg-zinc-100 rounded-full overflow-hidden border border-app-border">
+                            <div class="w-full h-3 bg-zinc-100 dark:bg-zinc-800/80 rounded-full overflow-hidden border border-app-border">
                                 <div id="capture-progress-bar-indicator"
                                     class="progress-bar-animated h-full bg-app-accent transition-all duration-300"
                                     style="width: 0%"></div>
@@ -448,7 +455,7 @@
                             <div class="flex items-center justify-between gap-2 mb-1.5">
                                 <div class="text-[11px] font-mono uppercase tracking-wider text-app-muted">Capture Log</div>
                                 <button type="button" data-copy-btn data-action="copy-el" data-copy-target="capture-live-log-feed" data-copy-label="Capture log"
-                                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-app-bg hover:bg-zinc-200/70 border border-app-border text-[10px] font-mono text-app-muted hover:text-app-ink transition-colors">
+                                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-app-bg hover:bg-zinc-200/70 dark:hover:bg-white/10 border border-app-border text-[10px] font-mono text-app-muted hover:text-app-ink transition-colors">
                                     <i class="fa-regular fa-copy text-[9px]"></i>
                                     <span>Copy Log</span>
                                 </button>
@@ -461,7 +468,7 @@
 
                     <div id="capture-error-actions" class="hidden mt-5 pt-4 border-t border-app-border flex flex-wrap items-center justify-end gap-2">
                         <button type="button" data-action="switch-phase" data-phase="3"
-                            class="px-3.5 py-1.5 rounded-lg border border-app-border bg-white hover:bg-zinc-50 text-xs font-medium text-app-ink transition-colors">
+                            class="px-3.5 py-1.5 rounded-lg border border-app-border bg-app-surface hover:bg-zinc-50 dark:bg-zinc-900/50 dark:hover:bg-white/5 text-xs font-medium text-app-ink transition-colors">
                             <i class="fa-solid fa-arrow-left text-[10px] mr-1.5"></i>Back to Page Selection
                         </button>
                         <button type="button" data-action="start-capture"
@@ -471,7 +478,7 @@
                     </div>
                 </div>
 
-                <div id="phase-5-container" class="hidden bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
+                <div id="phase-5-container" class="hidden bg-app-surface border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
                     <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center pb-4 border-b border-app-border mb-5 gap-4">
                         <div>
                             <h2 class="text-base font-semibold text-app-ink">Captured Screenshots</h2>
@@ -499,7 +506,7 @@
                             </button>
 
                             <button type="button" data-action="reset-session"
-                                class="inline-flex items-center gap-1.5 bg-white hover:bg-zinc-50 border border-app-border text-app-ink text-xs font-medium px-3.5 py-2 rounded-lg transition-colors">
+                                class="inline-flex items-center gap-1.5 bg-app-surface hover:bg-zinc-50 dark:bg-zinc-900/50 dark:hover:bg-white/5 border border-app-border text-app-ink text-xs font-medium px-3.5 py-2 rounded-lg transition-colors">
                                 <i class="fa-solid fa-plus text-[10px]"></i>
                                 <span>New Capture</span>
                             </button>
@@ -513,12 +520,12 @@
 
             <section id="view-mcp" class="hidden max-w-5xl mx-auto space-y-5">
 
-                <div id="mcp-offline-banner" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div id="mcp-offline-banner" class="hidden bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="flex items-start gap-3">
-                        <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5"></i>
-                        <div class="text-xs text-amber-900">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-600 dark:text-amber-400 mt-0.5"></i>
+                        <div class="text-xs text-amber-900 dark:text-amber-200">
                             <div class="font-semibold">Local backend is offline or unreachable</div>
-                            <p class="text-amber-800 mt-0.5">Start the local server using the launch command below, then click Refresh to load live MCP paths and tools.</p>
+                            <p class="text-amber-800 dark:text-amber-200/90 mt-0.5">Start the local server using the launch command below, then click Refresh to load live MCP paths and tools.</p>
                         </div>
                     </div>
                     <button type="button" data-action="refresh-mcp"
@@ -527,14 +534,14 @@
                     </button>
                 </div>
 
-                <div class="bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
+                <div class="bg-app-surface border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
                     <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-app-border mb-5">
                         <div>
                             <h2 class="text-base font-semibold text-app-ink">MCP Server Connection</h2>
                             <p class="text-xs text-app-muted mt-0.5">Connect Claude Desktop, Cursor, or any Streamable HTTP / stdio MCP client directly to this local engine.</p>
                         </div>
                         <button type="button" data-action="refresh-mcp"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-app-border bg-white hover:bg-zinc-50 text-xs font-medium text-app-ink transition-colors">
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-app-border bg-app-surface hover:bg-zinc-50 dark:bg-zinc-900/50 dark:hover:bg-white/5 text-xs font-medium text-app-ink transition-colors">
                             <i id="mcp-refresh-icon" class="fa-solid fa-arrows-rotate text-[11px] text-app-muted"></i>
                             <span>Refresh</span>
                         </button>
@@ -545,31 +552,31 @@
                             <div class="flex items-center justify-between gap-2 mb-2">
                                 <span class="text-[11px] font-mono uppercase tracking-wider text-app-muted font-medium">Streamable HTTP Endpoint</span>
                                 <button type="button" data-copy-btn data-action="copy-el" data-copy-target="mcp-http-endpoint" data-copy-label="HTTP endpoint"
-                                    class="inline-flex items-center gap-1 px-2 py-1 rounded bg-white hover:bg-zinc-100 border border-app-border text-[11px] font-medium text-app-ink transition-colors shrink-0">
+                                    class="inline-flex items-center gap-1 px-2 py-1 rounded bg-app-surface hover:bg-zinc-100 dark:bg-zinc-800/80 dark:hover:bg-white/10 border border-app-border text-[11px] font-medium text-app-ink transition-colors shrink-0">
                                     <i class="fa-regular fa-copy text-[10px]"></i>
                                     <span>Copy</span>
                                 </button>
                             </div>
                             <code id="mcp-http-endpoint"
-                                class="block text-xs font-mono text-app-ink bg-white border border-app-border/80 rounded-md px-3 pt-2 pb-2 overflow-x-auto whitespace-nowrap select-all">http://127.0.0.1:8000/mcp</code>
+                                class="block text-xs font-mono text-app-ink bg-app-surface border border-app-border/80 rounded-md px-3 pt-2 pb-2 overflow-x-auto whitespace-nowrap select-all">http://127.0.0.1:8000/mcp</code>
                         </div>
 
                         <div class="p-4 rounded-lg bg-app-bg border border-app-border min-w-0">
                             <div class="flex items-center justify-between gap-2 mb-2">
                                 <span class="text-[11px] font-mono uppercase tracking-wider text-app-muted font-medium">Stdio Command &amp; Args</span>
                                 <button type="button" data-copy-btn data-action="copy-el" data-copy-target="mcp-stdio-command" data-copy-label="Stdio command"
-                                    class="inline-flex items-center gap-1 px-2 py-1 rounded bg-white hover:bg-zinc-100 border border-app-border text-[11px] font-medium text-app-ink transition-colors shrink-0">
+                                    class="inline-flex items-center gap-1 px-2 py-1 rounded bg-app-surface hover:bg-zinc-100 dark:bg-zinc-800/80 dark:hover:bg-white/10 border border-app-border text-[11px] font-medium text-app-ink transition-colors shrink-0">
                                     <i class="fa-regular fa-copy text-[10px]"></i>
                                     <span>Copy</span>
                                 </button>
                             </div>
                             <code id="mcp-stdio-command"
-                                class="block text-xs font-mono text-app-ink bg-white border border-app-border/80 rounded-md px-3 pt-2 pb-2.5 overflow-x-auto whitespace-nowrap select-all">python backend/mcp_server.py</code>
+                                class="block text-xs font-mono text-app-ink bg-app-surface border border-app-border/80 rounded-md px-3 pt-2 pb-2.5 overflow-x-auto whitespace-nowrap select-all">python backend/mcp_server.py</code>
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
+                <div class="bg-app-surface border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
                     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                         <div>
                             <h3 class="text-sm font-semibold text-app-ink">Client Configuration</h3>
@@ -579,7 +586,7 @@
                             class="flex items-center gap-1 p-1 rounded-lg bg-app-bg border border-app-border">
                             <button type="button" id="mcp-tab-claude" role="tab" aria-selected="true" aria-controls="mcp-config-snippet"
                                 data-action="mcp-tab" data-tab="claude"
-                                class="px-3 py-1 rounded-md text-xs font-medium bg-white text-app-ink shadow-sm transition-colors">
+                                class="px-3 py-1 rounded-md text-xs font-medium bg-app-surface text-app-ink shadow-sm transition-colors">
                                 Claude Desktop
                             </button>
                             <button type="button" id="mcp-tab-cursor" role="tab" aria-selected="false" aria-controls="mcp-config-snippet"
@@ -607,7 +614,7 @@
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                    <div class="lg:col-span-7 bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
+                    <div class="lg:col-span-7 bg-app-surface border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="text-sm font-semibold text-app-ink">Available MCP Tools</h3>
                             <span id="mcp-tools-count" class="text-[11px] font-mono text-app-muted">0 tools</span>
@@ -617,7 +624,7 @@
                         </div>
                     </div>
 
-                    <div class="lg:col-span-5 bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
+                    <div class="lg:col-span-5 bg-app-surface border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
                         <div>
                             <h3 class="text-sm font-semibold text-app-ink">Local Launch Command</h3>
                             <p class="text-xs text-app-muted mt-1 leading-relaxed">
@@ -662,14 +669,14 @@
 
             <section id="view-settings" class="hidden max-w-5xl mx-auto space-y-5">
 
-                <div class="bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
+                <div class="bg-app-surface border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
                     <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-app-border">
                         <div>
                             <h2 class="text-base font-semibold text-app-ink">Settings</h2>
                             <p class="text-xs text-app-muted mt-0.5">Configure default capture behavior and local preset preferences saved in your browser.</p>
                         </div>
                         <span id="settings-status-badge"
-                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-mono font-medium">
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 text-[11px] font-mono font-medium">
                             <span id="settings-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                             <span id="settings-status-text">Saved locally</span>
                         </span>
@@ -681,17 +688,17 @@
                         <div class="flex flex-wrap items-center gap-2">
                             <input type="file" id="settings-import-input" accept="application/json,.json" class="hidden">
                             <button type="button" data-action="settings-import"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-app-border bg-white hover:bg-zinc-50 text-xs font-medium text-app-ink transition-colors">
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-app-border bg-app-surface hover:bg-zinc-50 dark:bg-zinc-900/50 dark:hover:bg-white/5 text-xs font-medium text-app-ink transition-colors">
                                 <i class="fa-solid fa-file-import text-[11px] text-app-muted"></i>
                                 <span>Import JSON</span>
                             </button>
                             <button type="button" data-action="settings-export"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-app-border bg-white hover:bg-zinc-50 text-xs font-medium text-app-ink transition-colors">
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-app-border bg-app-surface hover:bg-zinc-50 dark:bg-zinc-900/50 dark:hover:bg-white/5 text-xs font-medium text-app-ink transition-colors">
                                 <i class="fa-solid fa-file-export text-[11px] text-app-muted"></i>
                                 <span>Export JSON</span>
                             </button>
                             <button type="button" data-action="settings-reset"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-app-border bg-white hover:bg-zinc-50 text-xs font-medium text-app-muted hover:text-app-ink transition-colors">
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-app-border bg-app-surface hover:bg-zinc-50 dark:bg-zinc-900/50 dark:hover:bg-white/5 text-xs font-medium text-app-muted hover:text-app-ink transition-colors">
                                 <i class="fa-solid fa-rotate-left text-[10px]"></i>
                                 <span>Reset Defaults</span>
                             </button>
@@ -705,16 +712,25 @@
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    <div class="bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
+                    <div class="bg-app-surface border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
                         <div class="border-b border-app-border pb-3 mb-4">
                             <h3 class="text-sm font-semibold text-app-ink">Capture Defaults</h3>
                             <p class="text-xs text-app-muted mt-0.5">Initial values pre-selected in Capture Studio and Export.</p>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:col-span-2">
+                                <label for="setting-theme" class="block text-xs font-medium text-app-ink mb-1.5">Appearance</label>
+                                <select id="setting-theme"
+                                    class="w-full sm:w-64 bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-app-surface">
+                                    <option value="system">System (match OS)</option>
+                                    <option value="light">Light</option>
+                                    <option value="dark">Dark</option>
+                                </select>
+                            </div>
                             <div>
                                 <label for="setting-default-scope" class="block text-xs font-medium text-app-ink mb-1.5">Default Crawl Scope</label>
                                 <select id="setting-default-scope"
-                                    class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
+                                    class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-app-surface">
                                     <option value="all">All Links Found (100)</option>
                                     <option value="top50">Top 50 Pages</option>
                                     <option value="single">This URL Only</option>
@@ -723,7 +739,7 @@
                             <div>
                                 <label for="setting-default-mode" class="block text-xs font-medium text-app-ink mb-1.5">Default Execution Mode</label>
                                 <select id="setting-default-mode"
-                                    class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
+                                    class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-app-surface">
                                     <option value="multi">Multi-Threaded</option>
                                     <option value="single">Single-Threaded</option>
                                 </select>
@@ -731,13 +747,13 @@
                             <div>
                                 <label for="setting-default-workers" class="block text-xs font-medium text-app-ink mb-1.5">Default Workers (1–8)</label>
                                 <input type="number" id="setting-default-workers" min="1" max="8" step="1"
-                                    class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
-                                <p id="err-setting-default-workers" class="hidden text-[11px] text-rose-600 mt-1"></p>
+                                    class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-app-surface">
+                                <p id="err-setting-default-workers" class="hidden text-[11px] text-rose-600 dark:text-rose-400 mt-1"></p>
                             </div>
                             <div>
                                 <label for="setting-default-format" class="block text-xs font-medium text-app-ink mb-1.5">Default Export Format</label>
                                 <select id="setting-default-format"
-                                    class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
+                                    class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-app-surface">
                                     <option value="png">PNG</option>
                                     <option value="webp">WebP</option>
                                     <option value="jpg">JPG (Compressed)</option>
@@ -746,7 +762,7 @@
                         </div>
                     </div>
 
-                    <div class="bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
+                    <div class="bg-app-surface border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
                         <div class="border-b border-app-border pb-3 mb-4">
                             <h3 class="text-sm font-semibold text-app-ink">Network &amp; Discovery</h3>
                             <p class="text-xs text-app-muted mt-0.5">Filter non-page assets and tune network idle detection.</p>
@@ -755,21 +771,21 @@
                             <div>
                                 <label for="setting-ignored-extensions" class="block text-xs font-medium text-app-ink mb-1.5">Ignored Asset Extensions</label>
                                 <textarea id="setting-ignored-extensions" rows="3" spellcheck="false"
-                                    class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white resize-y"></textarea>
-                                <p id="err-setting-ignored-extensions" class="hidden text-[11px] text-rose-600 mt-1"></p>
+                                    class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-app-surface resize-y"></textarea>
+                                <p id="err-setting-ignored-extensions" class="hidden text-[11px] text-rose-600 dark:text-rose-400 mt-1"></p>
                                 <p class="text-[11px] text-app-muted mt-1">Comma-separated extensions (e.g. <span class="font-mono">.pdf, .zip, .png</span>).</p>
                             </div>
                             <div>
                                 <label for="setting-inflight-threshold" class="block text-xs font-medium text-app-ink mb-1.5">Inflight Idle Threshold (0–10)</label>
                                 <input type="number" id="setting-inflight-threshold" min="0" max="10" step="1"
-                                    class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
-                                <p id="err-setting-inflight-threshold" class="hidden text-[11px] text-rose-600 mt-1"></p>
+                                    class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-app-surface">
+                                <p id="err-setting-inflight-threshold" class="hidden text-[11px] text-rose-600 dark:text-rose-400 mt-1"></p>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
+                <div class="bg-app-surface border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
                     <div class="border-b border-app-border pb-3 mb-4">
                         <h3 class="text-sm font-semibold text-app-ink">Browser &amp; Readiness</h3>
                         <p class="text-xs text-app-muted mt-0.5">Timeouts, SPA hydration grace window, scrolling cadence, and height ceiling.</p>
@@ -778,43 +794,43 @@
                         <div>
                             <label for="setting-page-load-timeout" class="block text-xs font-medium text-app-ink mb-1.5">Page Load Timeout (s)</label>
                             <input type="number" id="setting-page-load-timeout" min="5" max="120" step="1"
-                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
-                            <p id="err-setting-page-load-timeout" class="hidden text-[11px] text-rose-600 mt-1"></p>
+                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-app-surface">
+                            <p id="err-setting-page-load-timeout" class="hidden text-[11px] text-rose-600 dark:text-rose-400 mt-1"></p>
                         </div>
                         <div>
                             <label for="setting-page-settle-timeout" class="block text-xs font-medium text-app-ink mb-1.5">Page Settle Timeout (s)</label>
                             <input type="number" id="setting-page-settle-timeout" min="1" max="60" step="0.5"
-                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
-                            <p id="err-setting-page-settle-timeout" class="hidden text-[11px] text-rose-600 mt-1"></p>
+                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-app-surface">
+                            <p id="err-setting-page-settle-timeout" class="hidden text-[11px] text-rose-600 dark:text-rose-400 mt-1"></p>
                         </div>
                         <div>
                             <label for="setting-image-load-timeout" class="block text-xs font-medium text-app-ink mb-1.5">Image Load Timeout (s)</label>
                             <input type="number" id="setting-image-load-timeout" min="1" max="30" step="0.5"
-                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
-                            <p id="err-setting-image-load-timeout" class="hidden text-[11px] text-rose-600 mt-1"></p>
+                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-app-surface">
+                            <p id="err-setting-image-load-timeout" class="hidden text-[11px] text-rose-600 dark:text-rose-400 mt-1"></p>
                         </div>
                         <div>
                             <label for="setting-hydration-grace" class="block text-xs font-medium text-app-ink mb-1.5">Hydration Grace Period (s)</label>
                             <input type="number" id="setting-hydration-grace" min="0" max="30" step="0.5"
-                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
-                            <p id="err-setting-hydration-grace" class="hidden text-[11px] text-rose-600 mt-1"></p>
+                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-app-surface">
+                            <p id="err-setting-hydration-grace" class="hidden text-[11px] text-rose-600 dark:text-rose-400 mt-1"></p>
                         </div>
                         <div>
                             <label for="setting-scroll-step" class="block text-xs font-medium text-app-ink mb-1.5">Scroll Step (px)</label>
                             <input type="number" id="setting-scroll-step" min="100" max="4000" step="50"
-                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
-                            <p id="err-setting-scroll-step" class="hidden text-[11px] text-rose-600 mt-1"></p>
+                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-app-surface">
+                            <p id="err-setting-scroll-step" class="hidden text-[11px] text-rose-600 dark:text-rose-400 mt-1"></p>
                         </div>
                         <div>
                             <label for="setting-max-capture-height" class="block text-xs font-medium text-app-ink mb-1.5">Max Capture Height (px)</label>
                             <input type="number" id="setting-max-capture-height" min="1024" max="32768" step="256"
-                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
-                            <p id="err-setting-max-capture-height" class="hidden text-[11px] text-rose-600 mt-1"></p>
+                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-app-surface">
+                            <p id="err-setting-max-capture-height" class="hidden text-[11px] text-rose-600 dark:text-rose-400 mt-1"></p>
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-white border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
+                <div class="bg-app-surface border border-app-border rounded-xl shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 lg:p-6">
                     <div class="border-b border-app-border pb-3 mb-4">
                         <h3 class="text-sm font-semibold text-app-ink">Storage &amp; Cleanup</h3>
                         <p class="text-xs text-app-muted mt-0.5">Manage retention policy preferences, output folder name, and local browser cache.</p>
@@ -823,18 +839,18 @@
                         <div>
                             <label for="setting-stale-retention-hours" class="block text-xs font-medium text-app-ink mb-1.5">Stale Job Retention (hours)</label>
                             <input type="number" id="setting-stale-retention-hours" min="1" max="720" step="1"
-                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
-                            <p id="err-setting-stale-retention-hours" class="hidden text-[11px] text-rose-600 mt-1"></p>
+                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-app-surface">
+                            <p id="err-setting-stale-retention-hours" class="hidden text-[11px] text-rose-600 dark:text-rose-400 mt-1"></p>
                         </div>
                         <div>
                             <label for="setting-output-dir" class="block text-xs font-medium text-app-ink mb-1.5">Output Directory</label>
                             <input type="text" id="setting-output-dir" spellcheck="false" placeholder="captures"
-                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-white">
-                            <p id="err-setting-output-dir" class="hidden text-[11px] text-rose-600 mt-1"></p>
+                                class="w-full bg-app-bg border border-app-border rounded-lg px-3 py-2 text-xs font-mono text-app-ink focus:outline-none focus:border-app-accent focus:bg-app-surface">
+                            <p id="err-setting-output-dir" class="hidden text-[11px] text-rose-600 dark:text-rose-400 mt-1"></p>
                         </div>
                         <div class="flex flex-col">
                             <button type="button" data-action="settings-purge-cache"
-                                class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-medium text-rose-700 transition-colors">
+                                class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-xs font-medium text-rose-700 dark:text-rose-300 transition-colors">
                                 <i class="fa-solid fa-trash-can text-[11px]"></i>
                                 <span>Purge Local Cache</span>
                             </button>
@@ -853,10 +869,10 @@
 
     <div id="modal-zoom-container" role="dialog" aria-modal="true" aria-labelledby="zoom-modal-footer-filename"
         class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm hidden">
-        <div class="bg-white rounded-xl border border-app-border max-w-6xl w-full overflow-hidden shadow-2xl relative flex flex-col md:flex-row h-[90vh]">
+        <div class="bg-app-surface rounded-xl border border-app-border max-w-6xl w-full overflow-hidden shadow-2xl relative flex flex-col md:flex-row h-[90vh]">
 
             <div class="w-full md:w-64 lg:w-72 border-b md:border-b-0 md:border-r border-app-border bg-app-sidebar flex flex-col h-[24%] md:h-full shrink-0">
-                <div class="px-4 py-3 border-b border-app-border bg-white shrink-0">
+                <div class="px-4 py-3 border-b border-app-border bg-app-surface shrink-0">
                     <div class="text-xs font-semibold text-app-ink flex items-center gap-2">
                         <i class="fa-regular fa-folder-open text-app-accent"></i>
                         <span>Captured Pages</span>
@@ -866,7 +882,7 @@
             </div>
 
             <div class="flex-grow flex flex-col h-[76%] md:h-full bg-app-bg relative overflow-hidden min-w-0">
-                <div class="px-3 sm:px-4 py-2 border-b border-app-border bg-white flex flex-wrap items-center justify-between gap-2 shrink-0 z-20">
+                <div class="px-3 sm:px-4 py-2 border-b border-app-border bg-app-surface flex flex-wrap items-center justify-between gap-2 shrink-0 z-20">
                     <div class="flex items-center gap-2 flex-1 min-w-[160px] max-w-md bg-app-bg border border-app-border rounded-md px-2.5 py-1 text-xs font-mono text-app-muted overflow-hidden select-all">
                         <i class="fa-solid fa-link text-[10px] text-app-muted shrink-0"></i>
                         <span id="zoom-modal-address-bar" class="truncate text-app-ink">example.com</span>
@@ -875,7 +891,7 @@
                     <div class="flex flex-wrap items-center gap-1.5 shrink-0">
                         <div class="flex items-center bg-app-bg rounded-md p-0.5 border border-app-border">
                             <button type="button" id="zoom-btn-fit" data-action="zoom-mode" data-zoom-mode="fit"
-                                class="px-2.5 py-1 text-[11px] font-mono font-medium rounded bg-white text-app-accent shadow-sm">
+                                class="px-2.5 py-1 text-[11px] font-mono font-medium rounded bg-app-surface text-app-accent shadow-sm">
                                 Fit
                             </button>
                             <button type="button" id="zoom-btn-full" data-action="zoom-mode" data-zoom-mode="full"
@@ -886,30 +902,30 @@
 
                         <div class="flex items-center gap-0.5 bg-app-bg rounded-md p-0.5 border border-app-border">
                             <button type="button" data-action="zoom-out" aria-label="Zoom out" title="Zoom Out (-)"
-                                class="w-6 h-6 rounded hover:bg-white flex items-center justify-center text-app-muted hover:text-app-ink text-[10px] transition-colors">
+                                class="w-6 h-6 rounded hover:bg-app-surface flex items-center justify-center text-app-muted hover:text-app-ink text-[10px] transition-colors">
                                 <i class="fa-solid fa-minus"></i>
                             </button>
                             <span id="zoom-percent-display" class="font-mono text-[11px] font-medium min-w-[40px] text-center tabular-nums text-app-ink">100%</span>
                             <button type="button" data-action="zoom-in" aria-label="Zoom in" title="Zoom In (+)"
-                                class="w-6 h-6 rounded hover:bg-white flex items-center justify-center text-app-muted hover:text-app-ink text-[10px] transition-colors">
+                                class="w-6 h-6 rounded hover:bg-app-surface flex items-center justify-center text-app-muted hover:text-app-ink text-[10px] transition-colors">
                                 <i class="fa-solid fa-plus"></i>
                             </button>
                         </div>
 
                         <button type="button" id="zoom-pan-toggle-btn" data-action="zoom-pan"
                             aria-label="Toggle pan mode" title="Toggle Pan Mode (Space)"
-                            class="w-7 h-7 rounded-md border border-app-border bg-app-bg hover:bg-zinc-100 flex items-center justify-center text-app-muted hover:text-app-ink text-xs transition-colors">
+                            class="w-7 h-7 rounded-md border border-app-border bg-app-bg hover:bg-zinc-100 dark:bg-zinc-800/80 dark:hover:bg-white/10 flex items-center justify-center text-app-muted hover:text-app-ink text-xs transition-colors">
                             <i class="fa-solid fa-hand"></i>
                         </button>
                         <button type="button" data-action="zoom-reset"
                             aria-label="Reset zoom" title="Reset View"
-                            class="w-7 h-7 rounded-md border border-app-border bg-app-bg hover:bg-zinc-100 flex items-center justify-center text-app-muted hover:text-app-ink text-xs transition-colors">
+                            class="w-7 h-7 rounded-md border border-app-border bg-app-bg hover:bg-zinc-100 dark:bg-zinc-800/80 dark:hover:bg-white/10 flex items-center justify-center text-app-muted hover:text-app-ink text-xs transition-colors">
                             <i class="fa-solid fa-arrows-rotate text-[11px]"></i>
                         </button>
                         <button type="button" id="zoom-shortcuts-btn" data-action="zoom-shortcuts"
                             aria-label="Keyboard shortcuts" aria-expanded="false" aria-controls="zoom-shortcuts-popover"
                             title="Keyboard Shortcuts"
-                            class="w-7 h-7 rounded-md border border-app-border bg-app-bg hover:bg-zinc-100 flex items-center justify-center text-app-muted hover:text-app-ink text-xs transition-colors">
+                            class="w-7 h-7 rounded-md border border-app-border bg-app-bg hover:bg-zinc-100 dark:bg-zinc-800/80 dark:hover:bg-white/10 flex items-center justify-center text-app-muted hover:text-app-ink text-xs transition-colors">
                             <i class="fa-regular fa-circle-question"></i>
                         </button>
 
@@ -917,7 +933,7 @@
 
                         <button type="button" data-action="zoom-close"
                             aria-label="Close inspector" title="Close (Esc)"
-                            class="w-7 h-7 rounded-md hover:bg-zinc-100 flex items-center justify-center text-app-muted hover:text-app-ink transition-colors">
+                            class="w-7 h-7 rounded-md hover:bg-zinc-100 dark:bg-zinc-800/80 dark:hover:bg-white/10 flex items-center justify-center text-app-muted hover:text-app-ink transition-colors">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
@@ -931,32 +947,32 @@
                     </div>
 
                     <div id="zoom-shortcuts-popover" role="region" aria-label="Keyboard shortcuts"
-                        class="hidden absolute top-3 right-3 bg-white border border-app-border text-app-muted p-3 rounded-lg shadow-lg text-[11px] font-mono z-30 space-y-1.5 min-w-[200px]">
+                        class="hidden absolute top-3 right-3 bg-app-surface border border-app-border text-app-muted p-3 rounded-lg shadow-lg text-[11px] font-mono z-30 space-y-1.5 min-w-[200px]">
                         <div class="text-[10px] uppercase tracking-wider font-semibold text-app-ink pb-1 border-b border-app-border">Shortcuts</div>
                         <div class="flex items-center justify-between gap-4">
                             <span>Zoom</span>
-                            <span><kbd class="px-1 py-0.5 bg-zinc-100 border border-zinc-200 rounded text-[10px]">Ctrl</kbd> + Scroll</span>
+                            <span><kbd class="px-1 py-0.5 bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded text-[10px]">Ctrl</kbd> + Scroll</span>
                         </div>
                         <div class="flex items-center justify-between gap-4">
                             <span>Pan</span>
-                            <span><kbd class="px-1 py-0.5 bg-zinc-100 border border-zinc-200 rounded text-[10px]">Space</kbd> + Drag</span>
+                            <span><kbd class="px-1 py-0.5 bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded text-[10px]">Space</kbd> + Drag</span>
                         </div>
                         <div class="flex items-center justify-between gap-4">
                             <span>1:1 / Fit</span>
-                            <span><kbd class="px-1 py-0.5 bg-zinc-100 border border-zinc-200 rounded text-[10px]">0</kbd></span>
+                            <span><kbd class="px-1 py-0.5 bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded text-[10px]">0</kbd></span>
                         </div>
                         <div class="flex items-center justify-between gap-4">
                             <span>Switch Page</span>
-                            <span><kbd class="px-1 py-0.5 bg-zinc-100 border border-zinc-200 rounded text-[10px]">←</kbd> <kbd class="px-1 py-0.5 bg-zinc-100 border border-zinc-200 rounded text-[10px]">→</kbd></span>
+                            <span><kbd class="px-1 py-0.5 bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded text-[10px]">←</kbd> <kbd class="px-1 py-0.5 bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded text-[10px]">→</kbd></span>
                         </div>
                         <div class="flex items-center justify-between gap-4">
                             <span>Close</span>
-                            <span><kbd class="px-1 py-0.5 bg-zinc-100 border border-zinc-200 rounded text-[10px]">Esc</kbd></span>
+                            <span><kbd class="px-1 py-0.5 bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded text-[10px]">Esc</kbd></span>
                         </div>
                     </div>
                 </div>
 
-                <div class="px-4 py-2.5 border-t border-app-border bg-white flex justify-between items-center text-xs shrink-0 z-20">
+                <div class="px-4 py-2.5 border-t border-app-border bg-app-surface flex justify-between items-center text-xs shrink-0 z-20">
                     <span id="zoom-modal-footer-filename" class="font-mono font-medium text-app-ink truncate pr-4">01_index.png</span>
                     <button type="button" id="zoom-modal-download-btn"
                         class="bg-app-accent hover:bg-app-accentDark text-white text-xs font-medium px-3.5 py-1.5 rounded-lg transition-colors shrink-0">

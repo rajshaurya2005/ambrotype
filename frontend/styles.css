@@ -1,4 +1,5 @@
 :root {
+    color-scheme: light;
     --app-bg: #f8f9fb;
     --sidebar-bg: #f3f4f6;
     --surface: #ffffff;
@@ -7,6 +8,18 @@
     --text-secondary: #5c6370;
     --accent: #2563eb;
     --accent-hover: #1d4ed8;
+}
+
+:root.dark {
+    color-scheme: dark;
+    --app-bg: #0f1117;
+    --sidebar-bg: #141720;
+    --surface: #1a1e2a;
+    --border: #2a3040;
+    --text-primary: #f1f5f9;
+    --text-secondary: #9aa4b2;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
 }
 
 * {
@@ -85,6 +98,14 @@ body {
     background: #9ca3af;
 }
 
+:root.dark ::-webkit-scrollbar-thumb {
+    background: #333b4d;
+}
+
+:root.dark ::-webkit-scrollbar-thumb:hover {
+    background: #475269;
+}
+
 .terminal-scroll::-webkit-scrollbar-thumb {
     background: #3f3f46;
 }
@@ -98,9 +119,19 @@ body {
     background-color: #fff1f2 !important;
 }
 
+:root.dark .input-error {
+    border-color: #fb7185 !important;
+    background-color: rgba(225, 29, 72, 0.14) !important;
+}
+
 .input-error:focus {
     border-color: #e11d48 !important;
     box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.14);
+}
+
+:root.dark .input-error:focus {
+    border-color: #fb7185 !important;
+    box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.2);
 }
 
 input[type="range"].worker-slider {
@@ -110,6 +141,10 @@ input[type="range"].worker-slider {
     border-radius: 9999px;
     background: #e4e6eb;
     outline: none;
+}
+
+:root.dark input[type="range"].worker-slider {
+    background: #2a3040;
 }
 
 input[type="range"].worker-slider::-webkit-slider-thumb {
@@ -125,9 +160,19 @@ input[type="range"].worker-slider::-webkit-slider-thumb {
     transition: transform 0.12s ease, background-color 0.12s ease;
 }
 
+:root.dark input[type="range"].worker-slider::-webkit-slider-thumb {
+    background: #3b82f6;
+    border-color: #1a1e2a;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
 input[type="range"].worker-slider::-webkit-slider-thumb:hover {
     background: #1d4ed8;
     transform: scale(1.08);
+}
+
+:root.dark input[type="range"].worker-slider::-webkit-slider-thumb:hover {
+    background: #2563eb;
 }
 
 input[type="range"].worker-slider:disabled {
@@ -150,6 +195,12 @@ input[type="range"].worker-slider:focus-visible {
     box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.2);
 }
 
+:root.dark .option-card:has(input:checked) {
+    border-color: #3b82f6;
+    background-color: rgba(59, 130, 246, 0.1);
+    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35);
+}
+
 .option-card:has(input:focus-visible) {
     outline: 2px solid #2563eb;
     outline-offset: 2px;
@@ -167,6 +218,12 @@ input[type="search"]:focus-visible,
 select:focus-visible {
     outline: none;
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+:root.dark input[type="text"]:focus-visible:not(.input-error),
+:root.dark input[type="search"]:focus-visible,
+:root.dark select:focus-visible {
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.24);
 }
 
 .zoom-canvas-scroll {
