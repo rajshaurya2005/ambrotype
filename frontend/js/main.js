@@ -15,6 +15,14 @@ import {
     switchAppView,
     switchWorkspacePhase,
 } from "./navigation.js";
+import {
+    exportSettingsJson,
+    initSettingsControls,
+    purgeLocalSettingsCache,
+    resetSettingsToDefaults,
+    saveSettings,
+    triggerSettingsImport,
+} from "./settings.js";
 import { initSetupControls } from "./setup.js";
 import { zoomState } from "./state.js";
 import { copyTextFromEl } from "./toast.js";
@@ -117,6 +125,21 @@ function handleActionClick(event) {
         case "zoom-shortcuts":
             toggleZoomShortcuts(event);
             break;
+        case "settings-save":
+            saveSettings();
+            break;
+        case "settings-reset":
+            resetSettingsToDefaults();
+            break;
+        case "settings-export":
+            exportSettingsJson();
+            break;
+        case "settings-import":
+            triggerSettingsImport();
+            break;
+        case "settings-purge-cache":
+            purgeLocalSettingsCache();
+            break;
         default:
             break;
     }
@@ -163,6 +186,7 @@ function bootstrap() {
 
     initSetupControls({ onEnterSubmit: triggerDiscovery });
     initChecklistControls();
+    initSettingsControls();
 
     handleHashNavigation();
     window.addEventListener("hashchange", handleHashNavigation);

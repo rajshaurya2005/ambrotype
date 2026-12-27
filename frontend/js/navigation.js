@@ -80,51 +80,70 @@ export function switchWorkspacePhase(phaseNum) {
 }
 
 export function switchAppView(viewName, updateHash = true) {
-    appState.activeView = viewName === "mcp" ? "mcp" : "studio";
+    const validViews = ["studio", "mcp", "settings"];
+    appState.activeView = validViews.includes(viewName) ? viewName : "studio";
 
-    const studioEl = byId("view-studio");
-    const mcpEl = byId("view-mcp");
-    const navStudio = byId("nav-btn-studio");
-    const navMcp = byId("nav-btn-mcp");
+    const viewMeta = [
+        {
+            name: "studio",
+            el: byId("view-studio"),
+            btn: byId("nav-btn-studio"),
+            icon: "fa-solid fa-layer-group",
+            title: "Capture Studio",
+            hash: "#studio",
+        },
+        {
+            name: "mcp",
+            el: byId("view-mcp"),
+            btn: byId("nav-btn-mcp"),
+            icon: "fa-solid fa-plug",
+            title: "MCP Console",
+            hash: "#mcp",
+        },
+        {
+            name: "settings",
+            el: byId("view-settings"),
+            btn: byId("nav-btn-settings"),
+            icon: "fa-solid fa-sliders",
+            title: "Settings",
+            hash: "#settings",
+        },
+    ];
+
     const topTitle = byId("topbar-view-title");
+    let activeHash = "#studio";
 
-    if (appState.activeView === "studio") {
-        studioEl.classList.remove("hidden");
-        mcpEl.classList.add("hidden");
-        topTitle.textContent = "Capture Studio";
-
-        navStudio.className = ACTIVE_NAV_CLASS;
-        navStudio.querySelector("i").className = "fa-solid fa-layer-group w-4 text-center text-app-accent";
-        navStudio.setAttribute("aria-current", "page");
-
-        navMcp.className = IDLE_NAV_CLASS;
-        navMcp.querySelector("i").className = "fa-solid fa-plug w-4 text-center";
-        navMcp.removeAttribute("aria-current");
-    } else {
-        studioEl.classList.add("hidden");
-        mcpEl.classList.remove("hidden");
-        topTitle.textContent = "MCP Console";
-
-        navMcp.className = ACTIVE_NAV_CLASS;
-        navMcp.querySelector("i").className = "fa-solid fa-plug w-4 text-center text-app-accent";
-        navMcp.setAttribute("aria-current", "page");
-
-        navStudio.className = IDLE_NAV_CLASS;
-        navStudio.querySelector("i").className = "fa-solid fa-layer-group w-4 text-center";
-        navStudio.removeAttribute("aria-current");
-
-        if (mcpActivatedHandler) {
-            mcpActivatedHandler();
+    viewMeta.forEach((meta) => {
+        const isActive = meta.name === appState.activeView;
+        if (meta.el) meta.el.classList.toggle("hidden", !isActive);
+        if (meta.btn) {
+            meta.btn.className = isActive ? ACTIVE_NAV_CLASS : IDLE_NAV_CLASS;
+            const iconEl = meta.btn.querySelector("i");
+            if (iconEl) {
+                iconEl.className = isActive
+                    ? `${meta.icon} w-4 text-center text-app-accent`
+                    : `${meta.icon} w-4 text-center`;
+            }
+            if (isActive) {
+                meta.btn.setAttribute("aria-current", "page");
+            } else {
+                meta.btn.removeAttribute("aria-current");
+            }
         }
+        if (isActive) {
+            if (topTitle) topTitle.textContent = meta.title;
+            activeHash = meta.hash;
+        }
+    });
+
+    if (appState.activeView === "mcp" && mcpActivatedHandler) {
+        mcpActivatedHandler();
     }
 
     syncTopbarChrome();
 
-    if (updateHash) {
-        const targetHash = appState.activeView === "mcp" ? "#mcp" : "#studio";
-        if (window.location.hash !== targetHash) {
-            history.replaceState(null, "", targetHash);
-        }
+    if (updateHash && window.location.hash !== activeHash) {
+        history.replaceState(null, "", activeHash);
     }
 }
 
@@ -132,6 +151,8 @@ export function handleHashNavigation() {
     const hash = window.location.hash;
     if (hash === "#mcp") {
         switchAppView("mcp", false);
+    } else if (hash === "#settings") {
+        switchAppView("settings", false);
     } else {
         switchAppView("studio", false);
     }
